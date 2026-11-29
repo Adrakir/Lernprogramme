@@ -14,7 +14,7 @@ for (const grade of grades) {
       const text = normalize(card.textContent);
       card.hidden = !words.every(word => text.includes(word));
       if (!card.hidden) count++;
-      for (const details of card.querySelectorAll(':scope > details')) {
+      for (const details of card.querySelectorAll(':scope > details, .apps li > details')) {
         if (words.length && !card.hidden && words.some(word => normalize(details.textContent).includes(word))) {
           if (!details.open) { details.open = true; details.dataset.auto = 'yes'; }
         } else if (details.dataset.auto) {
