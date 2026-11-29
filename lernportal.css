@@ -47,3 +47,15 @@ footer{padding-top:1rem;border-top:1px solid var(--line);font-size:.9rem;color:v
 @media(max-width:26rem){.section-head{flex-wrap:wrap;gap:.2rem}}
 details h4{font-size:1rem;margin:.75rem 0 .25rem}
 details p{color:var(--muted);font-size:1rem}
+[hidden]{display:none!important}
+.finder{margin:1rem 0 1.4rem;max-width:40rem}
+.finder label,.exercise label{display:block;font-weight:650;margin:.65rem 0 .25rem}
+.searchline{display:flex;gap:.5rem;flex-wrap:wrap}
+.searchline input{flex:1;min-width:9rem}
+input,textarea,button{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:.45rem;background:var(--paper);padding:.5rem .65rem;max-width:100%}
+button{cursor:pointer;font-weight:600;min-height:44px}
+.exercise input,.exercise textarea{width:100%;margin-bottom:.5rem}
+.exercise p+p,.exercise button{margin-top:.5rem}
+.ruler{display:grid;gap:.4rem;margin:.7rem 0}
+.ruler i{height:.9rem;background:repeating-linear-gradient(to right,var(--link) 0 9%,transparent 9% 10%)}
+.ruler i:last-child{width:40%;background-size:250% 100%}

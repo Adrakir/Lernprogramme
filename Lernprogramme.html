@@ -7,6 +7,7 @@
     <meta name="description" content="Das Lernportal für Klasse 3 und Klasse 5 mit Lernapps, Lernheften, Klassenarbeiten und Comics.">
     <link rel="stylesheet" href="lernportal.css">
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%231a7569'/%3E%3Ctext%20x='32'%20y='44'%20font-size='34'%20text-anchor='middle'%3E%F0%9F%8E%92%3C/text%3E%3C/svg%3E">
+    <script defer src="lernportal.js"></script>
   </head>
   <body>
     <main>
@@ -37,6 +38,14 @@
             <p>Mit Maja, Stern und Bärli lernen. Mit Minka und Fuji lesen.</p>
           </div>
           <a href="#auswahl">Klasse wählen</a>
+        </div>
+        <div class="finder" hidden>
+          <label for="suche-3">Fach, App oder Material suchen</label>
+          <div class="searchline">
+            <input type="search" id="suche-3" placeholder="z. B. Zoo">
+            <button type="button">Suche löschen</button>
+          </div>
+          <p role="status"></p>
         </div>
         <div class="grid">
           <article class="subject">
@@ -86,6 +95,21 @@
                 <p>Gemeinsam vorlesen und nacherzählen. Der Modus für 6–8 Jahre eignet sich zur Leseförderung.</p>
               </li>
             </ul>
+            <details class="exercise">
+              <summary>Eine kurze Geschichte zum Mitlesen</summary>
+              <h4>Minkas trockener Platz</h4>
+              <p id="lesetext">Ein Regentropfen fiel Minka genau aufs Ohr. Unter der Bank lag Fuji. Ihr Fell war trocken, und neben ihr war gerade genug Platz für eine kleine Katze. Minka steckte eine Pfote unter die Bank. Fuji hob den Kopf. Ob sie knurren würde? Die Hündin rückte ein Stück zur Seite. Als der nächste Tropfen fiel, saßen beide im Trockenen.</p>
+              <div id="stimme" hidden>
+                <button type="button">Kapitel vorlesen</button>
+                <button type="button">Stoppen</button>
+                <p role="status"></p>
+              </div>
+              <p>Welche Bewegung von Fuji zeigt Minka, dass sie willkommen ist?</p>
+              <details>
+                <summary>Antwort vergleichen</summary>
+                <p>Fuji rückt zur Seite. Sie macht Minka damit Platz unter der Bank.</p>
+              </details>
+            </details>
           </article>
         </div>
       </section>
@@ -96,6 +120,14 @@
             <p>Wähle ein Fach. Die passenden Hefte, Comics und Zusatzangebote findest du direkt bei der App.</p>
           </div>
           <a href="#auswahl">Klasse wählen</a>
+        </div>
+        <div class="finder" hidden>
+          <label for="suche-5">Fach, App oder Material suchen</label>
+          <div class="searchline">
+            <input type="search" id="suche-5" placeholder="z. B. Gradnetz">
+            <button type="button">Suche löschen</button>
+          </div>
+          <p role="status"></p>
         </div>
         <div class="grid">
           <article class="subject">
@@ -119,6 +151,17 @@
               <h4>Aus euren Märchencomics</h4>
               <p>„Die Fähre im Mondwald“: Welchen Wunsch nimmt der Ring wörtlich? Erzähle Jorins Verwandlung aus seiner Sicht. „Fünf Stiche für die Silberquelle“: Woran merken die Figuren zu Beginn, dass etwas mit der Zeit und dem Wasser passiert?</p>
             </details>
+            <details class="exercise">
+              <summary>Miniübung · Den fehlenden Erzählschritt schreiben</summary>
+              <p>Jorin ist müde vom Rudern. „Ach, wär ich doch ein Esel!“, sagt er. Im nächsten Bild steht ein Esel in der Fähre. Was ist zwischen den Bildern geschehen?</p>
+              <label for="satz">Verbinde Wunsch und Verwandlung in ein oder zwei Sätzen.</label>
+              <textarea id="satz" rows="3"></textarea>
+              <details>
+                <summary>Mit einem Beispiel vergleichen</summary>
+                <p>„Der Ring nahm Jorins Wunsch wörtlich. Als Jorin wieder nach den Rudern greifen wollte, schlugen zwei Hufe gegen das Holz.“</p>
+                <p>Lies deinen Satz laut. Wird klar, was den Zauber auslöst? Kann man an einem Detail erkennen, was sich verändert hat?</p>
+              </details>
+            </details>
           </article>
           <article class="subject">
             <h3 id="fach-mathematik">Mathematik</h3>
@@ -140,6 +183,25 @@
               </ul>
               <h4>Mit eurem Diagrammheft</h4>
               <p>Nimm eine Strichliste aus „Daten entdecken“. Zeichne daraus ein Säulendiagramm und erkläre einem Partner, wie du die Achse eingeteilt hast.</p>
+            </details>
+            <details class="exercise">
+              <summary>Miniübung · Meter in Zentimeter</summary>
+              <p>Ein Seil ist 2,4 m lang. Wie viele Zentimeter sind das?</p>
+              <form id="meter">
+                <label for="cm">Deine Antwort in cm</label>
+                <input id="cm" inputmode="decimal" required autocomplete="off">
+                <button>Prüfen</button>
+                <p role="status"></p>
+              </form>
+              <details>
+                <summary>Metermodell ansehen</summary>
+                <p>Jeder Streifen steht für einen Meter und hat zehn gleich große Felder. Ein Feld misst 10 cm.</p>
+                <div class="ruler" aria-label="Zwei ganze Meter und vier Zehntel eines Meters">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </div>
+              </details>
             </details>
           </article>
           <article class="subject">
