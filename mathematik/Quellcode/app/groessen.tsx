@@ -1,4 +1,5 @@
 import {notieren} from '@/lib/lernatelier';
+import {Meterstreifen} from './meterstreifen';
 import {GroessenKino} from './groessenkino';
 'use client';
 // Größen-Werkstatt: Längen, Gewichte, Zeit, Geld, Flächen und Volumen
@@ -482,7 +483,7 @@ function BereichView({b, store, go}: {b: Bereich; store: StoreApi; go: (r: strin
           <TabsTrigger value="test"><ClipboardCheck size={17} />Test</TabsTrigger>
           <TabsTrigger value="help"><BookOpen size={17} />Hilfen</TabsTrigger>
         </TabsList>
-        <TabsContent value="path">{(b === 'laenge' || b === 'masse' || b === 'zeit') && <details className="panel"><summary><strong>{b === 'zeit' ? 'Uhrenlabor und Zeitumrechnung' : 'Einheiten bündeln'} · Modell ausprobieren</strong></summary><BuendelModell thema={b}/>{b === 'zeit' && <UhrModell/>}</details>}<Lernpfad key={pathKey} b={b} store={store} onTab={setTab} /></TabsContent>
+        <TabsContent value="path">{b === 'laenge' && <Meterstreifen/>}{(b === 'laenge' || b === 'masse' || b === 'zeit') && <details className="panel"><summary><strong>{b === 'zeit' ? 'Uhrenlabor und Zeitumrechnung' : 'Einheiten bündeln'} · Modell ausprobieren</strong></summary><BuendelModell thema={b}/>{b === 'zeit' && <UhrModell/>}</details>}<Lernpfad key={pathKey} b={b} store={store} onTab={setTab} /></TabsContent>
         <TabsContent value="practice"><Practice b={b} store={store} /></TabsContent>
         <TabsContent value="deep"><Vertiefung b={b} store={store} /></TabsContent>
         <TabsContent value="test"><TestRunner scope={b} make={seed => makeBereichTest(b, seed)} store={store} onLearn={() => { setPathKey(pathKey + 1); setTab('path'); }} /></TabsContent>

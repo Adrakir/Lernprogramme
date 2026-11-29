@@ -63,7 +63,7 @@
   }));
   root.querySelector('#mf-export').onclick = () => {
     const s = snapshot();
-    const text = [s.titel || 'Mein Märchen', s.text, 'Mein Plan', 'Figur und Wunsch: '+s.figur,'Hindernis: '+s.hindernis,'Zauberregel: '+s.regel,'Entscheidung und Folge: '+s.folge].join('\n\n');
+    const text = [s.titel || 'Mein Märchen', s.text, 'Mein Plan', 'Figur und Wunsch: '+s.figur,'Hindernis: '+s.hindernis,'Zauberregel: '+s.regel,'Entscheidung und Folge: '+s.folge, 'Comicwerkstatt · erster Entwurf', s.bruecke || '', 'Überarbeitung', s.revision || ''].join('\n\n');
     const url = URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'}));
     const link = document.createElement('a'); link.href=url; link.download='Mein-Maerchen.txt';
     root.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
