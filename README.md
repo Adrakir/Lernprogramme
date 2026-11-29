@@ -1,8 +1,8 @@
 # Meine Lernprogramme
 
 Diese Sammlung bündelt interaktive Lernprogramme für Schülerinnen und Schüler der
-Klasse 5. Die Startseite ist [Lernprogramme.html](./Lernprogramme.html). Sie ordnet
-die Apps nach Fach und Thema.
+Klassen 3 und 5. Die Startseite ist [Lernprogramme.html](./Lernprogramme.html). Sie ordnet
+die Apps nach [Klasse 3](./Lernprogramme.html#klasse-3) und [Klasse 5](./Lernprogramme.html#klasse-5). Lernhefte, Bilderbücher, Comics und Übungsarbeiten stehen beim passenden Fach.
 
 ## Lernprogramme
 
