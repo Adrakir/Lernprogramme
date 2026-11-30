@@ -599,3 +599,49 @@ draft.addEventListener('input', () => {
   }
   window.addEventListener('hashchange', openLinked); openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('gelenkvergleich');
+  const get = id => box.querySelector('#' + id);
+  const motion = get('joint-motion'), form = get('joint-case'), next = get('joint-next');
+  const status = form.querySelector('[role=status]');
+  const cases = [
+    ['Beim Aufwärmen kreist du mit dem ganzen Arm aus der Schulter. Welches Modell lässt die nötigen Richtungswechsel zu?', 'b', 'Das Schultergelenk ist ein Kugelgelenk. Modell B kann nach vorn und zur Seite schwenken. Bewegungen in mehreren Richtungen lassen sich zu einem Kreis verbinden.'],
+    ['Du beugst und streckst den Ellenbogen, während dein Oberarm still bleibt. Welches Modell zeigt genau diese Bewegung in einer Ebene?', 'a', 'Modell A klappt um eine feste Achse. So lassen sich Beugen und Strecken am Ellenbogen darstellen.']
+  ];
+  let index = 0;
+  function showMotion() {
+    const forward = motion.value === 'front', sideways = motion.value === 'side';
+    for (const id of ['joint-a','joint-b']) {
+      const side = sideways && id === 'joint-b';
+      const moved = forward || side;
+      for (let view = 0; view < 2; view++) {
+        const x = view ? 128 : 42;
+        const line = get(id + '-' + view);
+        line.setAttribute('x2', x + ((view === 0 && forward) || (view === 1 && side) ? 35 : 0));
+        line.setAttribute('y2', moved ? 92 : 104);
+      }
+      get(id + '-desc').textContent = forward ? 'Der Stab schwenkt nach vorn.' : side ? 'Der Stab schwenkt seitlich aus.' : 'Der Stab hängt senkrecht.';
+    }
+    get('joint-note').textContent = forward ? 'Beide Modelle schwenken nach vorn. In der Seitenansicht erkennst du den Ausschlag.' : sideways ? 'Das Scharnier bleibt stehen. Nur der Stab in der Pfanne schwenkt seitlich aus. Schau auf die Vorderansicht.' : 'Beide Stäbe hängen nach unten.';
+  }
+  function showCase() {
+    form.reset(); next.hidden = true; status.textContent = '';
+    get('joint-question').textContent = cases[index][0];
+  }
+  motion.onchange = showMotion;
+  form.oninput = () => { status.textContent = ''; next.hidden = true; };
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!form.elements.reason.value.trim()) { status.textContent = 'Beschreibe kurz, in welche Richtung sich der Stab bewegen lässt.'; return; }
+    if (form.elements.model.value !== cases[index][1]) {
+      status.textContent = index === 0 ? 'Versuche beide Richtungen. Reicht das Scharnier für einen ganzen Kreis?' : 'Suche das Modell mit nur einer Bewegungsachse. Probiere den seitlichen Schwenk.';
+      return;
+    }
+    status.textContent = cases[index][2] + ' Vergleiche deine eigene Begründung damit.';
+    next.hidden = false; next.textContent = index === 0 ? 'Zum Ellenbogen-Fall' : 'Noch einmal vergleichen';
+  };
+  next.onclick = () => { index = 1 - index; motion.value = 'rest'; showMotion(); showCase(); get('joint-question').tabIndex = -1; get('joint-question').focus(); };
+  function openLinked() { if (location.hash === '#gelenkvergleich') { box.open = true; box.scrollIntoView(); } }
+  showMotion(); showCase(); window.addEventListener('hashchange', openLinked); openLinked();
+})();

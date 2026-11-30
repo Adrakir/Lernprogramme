@@ -341,14 +341,11 @@
               <li>
                 <a class="app" href="https://biologie-entdecken-klasse5.adrakir.chatgpt.site/">Bio entdecken</a>
                 <p>Lass dir die Erklärungen vorlesen und übe mit beschrifteten Modellen.</p>
-                <details class="exercise">
-                  <summary>Finde das passende Gelenk</summary>
-                  <p>Welches Gelenk passt zum Kreisen des ganzen Arms? Suche das Modell in der App und erkläre deine Wahl.</p>
-                  <details>
-                    <summary>Antwort vergleichen</summary>
-                    <p>Das Schultergelenk ist ein Kugelgelenk. Sein Aufbau ermöglicht Bewegungen in verschiedene Richtungen.</p>
-                  </details>
-                </details>
+                <details class="exercise" id="gelenkvergleich"><summary>Finde das passende Gelenk · Zwei Modelle vergleichen</summary><p>Beide Stäbe hängen nach unten. Wähle eine Richtung. Beobachte jeden Stab einmal von der Seite und einmal von vorn. Zeigt sein Ende auf dich zu, erscheint der Stab kürzer.</p><div class="joint-pair"><figure><figcaption><strong>Modell A · Scharnier</strong></figcaption><svg viewBox="0 0 170 128" role="img" aria-labelledby="joint-a-desc"><desc id="joint-a-desc">Zwei Ansichten desselben Stabs in Ruhestellung.</desc><text x="42" y="14">von der Seite</text><path d="M42 23v20" stroke="var(--muted)" stroke-width="8"/><line id="joint-a-0" x1="42" y1="46" x2="42" y2="104" stroke="var(--link)" stroke-width="7" stroke-linecap="round"/><circle cx="42" cy="46" r="6" stroke="var(--ink)" stroke-width="2" fill="var(--paper)"/><text x="128" y="14">von vorn</text><path d="M128 23v20" stroke="var(--muted)" stroke-width="8"/><line id="joint-a-1" x1="128" y1="46" x2="128" y2="104" stroke="var(--link)" stroke-width="7" stroke-linecap="round"/><circle cx="128" cy="46" r="6" stroke="var(--ink)" stroke-width="2" fill="var(--paper)"/></svg></figure><figure><figcaption><strong>Modell B · Kugel in einer Pfanne</strong></figcaption><svg viewBox="0 0 170 128" role="img" aria-labelledby="joint-b-desc"><desc id="joint-b-desc">Zwei Ansichten desselben Stabs in Ruhestellung.</desc><text x="42" y="14">von der Seite</text><path d="M42 23v20" stroke="var(--muted)" stroke-width="8"/><line id="joint-b-0" x1="42" y1="46" x2="42" y2="104" stroke="var(--link)" stroke-width="7" stroke-linecap="round"/><circle cx="42" cy="46" r="6" stroke="var(--ink)" stroke-width="2" fill="var(--paper)"/><text x="128" y="14">von vorn</text><path d="M128 23v20" stroke="var(--muted)" stroke-width="8"/><line id="joint-b-1" x1="128" y1="46" x2="128" y2="104" stroke="var(--link)" stroke-width="7" stroke-linecap="round"/><circle cx="128" cy="46" r="6" stroke="var(--ink)" stroke-width="2" fill="var(--paper)"/></svg></figure></div>
+<label>Bewegung ausprobieren <select id="joint-motion"><option value="rest">Ruhestellung</option><option value="front">Stab nach vorn schwenken</option><option value="side">Stab zur Seite schwenken</option></select></label><p role="status" id="joint-note"></p>
+<form id="joint-case"><h4 id="joint-question"></h4><label>Welches Modell passt zum beschriebenen Gelenk? <select required name="model"><option value="">Wählen</option><option value="a">A · Scharnier</option><option value="b">B · Kugel in einer Pfanne</option></select></label>
+<label>Begründe deine Wahl mit einer Bewegung, die du gesehen hast. <textarea name="reason" required rows="2" maxlength="400"></textarea></label><button>Mit der Erklärung vergleichen</button><p role="status"></p></form>
+<button type="button" id="joint-next" hidden>Zum nächsten Fall</button></details>
               </li>
             </ul>
             <span class="progress" id="prog-bio"></span>
