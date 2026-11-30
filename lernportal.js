@@ -206,3 +206,47 @@ draft.addEventListener('input', () => {
   window.addEventListener('hashchange', openLinked);
   openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('gradnetzkarte');
+  const form = box.querySelector('form');
+  const {lat, lon} = form.elements;
+  const guide = box.querySelector('.guide');
+  const next = box.querySelector('#grad-next');
+  const status = form.querySelector('[role=status]');
+  const stations = [['A',20,30], ['B',-10,-20], ['C',0,10]];
+  let index = 0;
+  function reset() {
+    form.reset();
+    guide.setAttribute('d','');
+    next.hidden = true;
+    status.textContent = '';
+    box.querySelector('#grad-prompt').textContent = 'Wo liegt Station ' + stations[index][0] + '?';
+  }
+  form.onchange = () => { guide.setAttribute('d',''); status.textContent = ''; next.hidden = true; };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const [name, a, b] = stations[index];
+    const y = 150 - a * 3.6, x = 188 + b * 4;
+    const correctLat = lat.value === String(a), correctLon = lon.value === String(b);
+    const horizontal = 'M' + x + ' ' + y + 'H60';
+    const vertical = 'M' + x + ' ' + y + 'V264';
+    if (correctLat && correctLon) {
+      guide.setAttribute('d', horizontal + ' ' + vertical);
+      status.textContent = 'Richtig. Station ' + name + ' liegt bei ' + lat.selectedOptions[0].text + ' Breite und ' + lon.selectedOptions[0].text + ' Länge.' + (a === 0 ? ' Auf dem Äquator hat die Breite keine Nord- oder Südrichtung.' : '');
+      next.textContent = index === 2 ? 'Noch einmal üben' : 'Zur Station ' + stations[index + 1][0];
+      next.hidden = false;
+    } else {
+      const swapped = Math.abs(Number(lat.value)) === Math.abs(b) && Math.abs(Number(lon.value)) === Math.abs(a);
+      guide.setAttribute('d', correctLat ? vertical : horizontal);
+      status.textContent = (swapped ? 'Du hast die beiden Gradzahlen vertauscht. ' : '') +
+        (correctLat ? 'Die Breite stimmt. Folge der gestrichelten Linie nach unten. Liegt die Station westlich oder östlich des Nullmeridians?' : 'Prüfe zuerst die Breite. Folge der gestrichelten Linie nach links und lies dort Gradzahl und gegebenenfalls Richtung ab.');
+    }
+  };
+  next.onclick = () => { index = (index + 1) % stations.length; reset(); lat.focus(); };
+  function openLinked() {
+    if (location.hash === '#gradnetzkarte') { box.open = true; box.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openLinked);
+  openLinked();
+})();
