@@ -427,14 +427,34 @@
               <li>
                 <a class="app" href="https://geschichts-detektive.adrakir.chatgpt.site/">Die Geschichts-Detektive</a>
                 <p>Untersuche eine Münze, ordne historische Quellen ein und begründe deine Vermutung.</p>
-                <details class="exercise">
-                  <summary>Was belegt eine Münze?</summary>
-                  <p>Auf einer Münze steht eine Jahreszahl. Welche Aussage stützt sie? Welche weitere Quelle brauchst du, um zu zeigen, wem diese Münze gehörte?</p>
-                  <details>
-                    <summary>Antwort vergleichen</summary>
-                    <p>Die Jahreszahl ist ein Hinweis auf die Prägezeit. Für den Besitz brauchst du einen zusätzlichen Beleg, etwa ein Verzeichnis mit eindeutiger Zuordnung.</p>
-                  </details>
-                </details>
+                <details class="exercise" id="muenzdetektive">
+  <summary>Was belegt eine Münze?</summary>
+  <p>Im Museum liegen eine Münze und drei Schriftstücke. Auf dem Schild soll stehen: „Diese Münze gehörte Lina.“ Kannst du das belegen?</p>
+  <figure class="coin-figure"><svg viewBox="0 0 170 150" role="img" aria-labelledby="coin-title coin-desc">
+    <title id="coin-title">Zeichnung der Übungsmünze</title><desc id="coin-desc">Auf der Münze stehen 10 und 1912. Rechts im Rand ist eine V-förmige Kerbe.</desc>
+    <path d="M149 66 A65 65 0 1 0 149 84 L139 75 Z" fill="#d9b677" stroke="#674c31" stroke-width="3"/>
+    <circle cx="85" cy="75" r="52" fill="none" stroke="#795931" stroke-width="2" stroke-dasharray="2 4"/>
+    <text x="85" y="79" text-anchor="middle" fill="#3c2a15" font-size="40">10</text>
+    <text x="85" y="105" text-anchor="middle" fill="#3c2a15" font-size="20">1912</text></svg>
+    <figcaption>Erfundener Museumsfall. Münze und Schriftstücke sind Beispiele zum Üben.</figcaption></figure>
+  <form id="coin-form">
+    <fieldset><legend>1. Welche Aussage kannst du direkt an der Münze prüfen?</legend>
+      <label><input required type="radio" name="detail" value="owner"> Lina besaß sie im Jahr 1912.</label>
+      <label><input type="radio" name="detail" value="date"> Die Münze trägt die Jahreszahl 1912.</label>
+      <label><input type="radio" name="detail" value="lost"> Die Münze ging 1912 verloren.</label>
+    </fieldset>
+    <fieldset><legend>2. Welches Schriftstück stützt die Vermutung über Lina am besten?</legend>
+      <label><input required type="radio" name="source" value="letter"> Brief von Lina: „Heute habe ich eine Münze geschenkt bekommen.“</label>
+      <label><input type="radio" name="source" value="catalog"> Münzkatalog: „Von dieser Sorte gibt es viele Stücke mit der Jahreszahl 1912.“</label>
+      <label><input type="radio" name="source" value="record"> Museumsverzeichnis: „Von Lina aus ihrem Besitz übergeben: Münze mit der Zahl 10, Jahreszahl 1912, V-Kerbe am rechten Rand.“</label>
+    </fieldset>
+    <button type="submit">Belege prüfen</button><p role="status"></p>
+  </form>
+  <div id="coin-writing" hidden><label for="coin-label"><strong>Schreibe das Museumsschild in zwei Sätzen.</strong> Was siehst du selbst? Welches Merkmal verbindet das Stück mit dem Verzeichnis?</label>
+    <textarea id="coin-label" rows="3" maxlength="650"></textarea>
+    <details><summary>Mit einem Museumsschild vergleichen</summary><p>Auf der Münze stehen die Zahlen 10 und 1912. Die V-Kerbe am rechten Rand passt zur Beschreibung im Verzeichnis und spricht dafür, dass dies Linas Münze ist.</p></details>
+    <details><summary>Weiterdenken: Wann bekam Lina die Münze?</summary><p>Das bleibt offen. Die Jahreszahl auf dem Metall verrät kein Geschenkdatum. Dafür wäre etwa ein datierter Tagebucheintrag hilfreich, der dieselbe Münze beschreibt.</p></details></div>
+</details>
               </li>
             </ul>
             <details>

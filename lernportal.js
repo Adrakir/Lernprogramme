@@ -178,3 +178,31 @@ draft.addEventListener('input', () => {
   window.addEventListener('hashchange', openLinked);
   openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('muenzdetektive');
+  const form = box.querySelector('form');
+  const writing = box.querySelector('#coin-writing');
+  const output = form.querySelector('[role=status]');
+  const note = box.querySelector('textarea');
+  const key = 'lernportal.muenzdetektive.schild';
+  try { note.value = localStorage.getItem(key) || ''; } catch {}
+  note.oninput = () => { try { localStorage.setItem(key, note.value); } catch {} };
+  form.onchange = () => { output.textContent = ''; writing.hidden = true; };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const detail = form.elements.detail.value;
+    const source = form.elements.source.value;
+    const seen = detail === 'date';
+    const linked = source === 'record';
+    const observation = seen ? 'Die Jahreszahl kannst du direkt ablesen.' : detail === 'lost' ? 'Ein Verlustdatum kannst du auf der Münze nicht ablesen. Welche Zahl siehst du tatsächlich?' : 'Suche Linas Namen auf der Münze. Welcher Teil der Behauptung ist dort wirklich zu sehen?';
+    const documentHint = linked ? 'Das Verzeichnis nennt Lina und beschreibt sogar die Kerbe am rechten Rand.' : source === 'catalog' ? 'Der Katalog beschreibt die Sorte. Nennt er eine Besitzerin dieses einzelnen Stücks?' : 'Der Brief nennt Lina, aber viele Münzen passen zu ihrem Satz. Suche eine Beschreibung, an der du dieses Stück wiedererkennst.';
+    output.textContent = 'Zur Münze: ' + observation + ' Zum Schriftstück: ' + documentHint;
+    writing.hidden = !(seen && linked);
+  };
+  function openLinked() {
+    if (location.hash === '#muenzdetektive') { box.open = true; box.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openLinked);
+  openLinked();
+})();
