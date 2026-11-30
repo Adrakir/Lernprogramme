@@ -7,7 +7,7 @@ import {areas, taskIds} from './tasks.ts';
 
 const topics: Topic[] = ['data', 'numbers', 'round', 'mental', 'line', 'units', 'stats', 'arithmetic', 'divisibility', 'geometry', 'measure', 'fractions', 'decimals', 'angles', 'symmetry', 'solids'];
 
-test('jedes Modul hat Hilfen und drei geprüfte Vertiefungsaufgaben', () => {
+test('jedes Modul hat Hilfen und geprüfte Vertiefungsaufgaben', () => {
   for (const t of topics) {
     const m = modulInhalte[t];
     assert.ok(m, t);
@@ -15,7 +15,7 @@ test('jedes Modul hat Hilfen und drei geprüfte Vertiefungsaufgaben', () => {
     assert.ok(m.hilfe.beispiel.schritte.length >= 2, `${t}: Beispiel`);
     assert.ok(m.hilfe.fehler.length >= 2, `${t}: Fehler`);
     assert.ok(m.hilfe.strategie.length >= 2, `${t}: Strategie`);
-    assert.equal(m.vertiefung.length, 3, `${t}: Vertiefung`);
+    assert.equal(m.vertiefung.length, t === 'arithmetic' ? 14 : 3, `${t}: Vertiefung`);
     for (const a of m.vertiefung) {
       assert.ok(a.titel && a.aufgabe && a.tipp && a.loesung.length, `${t}: ${a.titel}`);
       if (a.pruefung.kind === 'wahl') {
