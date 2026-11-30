@@ -452,3 +452,38 @@ draft.addEventListener('input', () => {
   }
   draw(); window.addEventListener('hashchange', openLinked); openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('zoo-spurensuche');
+  const cards = [...box.querySelectorAll('.zoo-card')];
+  const finish = box.querySelector('#zoo-erzaehlen');
+  const note = box.querySelector('textarea');
+  const key = 'lernportal.zoo.lesespuren';
+  function refresh() {
+    finish.hidden = !cards.every(card => !card.querySelector('figure').hidden);
+  }
+  function save() {
+    const pages = cards.map(card => card.querySelector('figure').hidden ? '' : card.dataset.page);
+    try { localStorage.setItem(key,JSON.stringify({pages,text:note.value})); } catch {}
+  }
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
+  if (typeof saved?.text === 'string') note.value = saved.text.slice(0,1200);
+  note.oninput = save;
+  cards.forEach((card,i) => {
+    const field = card.querySelector('select'), picture = card.querySelector('figure'), status = card.querySelector('[role=status]');
+    if (saved?.pages?.[i] === card.dataset.page) { field.value = card.dataset.page; picture.hidden = false; }
+    field.onchange = () => { picture.hidden = true; status.textContent = ''; refresh(); save(); };
+    card.onsubmit = event => {
+      event.preventDefault();
+      picture.hidden = field.value !== card.dataset.page;
+      status.textContent = picture.hidden ? 'Schau noch einmal ins Buch. Nutze den Suchhinweis und prüfe die gedruckte Zahl unter dem Text.' : 'Gefunden! Vergleiche deinen Beleg mit dem Bild.';
+      refresh(); save();
+    };
+  });
+  refresh();
+  function openLinked() {
+    if (location.hash === '#zoo-spurensuche') { box.open = true; box.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openLinked); openLinked();
+})();

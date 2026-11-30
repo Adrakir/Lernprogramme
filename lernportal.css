@@ -112,3 +112,10 @@ button{cursor:pointer;font-weight:600;min-height:44px}
 #reisszahnpaar input[type=range]{width:min(55%,17rem)}
 #reisszahnpaar select{width:100%;font:inherit;min-height:44px}
 #reisszahnpaar [hidden]{display:none}
+
+#zoo-spurensuche .zoo-card{display:block;border:1px solid var(--line);border-radius:.5rem;padding:.75rem;margin:.75rem 0}
+#zoo-spurensuche select{font:inherit;min-height:44px}
+#zoo-spurensuche figure{margin:.65rem 0}
+#zoo-spurensuche img{width:min(100%,26rem);height:auto;border-radius:.4rem}
+#zoo-spurensuche textarea{width:100%;margin:.5rem 0}
+#zoo-spurensuche [hidden]{display:none}
