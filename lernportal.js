@@ -291,3 +291,73 @@ draft.addEventListener('input', () => {
   window.addEventListener('hashchange', openLinked);
   openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('wort-verlaengern');
+  const tasks = [
+    ['Wal_', 'mit vielen Bäumen', 'Wald', 'Wälder', 'ä', 'er'],
+    ['Bro_', 'frisch vom Bäcker', 'Brot', 'Brote', 'o', 'e'],
+    ['Bil_', 'in einem Rahmen', 'Bild', 'Bilder', 'i', 'er'],
+    ['Hu_', 'für den Kopf', 'Hut', 'Hüte', 'ü', 'e']
+  ];
+  const pluralForm = box.querySelector('#wort-form'), letterForm = box.querySelector('#laut-form');
+  const plural = pluralForm.elements.plural, letter = letterForm.elements.laut;
+  const notice = box.querySelector('#wort-meldung'), result = box.querySelector('#laut-meldung');
+  const hint = box.querySelector('#wort-hilfe'), next = box.querySelector('#wort-weiter');
+  let index = 0;
+  function resetLetter() {
+    letterForm.hidden = true;
+    letter.value = '';
+    result.textContent = '';
+    next.hidden = true;
+  }
+  function showTask() {
+    const [gap, clue] = tasks[index];
+    box.querySelector('#wort-auftrag').textContent = 'Ein ' + gap + ' ' + clue + '. Wie heißt die Mehrzahl?';
+    plural.value = '';
+    notice.textContent = '';
+    resetLetter();
+  }
+  plural.oninput = () => { notice.textContent = ''; resetLetter(); };
+  letter.onchange = () => { result.textContent = ''; next.hidden = true; };
+  hint.onclick = () => {
+    const [, , , , vowel, end] = tasks[index];
+    notice.textContent = 'In der Mehrzahl steht im Wort ein ' + vowel + '. Das Wort endet auf „' + end + '“. Sprich es langsam.';
+  };
+  pluralForm.onsubmit = event => {
+    event.preventDefault();
+    const [,, short, long] = tasks[index];
+    const raw = plural.value.trim().normalize('NFC').replace(/^(viele|die)\s+/i, '');
+    if (raw.toLocaleLowerCase('de') !== long.toLocaleLowerCase('de')) {
+      resetLetter();
+      notice.textContent = raw.toLocaleLowerCase('de') === short.toLocaleLowerCase('de') ? 'Das ist die Einzahl. Wie sagst du es, wenn du mehrere meinst?' : 'Sprich erst „ein …“, dann „viele …“. Brauchst du Hilfe? Tippe auf „Tipp“.';
+      return;
+    }
+    plural.value = long;
+    notice.textContent = 'Die Mehrzahl stimmt: ' + long + '. Sprich das Wort in Silben und höre auf den Laut vor der Endung.';
+    letterForm.hidden = false;
+    letter.focus();
+  };
+  letterForm.onsubmit = event => {
+    event.preventDefault();
+    const [,, short, long,, ending] = tasks[index];
+    const key = short.slice(-1);
+    if (letter.value !== key) {
+      result.textContent = 'Sprich „' + long + '“ noch einmal langsam. Welchen Buchstaben siehst du direkt vor „' + ending + '“?';
+      return;
+    }
+    const at = long.length - ending.length - 1;
+    const mark = document.createElement('mark');
+    mark.textContent = key;
+    result.replaceChildren('Richtig: ' + long.slice(0,at), mark, long.slice(at+1) + ' → ' + short + '. Du übernimmst das ' + key + ' aus der Mehrzahl.');
+    next.textContent = index === tasks.length - 1 ? 'Noch einmal üben' : 'Zum nächsten Wort';
+    next.hidden = false;
+    next.focus();
+  };
+  next.onclick = () => { index = (index + 1) % tasks.length; showTask(); plural.focus(); };
+  function openLinked() {
+    if (location.hash === '#wort-verlaengern') { box.open = true; box.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openLinked);
+  showTask(); openLinked();
+})();

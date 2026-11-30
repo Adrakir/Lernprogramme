@@ -54,14 +54,15 @@
               <li>
                 <a class="app" href="majas-wortwerkstatt/index.html">Majas Wortwerkstatt</a>
                 <p>Hör genau zu, verlängere Wörter und entdecke, woran du Nomen erkennst.</p>
-                <details class="exercise">
-                  <summary>Hörst du d oder t?</summary>
-                  <p>Sag „Hund – Hunde“ und „Wald – Wälder“. Schreibe beide kurzen Wörter auf. Welche Stelle im längeren Wort hilft dir?</p>
-                  <details>
-                    <summary>Antwort vergleichen</summary>
-                    <p>In Hunde und Wälder hörst du das d vor dem Vokal. Deshalb schreibst du Hund und Wald am Ende mit d.</p>
-                  </details>
-                </details>
+                <details class="exercise" id="wort-verlaengern"><summary>Wörter verlängern · d oder t?</summary>
+<p>Am Ende von „Hund“ klingt das d wie ein t. Sag langsam: „ein Hund – viele Hun<strong>d</strong>e“. Vor dem e hörst du das d deutlich. Darum schreibst du auch das kurze Wort mit d.</p>
+<h4 id="wort-auftrag">Ein Wal_ mit vielen Bäumen. Wie heißt die Mehrzahl?</h4>
+<form id="wort-form"><label>Viele … <input name="plural" required maxlength="35" autocomplete="off" spellcheck="false"></label>
+<button type="submit">Verlängerung prüfen</button><button type="button" id="wort-hilfe">Tipp</button></form>
+<p id="wort-meldung" role="status"></p>
+<form id="laut-form" hidden><label>Welcher Buchstabe gehört in die Lücke? <select name="laut" required><option value="">Wählen</option><option>d</option><option>t</option></select></label><button type="submit">Buchstaben prüfen</button></form>
+<p role="status" id="laut-meldung"></p><button id="wort-weiter" type="button" hidden>Zum nächsten Wort</button>
+</details>
               </li>
             </ul>
             <details>

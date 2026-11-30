@@ -95,3 +95,7 @@ button{cursor:pointer;font-weight:600;min-height:44px}
 .tone-task svg rect{fill:var(--link)}.tone-task svg text{text-anchor:middle;fill:var(--paper);font:bold 14px system-ui}
 .tone-task svg .beat{fill:var(--ink)}.tone-task svg .sounding rect{stroke:var(--focus);stroke-width:3}
 .tone-task select{min-height:44px;font:inherit;max-width:100%}
+
+#wort-verlaengern select{min-height:44px;font:inherit}
+#wort-verlaengern mark{font-weight:bold;padding:0 .12em}
+#wort-verlaengern [hidden]{display:none}
