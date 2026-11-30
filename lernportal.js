@@ -129,3 +129,52 @@ try { draft.value = localStorage.getItem(draftKey) || ''; } catch {}
 draft.addEventListener('input', () => {
   try { localStorage.setItem(draftKey, draft.value); } catch {}
 });
+
+(() => {
+  const box = document.getElementById('schulwegdiagramm');
+  const chart = box.querySelector('#chart-form');
+  const proof = box.querySelector('#chart-proof');
+  const fields = [...chart.querySelectorAll('select')];
+  const bars = [...chart.querySelectorAll('rect')];
+  const target = [8, 5, 3];
+  const names = ['Rad', 'Bus', 'zu Fuß'];
+  const feedback = chart.querySelector('[role=status]');
+  const result = proof.querySelector('[role=status]');
+  function draw() {
+    fields.forEach((field, i) => {
+      const height = 10 * Number(field.value);
+      bars[i].setAttribute('y', 130 - height);
+      bars[i].setAttribute('height', height);
+    });
+    box.querySelector('#chart-desc').textContent = fields.map((f,i) => names[i] + ': ' + (f.value || 'noch offen')).join(', ');
+  }
+  chart.onchange = () => {
+    draw();
+    feedback.textContent = '';
+    proof.hidden = true;
+    result.textContent = '';
+    proof.reset();
+  };
+  chart.onsubmit = event => {
+    event.preventDefault();
+    const wrong = fields.findIndex((f,i) => f.value !== String(target[i]));
+    if (wrong >= 0) {
+      feedback.textContent = 'Schau noch einmal auf „' + names[wrong] + '“. ' + ['Zähle zuerst das Fünferbündel und dann die einzelnen Striche.', 'Der schräge Strich zählt mit. Wo endet diese Säule zwischen 4 und 6?', 'Hier siehst du nur einzelne Striche. Zähle jeden einmal.'][wrong];
+      return;
+    }
+    feedback.textContent = 'Alle Säulen stimmen. Nutze jetzt zwei davon, um den Unterschied zu bestimmen.';
+    proof.hidden = false;
+    proof.querySelector('input').focus();
+  };
+  proof.onsubmit = event => {
+    event.preventDefault();
+    result.textContent = Number(proof.querySelector('input').value) === 5 ? 'Genau. 8 − 3 = 5. Fünf Kinder mehr kommen mit dem Rad als zu Fuß.' : 'Lies die Säulen für Rad und zu Fuß ab. Ziehe die kleinere Anzahl von der größeren ab.';
+  };
+  proof.oninput = () => { result.textContent = ''; };
+  function openLinked() {
+    if (location.hash === '#schulwegdiagramm') { box.open = true; box.scrollIntoView(); }
+  }
+  draw();
+  window.addEventListener('hashchange', openLinked);
+  openLinked();
+})();

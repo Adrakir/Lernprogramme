@@ -59,3 +59,14 @@ button{cursor:pointer;font-weight:600;min-height:44px}
 .ruler{display:grid;gap:.4rem;margin:.7rem 0}
 .ruler i{height:.9rem;background:repeating-linear-gradient(to right,var(--link) 0 9%,transparent 9% 10%)}
 .ruler i:last-child{width:var(--rest,40%);background-size:var(--raster,250%) 100%}
+
+#schulwegdiagramm table{border-collapse:collapse;margin:1rem 0}
+#schulwegdiagramm th,#schulwegdiagramm td{padding:.35rem .7rem;border:1px solid var(--line);text-align:left}
+#schulwegdiagramm caption{font-weight:bold;text-align:left}
+#schulwegdiagramm form{display:block}
+#schulwegdiagramm form[hidden]{display:none}
+#schulwegdiagramm .chart-fields{display:flex;flex-wrap:wrap;gap:.65rem}
+#schulwegdiagramm select{font:inherit;min-height:44px}
+#chart-form>svg{display:block;width:min(100%,29rem);height:auto;margin:.5rem 0;fill:var(--ink);font:12px system-ui}
+#chart-form .school-bar{fill:var(--link)}
+.tally-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
