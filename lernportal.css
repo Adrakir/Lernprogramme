@@ -119,3 +119,8 @@ button{cursor:pointer;font-weight:600;min-height:44px}
 #zoo-spurensuche img{width:min(100%,26rem);height:auto;border-radius:.4rem}
 #zoo-spurensuche textarea{width:100%;margin:.5rem 0}
 #zoo-spurensuche [hidden]{display:none}
+
+#vokabelrunde label{display:block}
+#vokabelrunde input,#vokabelrunde select,#vokabelrunde textarea{display:block;min-height:44px;width:100%;margin:.45rem 0;font:inherit}
+#vokabelrunde .word-model{padding:.75rem;background:var(--mint);margin:.5rem 0}
+#vokabelrunde [hidden]{display:none}

@@ -487,3 +487,64 @@ draft.addEventListener('input', () => {
   }
   window.addEventListener('hashchange', openLinked); openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('wort-zum-satz');
+  const area = box.querySelector('#vokabelrunde');
+  const words = [["Bleistift","pencil",["pen","pencil","ruler"],"Mit einem ruler misst du. Ein pen schreibt mit Tinte. Gesucht ist ein Bleistift.","In deiner Federtasche liegt ein neuer Bleistift. Beschreibe ihn oder sage, wem er gehört.","My new pencil is yellow."],["Fenster","window",["window","door","wall"],"Eine door öffnet den Eingang. Eine wall ist eine Wand. Wodurch schaust du nach draußen?","Du willst im Klassenzimmer frische Luft haben. Bitte jemanden auf Englisch, das Fenster zu öffnen.","Can you open the window, please?"],["Garten","garden",["garage","kitchen","garden"],"In der kitchen kochst du. In der garage steht oft ein Auto. Wo wachsen draußen Blumen?","Dein Freund sucht dich. Sag ihm auf Englisch, dass du im Garten bist.","I am in the garden."]];
+  let index = 0, phase = 'match';
+  function render(focus = true) {
+    const [de, en, choices, hint, prompt, example] = words[index];
+    const matching = phase === 'match', spelling = phase === 'spell';
+    const title = matching ? 'Erkennen' : spelling ? 'Aus dem Kopf schreiben' : 'Im Satz verwenden';
+    area.innerHTML = '<h4 tabindex="-1"></h4><form><label></label><button type="submit">Prüfen</button><p role="status"></p></form><div class="word-model" hidden></div><button type="button" class="word-next" hidden>Weiter</button>';
+    const heading = area.querySelector('h4'), form = area.querySelector('form'), label = form.querySelector('label');
+    const status = form.querySelector('[role=status]'), submit = form.querySelector('button');
+    const model = area.querySelector('.word-model'), next = area.querySelector('.word-next');
+    heading.textContent = title + ' · Wort ' + (index + 1) + ' von 3';
+    label.textContent = matching ? 'Was heißt „' + de + '“ auf Englisch? ' : spelling ? 'Schreibe „' + de + '“ auf Englisch. ' : prompt + ' Verwende „' + en + '“. ';
+    const field = document.createElement(matching ? 'select' : spelling ? 'input' : 'textarea');
+    field.required = true;
+    if (matching) {
+      field.add(new Option('Wählen', ''));
+      for (const choice of choices) field.add(new Option(choice, choice));
+    } else {
+      field.lang = 'en'; field.autocomplete = 'off'; field.spellcheck = false;
+      field.setAttribute('autocapitalize', spelling ? 'none' : 'sentences');
+      field.maxLength = spelling ? 40 : 350;
+    }
+    label.append(field);
+    if (!matching && !spelling) submit.textContent = 'Satz vergleichen';
+    field.oninput = () => { status.textContent = ''; model.hidden = next.hidden = true; };
+    form.onsubmit = event => {
+      event.preventDefault();
+      const answer = field.value.trim();
+      if (matching && answer !== en) { status.textContent = hint; return; }
+      if (spelling && answer !== en) {
+        status.textContent = answer.toLowerCase() === en ? 'Fast! Dieses englische Nomen schreibt man als einzelnes Lernwort klein.' : 'Versuche es noch einmal. Das Wort beginnt mit ' + en[0] + ' und hat ' + en.length + ' Buchstaben.';
+        return;
+      }
+      if (!matching && !spelling) {
+        const tokens = answer.toLowerCase().match(/[a-z]+/g) || [];
+        if (!tokens.includes(en) || tokens.length < 2) { status.textContent = 'Schreibe einen ganzen Satz mit dem Wort „' + en + '“. '; return; }
+        model.textContent = 'Ein möglicher Satz: ' + example + ' Lies deinen Satz laut. Passt er zur Situation? Prüfe den Satzanfang und das Satzzeichen.';
+        model.hidden = false;
+        status.textContent = 'Dein Lernwort kommt im Satz vor. Vergleiche jetzt selbst.';
+      } else status.textContent = matching ? 'Richtig zugeordnet.' : 'Richtig geschrieben!';
+      next.textContent = matching && index === 2 ? 'Ohne Wortliste schreiben' : spelling ? 'Zum eigenen Satz' : !matching && index === 2 ? 'Neue Runde starten' : 'Weiter';
+      next.hidden = false;
+      next.focus();
+    };
+    next.onclick = () => {
+      if (matching) { index++; if (index === words.length) { index = 0; phase = 'spell'; } }
+      else if (spelling) phase = 'sentence';
+      else { index++; phase = 'spell'; if (index === words.length) { index = 0; phase = 'match'; } }
+      render();
+    };
+    if (focus) heading.focus();
+  }
+  function openLinked() {
+    if (location.hash === '#wort-zum-satz') { box.open = true; box.scrollIntoView(); }
+  }
+  render(false); window.addEventListener('hashchange', openLinked); openLinked();
+})();
