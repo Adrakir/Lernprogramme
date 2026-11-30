@@ -562,3 +562,13 @@ input[type="file"] { max-width: 100%; margin: 7px 0; }
 .food-picture.lesson-picture {width:min(12rem,100%);display:block;height:auto}
 .word-link {display:inline;padding:0;color:inherit;background:transparent;border:0;border-radius:0;font:inherit;text-decoration:underline dotted;text-underline-offset:.18em;cursor:help}
 .bear-dress img {border-radius:15%}
+
+#hiking-pack fieldset { min-width: 0; margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; }
+#hiking-pack legend, #hiking-pack label { font-weight: 700; }
+#hiking-pack textarea { display: block; width: 100%; margin-top: .4rem; }
+#hiking-pack .pack-options { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
+.pack-options label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .35rem; padding: .6rem; min-height: 44px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; }
+.pack-options label:has(:checked) { border-color: var(--accent); background: var(--salbei); }
+.pack-options label img { grid-column: 2; width: 4rem; height: 4rem; object-fit: contain; }
+.pack-options label img + span { grid-column: 1 / -1; text-align: center; }
+#hiking-pack button, #pack-feedback { margin-top: 1rem; }

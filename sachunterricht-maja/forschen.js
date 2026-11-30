@@ -39,6 +39,12 @@ function normalizeResearch(raw, out) {
   const cleanText = (value) =>
     typeof value === "string" ? value.slice(0, 1200) : "";
   out.research = {
+    hike: {
+      drink: ["wasser", "tee"].includes(source.hike?.drink) ? source.hike.drink : "",
+      food: ["brot", "apfel", "moehren"].includes(source.hike?.food) ? source.hike.food : "",
+      drinkWhy: cleanText(source.hike?.drinkWhy).slice(0, 400),
+      foodWhy: cleanText(source.hike?.foodWhy).slice(0, 400),
+    },
     notes: Array.isArray(source.notes)
       ? source.notes
           .filter(isRecord)

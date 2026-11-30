@@ -1,6 +1,6 @@
 "use strict";
 
-const appVersion = "2026-11-19.7";
+const appVersion = "2026-11-30.1";
 const datenVersion = 3;
 const foodCards = [
   { name: "Wasser", group: 7, breakfast: 0, key: "wasser" },

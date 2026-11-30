@@ -1,9 +1,46 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Religionswerkstatt · Klasse 5</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f2fb;color:#261a3d;font:1rem/1.5 system-ui,sans-serif}header{background:#32205a;color:white;padding:2.2rem max(1rem,calc((100% - 880px)/2));border-bottom:6px solid #edbf65}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:.25rem 0}header p{margin:.6rem 0 0;color:#ece2fc}main{max-width:912px;margin:auto;padding:1rem}nav,.controls,.options{display:flex;flex-wrap:wrap;gap:.65rem;margin:.75rem 0}button,select,input{font:inherit}button,select{border:1px solid #b6a6cd;border-radius:12px;padding:.65rem .9rem;min-height:44px;background:white;color:inherit}button{cursor:pointer;font-weight:650}button[aria-current=true],.primary{background:#523486;color:white;border-color:#523486}button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #a66000;outline-offset:3px}button:disabled{cursor:default;opacity:.65}.panel,details{background:white;border:1px solid #e5dbef;border-radius:18px;padding:1rem 1.25rem;margin:.75rem 0}.card{min-height:235px;border-top:6px solid #8060b2}summary{cursor:pointer;font-weight:650}h2{line-height:1.25}.tag{font-weight:700;color:#65478d}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.options button{text-align:left;color:white;min-height:65px;border:0}.options button:nth-child(4n+1){background:#553194}.options button:nth-child(4n+2){background:#075e86}.options button:nth-child(4n+3){background:#87510a}.options button:nth-child(4n+4){background:#176a52}.options button.correct{outline:4px solid #16814d;opacity:1}.options button.wrong{outline:4px solid #bd4040}.feedback{background:#f0e9fa;padding:.8rem;border-radius:12px}progress{width:100%;accent-color:#65429b}label{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap}@media(max-width:560px){.options{grid-template-columns:1fr}main{padding:.75rem}}
-.quizbar{position:sticky;top:0;background:white;z-index:1;padding:.4rem 0}.quizbar p{margin:.2rem 0}textarea{width:100%;min-height:7rem;font:inherit;padding:.6rem;border-radius:8px}button.correct,button.wrong{opacity:1}.minor{font-size:.92rem}</style>
+.quizbar{position:sticky;top:0;background:white;z-index:1;padding:.4rem 0}.quizbar p{margin:.2rem 0}textarea{width:100%;min-height:7rem;font:inherit;padding:.6rem;border-radius:8px}button.correct,button.wrong{opacity:1}.minor{font-size:.92rem}
+#schulhof fieldset { border: 1px solid #b6a6cd; border-radius: 12px; min-width: 0; }
+#schulhof fieldset label { display: flex; flex-wrap: nowrap; gap: .6rem; min-height: 44px; cursor: pointer; }
+#schulhof #perspektiv-hinweis:empty { display: none; }
+#schulhof form > label { display: block; margin-top: 1rem; font-weight: 650; }
+#schulhof textarea { min-height: 4.5rem; }
+#schulhof textarea:focus-visible { outline: 3px solid #a66000; outline-offset: 2px; }
+#fall-vergleich { margin-top: 1rem; }
+</style>
 <header><small>RELIGION · KLASSE 5</small><h1>Religionswerkstatt</h1><p>Fragen nachschlagen, Antworten aus dem Kopf sagen und im Quiz Punkte sammeln.</p></header>
-<main><nav aria-label="Lernbereiche"></nav><div class="controls"><label>Thema <select id="topic"></select></label></div><section id="view" aria-label="Lernbereich"></section></main>
+<main><nav aria-label="Lernbereiche"></nav><div class="controls"><label>Thema <select id="topic"></select></label></div><section id="view" aria-label="Lernbereich"></section>
+<details id="schulhof" class="panel">
+  <summary>Goldene Regel auf dem Schulhof</summary>
+  <h2>Ein Platz am Spielfeld</h2>
+  <p>Sam ist neu in der Klasse und schaut beim Ballspiel zu. „Komm, du bist jetzt in meinem Team!“, ruft Jule. Sam macht einen Schritt zurück.</p>
+  <fieldset><legend>Was weiß Jule über Sam?</legend>
+    <label><input type="radio" name="perspektive" value="sicher"> Sam möchte auf jeden Fall mitspielen.</label>
+    <label><input type="radio" name="perspektive" value="fragen"> Sam schaut zu. Ob Sam mitspielen möchte, muss Jule erst erfragen.</label>
+    <p id="perspektiv-hinweis" role="status"></p>
+  </fieldset>
+  <form id="fall-antwort">
+    <label for="handlung">Was könnte Jule jetzt sagen oder tun?</label>
+    <textarea id="handlung" name="handlung" rows="2" maxlength="1000" required></textarea>
+    <label for="begruendung">Warum passt dein Vorschlag zur Goldenen Regel? Versetze dich in Sams Lage.</label>
+    <textarea id="begruendung" name="begruendung" rows="2" maxlength="1000" required></textarea>
+    <details><summary>Ich brauche einen Satzanfang</summary><p>„Jule könnte fragen, ob …“ oder „An Sams Stelle würde ich mir wünschen, dass …“</p></details>
+    <button type="submit" class="primary">Mit zwei Lösungen vergleichen</button>
+  </form>
+  <div id="fall-vergleich" class="feedback" tabindex="-1" hidden>
+    <h3>Zwei mögliche Lösungen</h3>
+    <p>„Magst du mitspielen oder lieber zuschauen?“ So lässt Jule Sam entscheiden. An Sams Stelle würde ich mir wünschen, dass mein Nein genauso zählt wie mein Ja.</p>
+    <p>„Soll ich dir erst zeigen, wie unser Spiel geht?“ Das könnte Sam den Einstieg erleichtern. Wenn ich neu wäre, würde mir ein Angebot ohne Druck helfen.</p>
+    <p><strong>Prüfe deinen Vorschlag.</strong> Kann Sam frei entscheiden? Erklärst du, warum dir das an Sams Stelle wichtig wäre? Du kannst deine Antwort oben überarbeiten.</p>
+    <details><summary>Ein neuer Fall fürs Fragenheft</summary><p>In der Klasse zeigt jemand ungefragt ein lustiges Foto von dir herum. Was wünschst du dir? Was würdest du tun, wenn dir jemand ein Foto eines anderen Kindes zeigt? Schreibe Handlung und Grund ins Heft.</p>
+      <details><summary>Eine mögliche Begründung</summary><p>Ich frage das Kind auf dem Foto, ob ich es zeigen darf. Ich möchte bei meinen eigenen Bildern auch selbst entscheiden.</p></details>
+    </details>
+  </div>
+  <details><summary>Hinweis für Eltern und Unterricht</summary><p>Lass dir zeigen, welche Stelle im eigenen Vorschlag Sam eine Wahl lässt. Ein anderer Vorschlag kann genauso gut begründet sein. Wortlaut und Reihenfolge der Gebote sind freiwilliger Bonus.</p></details>
+</details>
+</main>
 <script>
 const groups = [
 ["Goldene Regel und Regeln",[
@@ -329,6 +366,7 @@ function renderQuiz(eligible){
       element("summary",card.q,item);element("p","Deine Antwort: "+(choice??"Zeit abgelaufen"),item);
       element("p","Richtig: "+card.a,item);
     }
+    if(index===round.length)button("Goldene Regel im Schulhoffall anwenden",openSchoolyard,box);
     if(game.summary)button("Fortsetzen",()=>{game.summary=false;save("religion-quiz-round",game);nextQuestion();},box,"primary");
     else if(mistakes.length)button("Fehler wiederholen",()=>startRound(shuffle(mistakes.map(entry=>entry.card)),game.timed),box,"primary");
     button(game.summary?"Runde verwerfen":"Neue Runde",()=>{
@@ -421,7 +459,58 @@ function renderSort(){
   step();
 }
 function nextQuestion(){render();view.querySelector("h3")?.focus();}
+const schoolyard = document.getElementById("schulhof");
+const schoolForm = document.getElementById("fall-antwort");
+const comparison = document.getElementById("fall-vergleich");
+const schoolKey = "religion-schulhoffall-1";
+const schoolDraft = read(schoolKey, {});
+for (const field of schoolForm.querySelectorAll("textarea")) {
+  field.value = typeof schoolDraft?.[field.name] === "string" ? schoolDraft[field.name].slice(0, 1000) : "";
+}
+function showPerspective(choice) {
+  document.getElementById("perspektiv-hinweis").textContent = choice === "fragen"
+    ? "Genau. Sam schaut zu und geht einen Schritt zurück. Was Sam möchte, kann Sam selbst sagen."
+    : "Woran erkennt Jule das? Zuschauen kann auch heißen, dass Sam erst die Regeln verstehen möchte. Versuche die andere Antwort.";
+}
+for (const choice of schoolyard.querySelectorAll("input[type=radio]")) {
+  choice.checked = schoolDraft?.choice === choice.value;
+  if (choice.checked) showPerspective(choice.value);
+}
+function saveSchoolDraft() {
+  save(schoolKey, {
+    choice: schoolyard.querySelector("input:checked")?.value || "",
+    handlung: schoolForm.elements.handlung.value,
+    begruendung: schoolForm.elements.begruendung.value,
+  });
+}
+schoolyard.addEventListener("input", event => {
+  if (event.target.name === "perspektive") showPerspective(event.target.value);
+  else {
+    event.target.setCustomValidity("");
+    comparison.hidden = true;
+  }
+  saveSchoolDraft();
+});
+schoolForm.addEventListener("submit", event => {
+  event.preventDefault();
+  for (const field of schoolForm.querySelectorAll("textarea")) {
+    if (!field.value.trim()) {
+      field.setCustomValidity("Schreibe deinen Gedanken in das Feld.");
+      field.reportValidity();
+      return;
+    }
+  }
+  comparison.hidden = false;
+  comparison.focus();
+});
+function openSchoolyard() {
+  schoolyard.open = true;
+  schoolyard.querySelector("summary").focus();
+  schoolyard.scrollIntoView();
+}
+if (location.hash === "#schulhof") openSchoolyard();
+window.addEventListener("hashchange", () => { if (location.hash === "#schulhof") openSchoolyard(); });
+
 if(game)mode=2;
 resetDeck();render();
 </script></html>
-<details class="panel fachpraxis" style="max-width:60rem;margin:1rem auto;padding:.85rem"><summary><strong>Goldene Regel auf dem Schulhof</strong></summary><p>Ein Kind steht beim Spiel allein. Überlege, was du dir an seiner Stelle wünschen würdest.</p><h3>Welche Handlung lässt ihm eine eigene Entscheidung?</h3><p>Wähle eine Antwort und lies den Hinweis.</p><details><summary>Ich frage, ob es mitspielen möchte.</summary><p>Ja. Das Kind kann zustimmen oder ablehnen.</p></details><details><summary>Ich ziehe es ohne zu fragen ins Spiel.</summary><p>Die Absicht kann freundlich sein. Woher weißt du, ob es mitspielen möchte?</p></details><h3>Jetzt selbst versuchen</h3><p>Erfinde eine zweite faire Möglichkeit. Begründe sie aus Sicht des neuen Kindes.</p><details><summary>Mit einem Beispiel vergleichen</summary><p>Ich erkläre die Spielregeln und biete an, erst gemeinsam zuzusehen. So darf das Kind selbst entscheiden.</p></details><details><summary>Hinweis für Eltern und Unterricht</summary><p>Mehrere begründete Antworten gelten. Wortlaut und Reihenfolge der Gebote gehören zum freiwilligen Bonus.</p></details></details>

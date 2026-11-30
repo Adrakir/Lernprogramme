@@ -6,6 +6,17 @@ module.exports = async function checkWorkshop(page, context, base) {
     await page.goto(base + "#" + path);
     await expect(page.locator("h1")).toBeVisible();
   };
+  await visit("wandertag");
+  await page.getByRole("radio", { name: "Ungesüßter Tee", exact: true }).check();
+  await page.getByRole("radio", { name: "Apfel", exact: true }).check();
+  await page.getByLabel("Warum nimmst du dieses Getränk mit?").fill("Der Tee löscht meinen Durst.");
+  await page.getByLabel("Warum passt dieses Essen zur Wanderung?").fill("Den Apfel esse ich ohne Besteck.");
+  await page.getByRole("button", { name: "Meinen Rucksack vergleichen" }).click();
+  await expect(page.locator("#pack-feedback")).toContainText("Den Apfel esse ich ohne Besteck.");
+  await expect(page.locator("#pack-feedback h3")).toHaveText(["Ungesüßter Tee", "Apfel"]);
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Apfel", exact: true })).toBeChecked();
+  await expect(page.getByLabel("Warum passt dieses Essen zur Wanderung?")).toHaveValue("Den Apfel esse ich ohne Besteck.");
   await visit("korn");
   await page.getByRole("button", { name: "2 · Mehlkörper" }).click();
   await expect(page.locator("#grain-note")).toContainText("Stärke");

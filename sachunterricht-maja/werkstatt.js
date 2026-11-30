@@ -761,7 +761,7 @@ document.addEventListener("click", (event) => {
 
 // Notes and the learning path have separate durable records. Updating one never
 // overwrites the other, even when two tabs save the older full profile together.
-const independentFields = ["notes", "plan"];
+const independentFields = ["notes", "plan", "hike"];
 let fieldBaseline = {};
 function readFieldRecords() {
   const r = researchState();

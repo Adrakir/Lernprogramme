@@ -119,6 +119,75 @@ const speechButtons = () => hasSpeech
   : "";
 const bilddialog = () => `<dialog id="bilddialog" aria-label="Geschichtenbild"><button class="secondary" type="button" data-do="close-image">Schließen</button><img alt=""></dialog>`;
 
+const wanderChoices = {
+  drink: {
+    wasser: ["Wasser", "Ich nehme Wasser mit, weil ich unterwegs Durst bekomme und meine Flasche wieder auffüllen kann."],
+    tee: ["Ungesüßter Tee", "Ich nehme abgekühlten Tee in der Flasche mit, weil er meinen Durst löscht und mir schmeckt."],
+  },
+  food: {
+    brot: ["Vollkornbrot", "Ich packe Vollkornbrot ein, weil ich in der langen Pause etwas Sättigendes essen möchte."],
+    apfel: ["Apfel", "Ich nehme einen Apfel mit, weil ich ihn unterwegs ohne Besteck essen kann."],
+    moehren: ["Möhren", "Ich packe gewaschene Möhren ein, weil ich die Stücke in der Pause mit Bärli teilen kann."],
+  },
+};
+
+function renderHikingPack() {
+  const pack = researchState().hike;
+  const groups = [
+    ["drink", "Was füllst du in deine Flasche?", "Warum nimmst du dieses Getränk mit?"],
+    ["food", "Was legst du in deine Brotdose?", "Warum passt dieses Essen zur Wanderung?"],
+  ];
+  return extraShell("Packen für den Wandertag", `
+    <p>Maja wandert mit Stern und Bärli bis zum Aussichtsturm. Erst dort gibt es eine Frühstückspause. Packe etwas zu trinken und etwas zu essen ein.</p>
+    <form id="hiking-pack">
+      ${groups.map(([key, question, prompt]) => `<fieldset><legend>${question}</legend>
+        <div class="pack-options">${Object.entries(wanderChoices[key]).map(([id, [name]]) => `<label>
+          <input type="radio" name="${key}" value="${id}" aria-label="${name}" required ${pack[key] === id ? "checked" : ""}>
+          ${key === "food" || id === "wasser" ? foodPicture(foodCards.findIndex(card => card.key === id)) : ""}
+          <span>${name}</span></label>`).join("")}</div>
+        <label for="why-${key}">${prompt}</label>
+        <textarea id="why-${key}" name="${key}Why" rows="2" maxlength="400" required>${html(pack[key + "Why"])}</textarea>
+      </fieldset>`).join("")}
+      <details><summary>Bärlis Tipp für einen Grund</summary><p>„Meine Flasche ist blau“ beschreibt die Flasche. „Nach dem langen Weg habe ich Durst“ erklärt, wozu du das Getränk brauchst. Was hilft dir bei der Pause am Turm?</p></details>
+      <button class="primary" type="submit">Meinen Rucksack vergleichen</button>
+      <div id="pack-feedback" class="reveal" tabindex="-1" hidden></div>
+    </form>
+    <details><summary>Hinweis für Eltern und Unterricht</summary><p>Lasst das Kind auf eine gepackte Sache zeigen und ihren Nutzen für diese Wanderung erklären. Auch ein anderer Grund als im Beispiel kann passen.</p></details>`, "maja");
+}
+
+main.addEventListener("input", event => {
+  const field = event.target;
+  if (field.form?.id !== "hiking-pack") return;
+  researchState().hike[field.name] = field.value;
+  main.querySelector("#pack-feedback").hidden = true;
+  field.setCustomValidity("");
+  save();
+});
+
+main.addEventListener("submit", event => {
+  if (event.target.id !== "hiking-pack") return;
+  event.preventDefault();
+  const form = event.target;
+  for (const field of form.querySelectorAll("textarea")) {
+    if (!field.value.trim()) {
+      field.setCustomValidity("Nenne einen Grund für deine Wahl.");
+      field.reportValidity();
+      return;
+    }
+  }
+  const examples = ["drink", "food"].map(key => {
+    const [name, example] = wanderChoices[key][form.elements[key].value];
+    return `<h3>${name}</h3><p><strong>Dein Grund</strong> · ${html(form.elements[key + "Why"].value)}</p><p><strong>Ein möglicher Grund</strong> · ${example}</p>`;
+  });
+  const feedback = main.querySelector("#pack-feedback");
+  feedback.innerHTML = `<h2>Das ist in deinem Rucksack</h2>${examples.join("")}
+    <p>Erklären deine beiden Gründe, was dir unterwegs hilft? Du kannst sie oben noch ändern.</p>
+    <details><summary>Weiterdenken mit Stern</summary><p>Am Turm ist der Wasserhahn kaputt. Was änderst du schon beim Losgehen? Erkläre es einem anderen Kind.</p>
+    <details><summary>Sterns Idee</summary><p>„Ich fülle meine Flasche schon zu Hause ganz voll. Dann kann ich am Turm trinken, auch wenn dort kein Wasser fließt.“ Welche andere Lösung fällt dir ein?</p></details></details>`;
+  feedback.hidden = false;
+  feedback.focus();
+});
+
 function renderStart() {
   const open = stationen.find(station => station.id === state.last && !state.done[station.id])
     || stationen.find(station => !state.done[station.id]);
@@ -148,8 +217,8 @@ function renderStart() {
           ${["maja", "stern", "baerli"].map(key => `<span>${figur(key, "portrait", "")}<small>${figurNamen[key]}</small></span>`).join("")}
         </div>
       </div>
-    </section><details class="panel fachpraxis" style="max-width:60rem;margin:1rem auto;padding:.85rem"><summary><strong>Packen für den Wandertag</strong></summary><p>Wähle etwas zum Trinken und etwas zum Essen. Begründe jede Entscheidung.</p><img loading="lazy" width="210" style="max-width:100%;height:auto" src="assets/essen-wasser.webp" alt="Wasser"><img loading="lazy" width="210" style="max-width:100%;height:auto" src="assets/essen-brot.webp" alt="Brot"><img loading="lazy" width="210" style="max-width:100%;height:auto" src="assets/essen-apfel.webp" alt="Apfel"><h3>Welche Erklärung hilft beim Packen?</h3><p>Wähle eine Antwort und lies den Hinweis.</p><details><summary>Ich nehme Wasser, weil ich unterwegs Durst bekomme.</summary><p>Genau. Du verbindest die Auswahl mit einem Bedarf.</p></details><details><summary>Das Etikett ist blau.</summary><p>Die Farbe sagt noch nicht, was du unterwegs brauchst.</p></details><h3>Jetzt selbst versuchen</h3><p>Stelle ein eigenes Frühstück zusammen. Welche andere Kombination wäre auch möglich?</p><details><summary>Mit einem Beispiel vergleichen</summary><p>Zum Beispiel Brot und Apfel mit Wasser. Auch andere passende und begründete Kombinationen zählen.</p></details><details><summary>Hinweis für Eltern und Unterricht</summary><p>Frage nach zwei Gründen. Die Auswahl darf vom Beispiel abweichen.</p></details></details>
-    <nav class="learning-tools" aria-label="Weitere Lernangebote">${nav("Bärlis Baumhaus", "baumhaus")}${nav("Spiele und Bildkarten", "lernspiele", "primary")}${nav("Kurze Lernrunde", "kurzrunde")}${nav("Gemeinsam lernen", "eltern")}</nav>
+    </section>
+    <nav class="learning-tools" aria-label="Weitere Lernangebote">${nav("Packen für den Wandertag", "wandertag")}${nav("Bärlis Baumhaus", "baumhaus")}${nav("Spiele und Bildkarten", "lernspiele", "primary")}${nav("Kurze Lernrunde", "kurzrunde")}${nav("Gemeinsam lernen", "eltern")}</nav>
     <section class="stations-section" aria-labelledby="stations-title">
       <div class="section-title"><h2 id="stations-title">Deine Lernstationen</h2><p>${doneCount} von ${stationen.length} geschafft</p></div>
       <div class="station-grid">${stations}
@@ -592,7 +661,7 @@ function render(focus = true) {
   stopSpeech();
   const requested = location.hash.slice(1);
   route = requested && requested !== "inhalt" ? requested.split("/") : ["start"];
-  const screens = { baumhaus: rewardRoom, korn: grain, brotwerkstatt: sandwich, tafel: classroom, unterricht: teaching, kuechenkarte: kitchen, familienrunde: five, fehlertraining: transfer, start: renderStart, station: renderStation, pruefungen: renderExamList, pruefung: renderExam, ergebnis: renderResult,
+  const screens = { wandertag: renderHikingPack, baumhaus: rewardRoom, korn: grain, brotwerkstatt: sandwich, tafel: classroom, unterricht: teaching, kuechenkarte: kitchen, familienrunde: five, fehlertraining: transfer, start: renderStart, station: renderStation, pruefungen: renderExamList, pruefung: renderExam, ergebnis: renderResult,
     fortschritt: renderProgress, urkunde: renderCertificate, infos: renderInfo,
     lernspiele: renderGames, bildkarten: renderCards, "fruehstueck-frei": renderFreeBreakfast,
     baerli: renderBaerli, kurzrunde: renderShortRound, entdecken: renderDiscover, niveau: renderLevel,
