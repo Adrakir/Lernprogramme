@@ -306,14 +306,18 @@
               <li>
                 <a class="app" href="biologie%20und%20chemie/BioLabor_5_Biologie_V9_2.html">BioLabor 5</a>
                 <p>Untersuche Lebewesen, Skelett und Gelenke.</p>
-                <details class="exercise">
-                  <summary>Sage eine Bewegung voraus</summary>
-                  <p>Wie kann sich dein Ellenbogen bewegen? Beuge und strecke ihn langsam. Vergleiche die Bewegung mit dem Scharniermodell.</p>
-                  <details>
-                    <summary>Antwort vergleichen</summary>
-                    <p>Beugen und Strecken passen zum Scharniermodell. Das Modell erklärt diese Bewegungsrichtung.</p>
-                  </details>
-                </details>
+                <details class="exercise" id="ellenbogenmodell"><summary>Was bewegt sich am Ellenbogen?</summary>
+<p>Stell dir vor, du führst einen Löffel zum Mund. Der Oberarm bleibt dabei ruhig. Was passiert am Ellenbogen?</p>
+<form id="gelenk-tipp"><label>Meine Vermutung <select name="idee" required><option value="">Wählen</option><option value="beugen">Der Unterarm klappt zum Oberarm hin.</option><option value="drehen">Der Unterarm dreht sich nur um seine Längsachse.</option><option value="schieben">Der ganze Unterarm rutscht gerade nach oben.</option></select></label><button>Am Modell prüfen</button></form>
+<section id="gelenk-versuch" hidden><h4>Beuge den Modellarm</h4>
+<svg viewBox="0 0 300 230" role="img" aria-labelledby="arm-title arm-desc"><title id="arm-title">Scharniermodell des Ellenbogens in der Seitenansicht</title><desc id="arm-desc">Oberarm und Unterarm liegen zunächst in einer Linie.</desc>
+<path d="M92 24V114" stroke="var(--muted)" stroke-width="16" stroke-linecap="round"/><text x="109" y="34">Oberarm · fest</text>
+<g id="arm-hebel"><path d="M92 114V197" stroke="var(--link)" stroke-width="14" stroke-linecap="round"/><circle cx="92" cy="197" r="4" fill="var(--paper)"/></g>
+<circle cx="92" cy="114" r="9" stroke="var(--ink)" stroke-width="3" fill="var(--paper)"/><path d="M42 114H81" stroke="var(--ink)"/><text x="4" y="105">Gelenk</text></svg>
+<p>Der Streifen mit dem hellen Punkt ist der Unterarm. Bewege den Regler und beobachte den Punkt und das Gelenk.</p>
+<label>Beugung <input type="range" id="arm-regler" min="0" max="120" step="5" value="0"> <output id="arm-winkel" for="arm-regler">0°</output></label>
+<form id="gelenk-beleg" hidden><label>Was zeigt das Modell? <select name="beleg" required><option value="">Wählen</option><option value="abstand">Das Gelenk wandert mit dem hellen Punkt nach oben.</option><option value="bogen">Der helle Punkt beschreibt einen Bogen um das Gelenk.</option></select></label><button>Mit meiner Vermutung vergleichen</button></form>
+<p id="arm-feedback" role="status"></p><div id="arm-transfer" hidden><p><strong>Probiere die Gegenbewegung.</strong> Schiebe den Regler zurück auf 0°. Welche Bewegung würde den Löffel wieder vom Mund wegführen?</p><details><summary>Erklärung ansehen</summary><p>Beim Strecken wird der Winkel zwischen Oberarm und Unterarm wieder größer. Das vereinfachte Scharnier zeigt Beugen und Strecken. Für das Drehen der Handfläche müssen sich Speiche und Elle gegeneinander bewegen.</p></details><button type="button" id="arm-neu">Neue Vermutung ausprobieren</button></div></section></details>
               </li>
               <li>
                 <a class="app" href="biologie%20und%20chemie/BioLabor_Hund_Katze.html">Tierdetektive · Hund und Katze</a>

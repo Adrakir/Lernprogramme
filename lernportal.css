@@ -99,3 +99,8 @@ button{cursor:pointer;font-weight:600;min-height:44px}
 #wort-verlaengern select{min-height:44px;font:inherit}
 #wort-verlaengern mark{font-weight:bold;padding:0 .12em}
 #wort-verlaengern [hidden]{display:none}
+
+#ellenbogenmodell svg{display:block;width:min(100%,25rem);height:auto;fill:var(--ink);font:13px system-ui}
+#ellenbogenmodell select{min-height:44px;font:inherit;width:100%;max-width:28rem}
+#ellenbogenmodell input[type=range]{width:min(65%,18rem)}
+#ellenbogenmodell [hidden]{display:none}

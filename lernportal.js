@@ -361,3 +361,52 @@ draft.addEventListener('input', () => {
   window.addEventListener('hashchange', openLinked);
   showTask(); openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('ellenbogenmodell');
+  const get = id => box.querySelector('#' + id);
+  const prediction = get('gelenk-tipp'), trial = get('gelenk-versuch'), evidence = get('gelenk-beleg');
+  const slider = get('arm-regler'), feedback = get('arm-feedback'), transfer = get('arm-transfer');
+  function draw() {
+    const bend = Number(slider.value);
+    get('arm-hebel').setAttribute('transform', 'rotate(' + (-bend) + ' 92 114)');
+    get('arm-winkel').textContent = bend + '°';
+    slider.setAttribute('aria-valuetext', bend + ' Grad Beugung');
+    get('arm-desc').textContent = bend ? 'Der Oberarm steht fest. Der Unterarm ist um ' + bend + ' Grad gebeugt.' : 'Der Modellarm ist gestreckt.';
+  }
+  function reset() {
+    prediction.elements.idee.disabled = false;
+    prediction.querySelector('button').hidden = false;
+    trial.hidden = evidence.hidden = transfer.hidden = true;
+    evidence.reset();
+    slider.value = '0'; draw(); feedback.textContent = '';
+  }
+  prediction.onsubmit = event => {
+    event.preventDefault();
+    prediction.elements.idee.disabled = true;
+    prediction.querySelector('button').hidden = true;
+    trial.hidden = false;
+    slider.focus();
+  };
+  slider.oninput = () => { draw(); if (Number(slider.value) > 0) evidence.hidden = false; };
+  evidence.onchange = () => { feedback.textContent = ''; transfer.hidden = true; };
+  evidence.onsubmit = event => {
+    event.preventDefault();
+    if (evidence.elements.beleg.value !== 'bogen') {
+      feedback.textContent = 'Bewege den Regler noch einmal. Bleibt der Kreis am Gelenk an derselben Stelle? Verfolge dann den hellen Punkt.';
+      return;
+    }
+    const explanations = {
+      beugen: 'Deine Vermutung passt: Der Unterarm klappt zum Oberarm hin.',
+      drehen: 'Bei einer Drehung um die Längsachse bliebe der Arm gestreckt. Hier bewegt sich sein Ende auf einem Bogen: Der Arm wird gebeugt.',
+      schieben: 'Beim geraden Verschieben würde auch das Gelenkende mitwandern. Hier bleibt es fest: Der Arm wird gebeugt.'
+    };
+    feedback.textContent = explanations[prediction.elements.idee.value] + ' Der Kreis markiert den Drehpunkt.';
+    transfer.hidden = false;
+  };
+  get('arm-neu').onclick = () => { prediction.reset(); reset(); prediction.elements.idee.focus(); };
+  function openLinked() {
+    if (location.hash === '#ellenbogenmodell') { box.open = true; box.scrollIntoView(); }
+  }
+  reset(); window.addEventListener('hashchange', openLinked); openLinked();
+})();
