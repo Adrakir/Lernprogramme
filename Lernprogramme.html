@@ -217,13 +217,14 @@
               <h4>Mit eurem Diagrammheft</h4>
               <p>Nimm eine Strichliste aus „Daten entdecken“. Zeichne daraus ein Säulendiagramm und erkläre einem Partner, wie du die Achse eingeteilt hast.</p>
             </details>
-            <details class="exercise">
+            <details class="exercise" id="meteruebung">
               <summary>Miniübung · Meter in Zentimeter</summary>
-              <p>Ein Seil ist 2,4 m lang. Wie viele Zentimeter sind das?</p>
+              <p id="meterfrage">Ein Seil ist 2,4 m lang. Wie viele Zentimeter sind das?</p>
               <form id="meter">
                 <label for="cm">Deine Antwort in cm</label>
-                <input id="cm" inputmode="decimal" required autocomplete="off">
-                <button>Prüfen</button>
+                <input id="cm" aria-describedby="meterfrage" inputmode="decimal" required autocomplete="off">
+                <button type="submit">Prüfen</button>
+                <button type="button" id="meter-weiter" hidden>Weiter üben</button>
                 <p role="status"></p>
               </form>
               <details>

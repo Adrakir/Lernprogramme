@@ -39,22 +39,70 @@ function selectGrade() {
 window.addEventListener('hashchange', selectGrade);
 selectGrade();
 const meter = document.querySelector('#meter');
-let transfer = false;
+const meterInput = meter.querySelector('input');
+const checkMeter = meter.querySelector('[type=submit]');
+const nextMeter = document.querySelector('#meter-weiter');
+const meterQuestion = document.querySelector('#meterfrage');
+const meterStatus = meter.querySelector('[role=status]');
+const ruler = document.querySelector('.ruler');
+const meterTasks = [
+  ['Ein Seil', 2, 4], ['Ein Band', 3, 7],
+  ['Eine Schnur', 1, 6], ['Ein Stoffstreifen', 2, 8],
+  ['Ein Kabel', 3, 2], ['Eine Leine', 4, 5]
+];
+let meterIndex = 0;
+function showMeterTask() {
+  const [item, whole, tenths] = meterTasks[meterIndex];
+  meterQuestion.textContent = item + ' ist ' + whole + ',' + tenths + ' m lang. Wie viele Zentimeter sind das?';
+  ruler.replaceChildren();
+  for (let row = 0; row <= whole; row++) ruler.append(document.createElement('i'));
+  ruler.style.setProperty('--rest', tenths * 10 + '%');
+  ruler.style.setProperty('--raster', 1000 / tenths + '%');
+  ruler.setAttribute('role', 'img');
+  ruler.setAttribute('aria-label', whole + ' ganze Meter und ' + tenths + ' Zehntel eines Meters');
+  ruler.parentElement.open = false;
+  meter.reset();
+  meterStatus.textContent = '';
+  nextMeter.hidden = true;
+  checkMeter.hidden = false;
+  meterInput.readOnly = false;
+}
 meter.onsubmit = event => {
   event.preventDefault();
-  const answer = Number(meter.querySelector('input').value.trim().replace(',', '.'));
-  const out = meter.querySelector('[role=status]');
-  if (answer === (transfer ? 370 : 240)) {
-    if (transfer) out.textContent = 'Richtig! 300 cm und 70 cm ergeben 370 cm.';
-    else {
-      transfer = true;
-      meter.previousElementSibling.textContent = 'Zweite Aufgabe: Ein Band ist 3,7 m lang. Wie viele Zentimeter sind das?';
-      meter.closest('details').querySelector('.ruler').parentElement.hidden = true;
-      out.textContent = 'Richtig! 200 cm + 40 cm = 240 cm. Probiere jetzt die zweite Aufgabe.';
-      meter.reset(); meter.querySelector('input').focus();
-    }
-  } else out.textContent = answer === (transfer ? 37 : 24) ? 'Das ist die Anzahl der Dezimeter. Ein Dezimeter hat zehn Zentimeter. Rechne noch einmal.' : 'Ein ganzer Meter sind 100 cm. Rechne ganze Meter und Zehntelmeter zuerst getrennt um.';
+  if (meterInput.readOnly) return;
+  const [, whole, tenths] = meterTasks[meterIndex];
+  const target = 100 * whole + 10 * tenths;
+  const raw = meterInput.value.trim();
+  const answer = Number(raw.replace(',', '.'));
+  if (!/^\d+(?:[.,]\d+)?$/.test(raw)) {
+    meterStatus.textContent = 'Gib deine Antwort als Zahl in Zentimetern ein.';
+  } else if (answer === target) {
+    meterStatus.textContent = 'Richtig! ' + whole + ' m sind ' + (whole * 100) + ' cm. Dazu kommen ' + (tenths * 10) + ' cm. Zusammen sind das ' + target + ' cm.';
+    meterInput.readOnly = true;
+    checkMeter.hidden = true;
+    nextMeter.textContent = meterIndex % 2 === 0 ? 'Zweite Aufgabe' : 'Neue Runde starten';
+    nextMeter.hidden = false;
+    nextMeter.focus();
+  } else if (answer === target / 10) {
+    meterStatus.textContent = 'Du hast Dezimeter gezählt. Jeder davon enthält zehn Zentimeter. Wie viele Zentimeter sind es insgesamt?';
+  } else {
+    meterStatus.textContent = 'Öffne das Metermodell. Zähle pro ganzem Streifen 100 cm und pro einzelnem Feld 10 cm.';
+  }
 };
+nextMeter.onclick = () => {
+  meterIndex = (meterIndex + 1) % meterTasks.length;
+  showMeterTask();
+  meterInput.focus();
+};
+showMeterTask();
+function openMeterLink() {
+  if (location.hash === '#meteruebung') {
+    meter.closest('details').open = true;
+    meterQuestion.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openMeterLink);
+openMeterLink();
 const voice = document.querySelector('#stimme');
 if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
   voice.hidden = false;

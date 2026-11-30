@@ -58,4 +58,4 @@ button{cursor:pointer;font-weight:600;min-height:44px}
 .exercise p+p,.exercise button{margin-top:.5rem}
 .ruler{display:grid;gap:.4rem;margin:.7rem 0}
 .ruler i{height:.9rem;background:repeating-linear-gradient(to right,var(--link) 0 9%,transparent 9% 10%)}
-.ruler i:last-child{width:40%;background-size:250% 100%}
+.ruler i:last-child{width:var(--rest,40%);background-size:var(--raster,250%) 100%}
