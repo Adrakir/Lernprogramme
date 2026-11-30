@@ -502,15 +502,29 @@
               <li>
                 <a class="app" href="musik/Musik-Lernapp/index.html">Rhythmuswerkstatt</a>
                 <p>Höre Rhythmen, setze Taktstriche und übe Noten- und Pausenwerte.</p>
-                <details class="exercise">
-                  <summary>Was ändert sich beim Spielen?</summary>
-                  <p>Klatsche vier gleich lange Viertel. Spiele dann vier Viertel auf unterschiedlichen Tönen. Was hat sich verändert?</p>
-                  <details>
-                    <summary>Antwort vergleichen</summary>
-                    <p>Die Tonhöhe hat sich geändert. Tondauer und Rhythmus können gleich bleiben.</p>
-                  </details>
-                </details>
-              </li>
+                <details class="exercise" id="glockenvergleich"><summary>Glockenspiel · Was verändert sich innerhalb der Tonfolge?</summary>
+<p>Tippe gleichmäßig vier Schläge auf den Tisch. Höre jede Folge einmal mit geschlossenen Augen. Höre sie dann noch einmal: Wandert die Melodie nach oben oder unten? Klingt jeder Ton gleich lang?</p>
+<section class="tone-task"><h4>Tonfolge A</h4>
+<audio controls preload="none" aria-label="Tonfolge A abspielen" src="musik/Musik-Lernapp/audio/gleicher-puls.mp3"></audio>
+<details><summary>Klangbild mitlesen</summary><p>Jeder Balken steht für einen Ton. Seine Höhe zeigt den Notennamen, seine Breite die Anzahl der Schläge.</p>
+<svg viewBox="0 0 270 106" role="img" aria-label="C, 1 Schlag. D, 1 Schlag. E, 1 Schlag. D, 1 Schlag">
+<path d="M24 12v70" stroke="var(--line)"/><path d="M84 12v70" stroke="var(--line)"/><path d="M144 12v70" stroke="var(--line)"/><path d="M204 12v70" stroke="var(--line)"/><path d="M264 12v70" stroke="var(--line)"/>
+<g data-start="0" data-end="1"><rect x="26" y="52" width="56" height="22" rx="3"/><text x="54" y="68">C</text></g><g data-start="1" data-end="2"><rect x="86" y="30" width="56" height="22" rx="3"/><text x="114" y="46">D</text></g><g data-start="2" data-end="3"><rect x="146" y="8" width="56" height="22" rx="3"/><text x="174" y="24">E</text></g><g data-start="3" data-end="4"><rect x="206" y="30" width="56" height="22" rx="3"/><text x="234" y="46">D</text></g>
+<text class="beat" x="54" y="98">1</text><text class="beat" x="114" y="98">2</text><text class="beat" x="174" y="98">3</text><text class="beat" x="234" y="98">4</text></svg></details>
+<form><label>Tonhöhe <select name="pitch" required><option value="">Wählen</option><option value="gleich">bleibt gleich</option><option value="anders">wechselt</option></select></label>
+<label>Tondauer <select name="lengthChoice" required><option value="">Wählen</option><option value="gleich">immer gleich lang</option><option value="anders">unterschiedlich lang</option></select></label>
+<button type="submit">Tonfolge A prüfen</button><p role="status"></p></form></section><section class="tone-task"><h4>Tonfolge B</h4>
+<audio controls preload="none" aria-label="Tonfolge B abspielen" src="musik/Musik-Lernapp/audio/gleiche-hoehe.mp3"></audio>
+<details><summary>Klangbild mitlesen</summary><p>Jeder Balken steht für einen Ton. Seine Höhe zeigt den Notennamen, seine Breite die Anzahl der Schläge.</p>
+<svg viewBox="0 0 270 106" role="img" aria-label="C, 2 Schläge. C, 1 Schlag. C, 1 Schlag">
+<path d="M24 12v70" stroke="var(--line)"/><path d="M84 12v70" stroke="var(--line)"/><path d="M144 12v70" stroke="var(--line)"/><path d="M204 12v70" stroke="var(--line)"/><path d="M264 12v70" stroke="var(--line)"/>
+<g data-start="0" data-end="2"><rect x="26" y="52" width="116" height="22" rx="3"/><text x="84" y="68">C</text></g><g data-start="2" data-end="3"><rect x="146" y="52" width="56" height="22" rx="3"/><text x="174" y="68">C</text></g><g data-start="3" data-end="4"><rect x="206" y="52" width="56" height="22" rx="3"/><text x="234" y="68">C</text></g>
+<text class="beat" x="54" y="98">1</text><text class="beat" x="114" y="98">2</text><text class="beat" x="174" y="98">3</text><text class="beat" x="234" y="98">4</text></svg></details>
+<form><label>Tonhöhe <select name="pitch" required><option value="">Wählen</option><option value="gleich">bleibt gleich</option><option value="anders">wechselt</option></select></label>
+<label>Tondauer <select name="lengthChoice" required><option value="">Wählen</option><option value="gleich">immer gleich lang</option><option value="anders">unterschiedlich lang</option></select></label>
+<button type="submit">Tonfolge B prüfen</button><p role="status"></p></form></section>
+<details><summary>Mit der stummen Glocke weiterspielen</summary><p>Spiele auf dem Glockenspiel E – C – D. Halte E zwei Schläge, C und D je einen Schlag. Klatsche anschließend denselben Rhythmus. Welche Eigenschaft hörst du auch beim Klatschen?</p><details><summary>Antwort vergleichen</summary><p>Die Folge „lang, kurz, kurz“ bleibt erkennbar. Beim Klatschen hörst du die Melodie E – C – D nicht mehr.</p></details></details></details>
+             </li>
             </ul>
             <details>
               <summary>Hefte und Leseauftrag zum Musikcomic</summary>

@@ -250,3 +250,44 @@ draft.addEventListener('input', () => {
   window.addEventListener('hashchange', openLinked);
   openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('glockenvergleich');
+  const tasks = [...box.querySelectorAll('.tone-task')];
+  for (const [index, task] of tasks.entries()) {
+    const player = task.querySelector('audio');
+    const bars = [...task.querySelectorAll('svg g')];
+    const form = task.querySelector('form');
+    const status = form.querySelector('[role=status]');
+    let frame = 0;
+    function stopMark() {
+      cancelAnimationFrame(frame);
+      bars.forEach(bar => bar.classList.remove('sounding'));
+    }
+    function mark() {
+      const beat = player.currentTime * 2;
+      for (const bar of bars) bar.classList.toggle('sounding', beat >= Number(bar.dataset.start) && beat < Number(bar.dataset.end));
+      if (!player.paused && !player.ended) frame = requestAnimationFrame(mark);
+    }
+    player.onplay = () => {
+      for (const other of tasks) if (other !== task) other.querySelector('audio').pause();
+      stopMark(); mark();
+    };
+    player.onpause = player.onended = stopMark;
+    box.addEventListener('toggle', () => { if (!box.open) player.pause(); });
+    form.onchange = () => { status.textContent = ''; };
+    form.onsubmit = event => {
+      event.preventDefault();
+      const pitchOK = form.elements.pitch.value === (index === 0 ? 'anders' : 'gleich');
+      const lengthOK = form.elements.lengthChoice.value === (index === 0 ? 'gleich' : 'anders');
+      const pitch = pitchOK ? (index === 0 ? 'Tonhöhe stimmt: C – D – E – D steigt und fällt.' : 'Tonhöhe stimmt: Alle drei Töne sind C.') : 'Prüfe die Tonhöhe: Summe die Töne mit. Musst du höher oder tiefer singen?';
+      const length = lengthOK ? (index === 0 ? 'Tondauer stimmt: Jeder Ton dauert einen Schlag.' : 'Tondauer stimmt: Der erste Ton dauert zwei Schläge, die anderen je einen.') : 'Prüfe die Tondauer: Zähle 1, 2, 3, 4 mit. Auf welchen Schlägen beginnt ein neuer Ton?';
+      status.textContent = pitch + ' ' + length;
+    };
+  }
+  function openLinked() {
+    if (location.hash === '#glockenvergleich') { box.open = true; box.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openLinked);
+  openLinked();
+})();
