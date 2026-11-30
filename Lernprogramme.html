@@ -322,14 +322,22 @@
               <li>
                 <a class="app" href="biologie%20und%20chemie/BioLabor_Hund_Katze.html">Tierdetektive · Hund und Katze</a>
                 <p>Vergleiche Skelette, Gebisse und Körpersprache im Tierlabor.</p>
-                <details class="exercise">
-                  <summary>Was verrät der Zahn?</summary>
-                  <p>Suche im Gebissbild zwei Reißzähne, die zusammenarbeiten. Beschreibe erst ihre Form und erkläre dann ihre Funktion.</p>
-                  <details>
-                    <summary>Antwort vergleichen</summary>
-                    <p>Die scharfen Kanten gleiten wie Scherenblätter aneinander vorbei. So zerteilen sie Nahrung.</p>
-                  </details>
-                </details>
+                <details class="exercise" id="reisszahnpaar"><summary>Wie schneiden zwei Reißzähne?</summary>
+<p>Betrachte zwei Backenzähne aus dem Hundegebiss. Die Zeichnung zeigt nur ihre Kronen. Der obere Zahn liegt etwas weiter außen als der untere. Schließe das Modell langsam und beobachte die Kanten.</p>
+<svg viewBox="0 0 310 180" role="img" aria-labelledby="zahn-titel zahn-bildtext"><title id="zahn-titel">Ein Reißzahnpaar von der Seite, vereinfacht</title><desc id="zahn-bildtext">Der obere Zahn hat eine schräge Kante. Beim Schließen gleitet die Kante des unteren Zahns dahinter vorbei.</desc>
+<g id="zahn-unten"><path d="M75 155 Q81 142 91 135 L107 111 L119 126 L162 92 Q168 89 170 99 L178 129 L193 119 L202 154 Z" fill="#b9dce6" stroke="#234653" stroke-width="2.5"/><path d="M119 126L162 92" stroke="#234653" stroke-width="4"/><text x="212" y="146">Unterkiefer</text></g>
+<path d="M72 25 Q110 16 195 24 L191 44 L178 59 L166 48 L123 83 Q118 88 116 79 L106 52 L91 61 Z" fill="#f3d9ac" stroke="#5d4227" stroke-width="2.5"/><path d="M123 83L166 48" stroke="#5d4227" stroke-width="4"/><text x="210" y="39">Oberkiefer</text></svg>
+<label for="zahn-regler">Kiefer schließen</label> <input type="range" min="0" max="4" value="0" id="zahn-regler"> <output for="zahn-regler" id="zahn-stellung">Offen</output>
+<form id="zahn-spuren"><fieldset><legend>1. Welche zwei Beobachtungen kannst du am Modell zeigen?</legend>
+<label><input name="spur" type="checkbox" value="kante"> Die Kronen haben schräg verlaufende Schneidkanten.</label>
+<label><input name="spur" type="checkbox" value="flaeche"> Zwei breite, flache Kauflächen treffen aufeinander.</label>
+<label><input name="spur" type="checkbox" value="vorbei"> Beim Schließen gleiten die Kanten seitlich aneinander vorbei.</label>
+<label><input name="spur" type="checkbox" value="futter"> Dieser Hund hat heute Fleisch gefressen.</label></fieldset>
+<button>Beobachtungen prüfen</button><p role="status"></p></form>
+<form id="zahn-funktion" hidden><label>2. Welche Wirkung ergibt sich aus diesen Beobachtungen?
+<select name="wirkung" required><option value="">Wählen</option><option value="mahlen">Die Zähne zermahlen Körner wie zwei Mühlsteine.</option><option value="schneiden">Die Zähne zerteilen Fleisch wie eine Schere.</option><option value="halten">Die Zähne halten Nahrung wie lange Fanghaken fest.</option></select></label>
+<button>Erklärung prüfen</button><p role="status"></p></form>
+</details>
               </li>
               <li>
                 <a class="app" href="https://biologie-entdecken-klasse5.adrakir.chatgpt.site/">Bio entdecken</a>

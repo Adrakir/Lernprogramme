@@ -410,3 +410,45 @@ draft.addEventListener('input', () => {
   }
   reset(); window.addEventListener('hashchange', openLinked); openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('reisszahnpaar');
+  const get = selector => box.querySelector(selector);
+  const slider = get('#zahn-regler'), evidence = get('#zahn-spuren'), effect = get('#zahn-funktion');
+  const feedback = evidence.querySelector('[role=status]'), result = effect.querySelector('[role=status]');
+  const names = ['Offen', 'Etwas geschlossen', 'Halb geschlossen', 'Fast geschlossen', 'Geschlossen'];
+  function draw() {
+    const step = Number(slider.value);
+    get('#zahn-unten').setAttribute('transform', 'translate(0 ' + (-12 * step) + ')');
+    get('#zahn-stellung').textContent = names[step];
+    slider.setAttribute('aria-valuetext', names[step]);
+  }
+  slider.oninput = draw;
+  evidence.onchange = () => { feedback.textContent = ''; effect.hidden = true; effect.reset(); result.textContent = ''; };
+  evidence.onsubmit = event => {
+    event.preventDefault();
+    const picked = [...evidence.querySelectorAll('input:checked')].map(input => input.value);
+    if (picked.length !== 2) feedback.textContent = 'Wähle genau zwei Beobachtungen: eine zur Form und eine zur Bewegung.';
+    else if (picked.includes('futter')) feedback.textContent = 'Am Zahn kannst du Form und Bewegung untersuchen. Was der Hund heute gefressen hat, ist im Bild nicht zu sehen.';
+    else if (picked.includes('flaeche')) feedback.textContent = 'Schließe den Kiefer ganz. Treffen breite Flächen aufeinander oder schiebt sich eine Kante hinter die andere?';
+    else {
+      feedback.textContent = 'Beides ist sichtbar: schräge Schneidkanten und ihre Bewegung aneinander vorbei.';
+      effect.hidden = false;
+      effect.elements.wirkung.focus();
+    }
+  };
+  effect.onchange = () => { result.textContent = ''; };
+  effect.onsubmit = event => {
+    event.preventDefault();
+    const hints = {
+      schneiden: 'Richtig. Ein oberer und ein unterer Backenzahn bilden das Reißzahnpaar. Ihre Kanten gleiten wie Scherenblätter aneinander vorbei und zerteilen Fleisch.',
+      mahlen: 'Mahlsteine haben breite Reibflächen. Schau auf die schmalen Kanten: Welches Werkzeug arbeitet so?',
+      halten: 'Lange, spitze Eckzähne eignen sich zum Festhalten. Hier arbeiten zwei Backenzähne mit Schneidkanten zusammen. Was bewirken sie?'
+    };
+    result.textContent = hints[effect.elements.wirkung.value];
+  };
+  function openLinked() {
+    if (location.hash === '#reisszahnpaar') { box.open = true; box.scrollIntoView(); }
+  }
+  draw(); window.addEventListener('hashchange', openLinked); openLinked();
+})();
