@@ -43,3 +43,32 @@ function printAdvanced(){let doc=el('cePrintDocument');if(!doc){doc=document.cre
 select.addEventListener('change',()=>{data.level=Number(select.value);save();el('peCase').dispatchEvent(new Event('change',{bubbles:true}))});el('peCase').addEventListener('change',show);
 select.value=String(data.level);show();
 })();
+
+document.addEventListener("DOMContentLoaded", () => {
+  const box = document.getElementById("salzprotokoll");
+  const form = box.querySelector("form");
+  const transfer = box.querySelector("#salz-transfer");
+  const feedback = form.querySelector("[role=status]");
+  const hints = {
+    lassen: "Schau auf den zweiten Satz. Eine Kamera könnte zeigen, dass keine Körner mehr zu sehen sind. Welche Überschrift passt dazu?",
+    beide: "Eine Kamera kann Körner zeigen. Dass sich das Salz gelöst hat, erschließt Maja aus dem Ergebnis. Prüfe die erste Überschrift noch einmal.",
+    tauschen: "Genau. Unter Beobachtung gehört, dass keine Körner mehr zu sehen sind. Das Lösen ist Majas Erklärung dafür."
+  };
+  form.onchange = () => { feedback.textContent = ""; };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const choice = form.elements.ordnung.value;
+    feedback.textContent = hints[choice];
+    if (choice === "tauschen") transfer.hidden = false;
+  };
+  for (const field of transfer.querySelectorAll("textarea")) {
+    const key = "chemie.salzprotokoll." + field.name;
+    try { field.value = localStorage.getItem(key) || ""; } catch {}
+    field.oninput = () => { try { localStorage.setItem(key, field.value); } catch {} };
+  }
+  function openLinkedTask() {
+    if (location.hash === "#salzprotokoll") { box.open = true; box.scrollIntoView(); }
+  }
+  openLinkedTask();
+  window.addEventListener("hashchange", openLinkedTask);
+});
