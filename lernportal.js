@@ -548,3 +548,54 @@ draft.addEventListener('input', () => {
   }
   render(false); window.addEventListener('hashchange', openLinked); openLinked();
 })();
+
+(() => {
+  const box = document.getElementById('stundenplan-check');
+  const repair = box.querySelector('#plan-korrektur'), writing = box.querySelector('#plan-eigen');
+  const transfer = box.querySelector('#plan-transfer');
+  const firstStatus = repair.querySelector('[role=status]'), secondStatus = writing.querySelector('[role=status]');
+  const {day, colour} = repair.elements, {entry, sentence} = writing.elements;
+  const entries = [['Tuesday','green'], ['Thursday','blue'], ['Friday','red']];
+  for (const field of [day, colour, sentence]) {
+    field.autocomplete = 'off'; field.spellcheck = false;
+    field.setAttribute('autocapitalize', 'none');
+  }
+  repair.oninput = () => { firstStatus.textContent = ''; transfer.hidden = true; };
+  repair.onsubmit = event => {
+    event.preventDefault();
+    const d = day.value.trim(), c = colour.value.trim();
+    const hints = [];
+    if (d !== 'Monday') hints.push(d.toLowerCase() === 'monday' ? 'Wochentage beginnen im Englischen mit einem Großbuchstaben.' : 'Das erste Wort bedeutet Montag. Überprüfe auch die Buchstaben nach dem M.');
+    if (c !== 'orange') hints.push(c.toLowerCase() === 'orange' ? 'Das Farbwort steht hier mitten im Satz. Beginne es klein.' : 'Gesucht ist die Farbe Orange. Prüfe ihre Schreibweise im Ausgangssatz.');
+    transfer.hidden = hints.length > 0;
+    firstStatus.textContent = hints.length ? hints.join(' ') : 'Richtig: On Monday my pencil case is orange. Monday ist ein Wochentag, orange beschreibt die Farbe.';
+    if (!transfer.hidden) entry.focus();
+  };
+  const drafts = ['', '', ''];
+  entry.onchange = () => { sentence.value = drafts[Number(entry.value)]; secondStatus.textContent = ''; };
+  sentence.oninput = () => { drafts[Number(entry.value)] = sentence.value; secondStatus.textContent = ''; };
+  writing.onsubmit = event => {
+    event.preventDefault();
+    const [weekday, color] = entries[Number(entry.value)];
+    const answer = sentence.value.trim().replace(/\s+/g,' ');
+    const words = answer.replace(/[,!.?]/g,'').split(' ');
+    const dayWord = words.find(w => w.toLowerCase() === weekday.toLowerCase());
+    const colorWord = words.find(w => w.toLowerCase() === color);
+    const expected = 'On ' + weekday + ' I need my ' + color + ' folder.';
+    const hints = [];
+    if (!dayWord) hints.push('Prüfe, welcher Wochentag zu deinem Eintrag gehört.');
+    else if (dayWord !== weekday) hints.push('Schreibe den Wochentag am Anfang groß.');
+    if (!colorWord) hints.push('Prüfe, welche Farbe deine Mappe an diesem Tag hat.');
+    else if (colorWord !== color) hints.push('Schreibe das Farbwort vor folder klein.');
+    if (words.includes('i')) hints.push('Das Wort für „ich“ ist immer ein großes I.');
+    if (!hints.length && answer !== expected && answer !== expected.replace(weekday, weekday + ',')) {
+      if (!/[.!?]$/.test(answer)) hints.push('Setze einen Punkt ans Satzende.');
+      else hints.push('Vergleiche Wortfolge und Satzanfang mit dem Muster: On … I need my … folder.');
+    }
+    secondStatus.textContent = hints.length ? hints.join(' ') : 'Richtig! ' + expected + ' Wähle einen anderen Eintrag für die nächste Runde.';
+  };
+  function openLinked() {
+    if (location.hash === '#stundenplan-check') { box.open = true; box.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openLinked); openLinked();
+})();

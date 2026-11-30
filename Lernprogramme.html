@@ -280,14 +280,14 @@
               <li>
                 <a class="app" href="https://english-unit-1-klassenarbeitstrainer.adrakir.chatgpt.site/">English Welcome</a>
                 <p>Bereite dich mit Hör-, Lese- und Schreibaufgaben auf eine Probeprüfung vor.</p>
-                <details class="exercise">
-                  <summary>Repariere den Stundenplan</summary>
-                  <p>Verbessere den Satz „On monday my pencil case is Orange.“ Schreibe anschließend einen eigenen Satz mit einem anderen Tag und einer Farbe.</p>
-                  <details>
-                    <summary>Antwort vergleichen</summary>
-                    <p>On Monday my pencil case is orange. Wochentage beginnen groß. Die Farbe orange steht hier mitten im Satz und beginnt klein.</p>
-                  </details>
-                </details>
+                <details class="exercise" id="stundenplan-check"><summary>Repariere den Stundenplan</summary>
+<p>Im Wochenplan steht: <span lang="en">On monday my pencil case is Orange.</span> Zwei Wörter haben den falschen Anfangsbuchstaben. Schreibe sie richtig in die Lücken.</p>
+<form id="plan-korrektur"><p lang="en">On <input aria-label="Wochentag im ersten Satz" name="day" size="9" required> my pencil case is <input aria-label="Farbe im ersten Satz" name="colour" size="8" required>.</p><button>Schreibweise prüfen</button><p role="status"></p></form>
+<section id="plan-transfer" hidden><h4>Dein Satz für die Schultasche</h4>
+<form id="plan-eigen"><label>Wähle einen Eintrag aus deinem Wochenplan <select name="entry"><option value="0">Dienstag · grüne Mappe</option><option value="1">Donnerstag · blaue Mappe</option><option value="2">Freitag · rote Mappe</option></select></label>
+<p>Schreibe den ganzen Satz auf Englisch nach diesem Muster: <span lang="en">On … I need my … folder.</span></p>
+<label>Mein Satz <textarea name="sentence" lang="en" rows="2" required maxlength="200"></textarea></label><button>Satz prüfen</button><p role="status"></p></form>
+<details><summary>Warum wird <span lang="en">I</span> großgeschrieben?</summary><p>Das englische Wort für „ich“ ist immer ein großes I, auch mitten im Satz.</p></details></section></details>
               </li>
             </ul>
             <details>

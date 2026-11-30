@@ -124,3 +124,7 @@ button{cursor:pointer;font-weight:600;min-height:44px}
 #vokabelrunde input,#vokabelrunde select,#vokabelrunde textarea{display:block;min-height:44px;width:100%;margin:.45rem 0;font:inherit}
 #vokabelrunde .word-model{padding:.75rem;background:var(--mint);margin:.5rem 0}
 #vokabelrunde [hidden]{display:none}
+
+#stundenplan-check #plan-korrektur input{display:inline-block;width:7.5rem;max-width:100%;font:inherit}
+#stundenplan-check select,#stundenplan-check textarea{display:block;width:100%;min-height:44px;font:inherit}
+#stundenplan-check [hidden]{display:none}
