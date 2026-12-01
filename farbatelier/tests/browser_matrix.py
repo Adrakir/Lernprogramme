@@ -206,6 +206,29 @@ def check_learning_regressions(page, base):
 
 
 
+def check_digital_painting(page, base):
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    for i, target in enumerate(["komplementaerfarben","komplementaerfarben","bildaufgabe","mischlabor"]):
+        page.goto(base+"#atelier?malauftrag="+str(i))
+        panel=page.locator("#malauftrag-"+str(i))
+        expect(panel).to_have_attribute("open","")
+        panel.get_by_role("link",name="Digital ausprobieren").click()
+        assert "#"+target+"?" in page.url
+        if i==2:
+            expect(page.locator("#digitalHimmel")).to_be_focused()
+            page.locator("#sky0").select_option("4")
+            expect(page.locator("#skyFill0")).to_have_attribute("fill","#e43950")
+        else:
+            expect(page.locator("#ratio")).to_be_visible()
+            if i==3:
+                page.get_by_role("link",name="Weiter: Blau zu Orange mischen").click()
+                expect(page.locator("#ratio")).to_be_visible()
+                assert "#komplementaerfarben?" in page.url
+        page.get_by_role("link",name="Zurück zum Malauftrag").click()
+        expect(panel).to_have_attribute("open","")
+    assert not errors, errors
+
 def check_bottom_navigation(page, base):
     page.goto(base+"#farbkreis")
     footer=page.locator("#learningFooter")
@@ -405,6 +428,7 @@ if __name__=="__main__":
                 context=browser.new_context(viewport={"width":width,"height":height})
                 with browser.new_context(viewport={"width":width,"height":height}) as nav_context:
                     check_bottom_navigation(nav_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+                    check_digital_painting(nav_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check_ring_names(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 context.close()

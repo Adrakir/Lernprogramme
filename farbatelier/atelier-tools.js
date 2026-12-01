@@ -136,10 +136,14 @@ function extendTasks(){
   const main=stage.querySelector('article');
   [...main.children].filter(el=>el.tagName==='DETAILS').forEach((el,i)=>{
     const [instruction,target]=digitalTasks[i];
-    el.insertAdjacentHTML('beforeend','<p><b>Ohne Malkasten:</b> '+instruction+' <a href="#'+target+(target==='bildaufgabe'?'':'?auftrag=orange')+'">Digital ausprobieren</a></p>');
+    el.id='malauftrag-'+i;
+    const params=target==='bildaufgabe'?'?motiv=himmel&malauftrag='+i:'?auftrag=orange&malauftrag='+i;
+    el.insertAdjacentHTML('beforeend','<p><b>Ohne Malkasten:</b> '+instruction+' <a class="action-link" href="#'+target+params+'">Digital ausprobieren</a></p>');
   });
-  main.insertAdjacentHTML('beforeend','<details><summary>Zu zweit: Rezept vorlesen und mischen</summary><p>Kind A beschreibt die Farben und ihre Mengen. Kind B mischt nach der Beschreibung. Vergleicht das Ergebnis und tauscht für das nächste Rezept die Rollen.</p></details><p><a href="#bildaufgabe">Sternbilder und eigene Himmelsfarben gestalten</a></p>');
+  main.insertAdjacentHTML('beforeend','<details><summary>Zu zweit: Rezept vorlesen und mischen</summary><p>Kind A beschreibt die Farben und ihre Mengen. Kind B mischt nach der Beschreibung. Vergleicht das Ergebnis und tauscht für das nächste Rezept die Rollen.</p></details><p><a href="#bildaufgabe?motiv=himmel">Sternbilder und eigene Himmelsfarben gestalten</a></p>');
   if(sessionStorageSafe('taskLink')==='orange'){main.querySelector('details').open=true;sessionStorageSafe('taskLink','')}
+  const task=new URLSearchParams(location.hash.split('?')[1]).get('malauftrag');
+  if(task!==null&&/^[0-3]$/.test(task)){const panel=by('malauftrag-'+task);if(panel)panel.open=true;}
 }
 function sessionStorageSafe(key,value){try{if(value===undefined)return sessionStorage.getItem(key);sessionStorage.setItem(key,value)}catch{}}
 document.addEventListener('click',e=>{
@@ -147,9 +151,26 @@ document.addEventListener('click',e=>{
 });
 function picture(){
  const swatches=[['#ff902b','Kräftiges Orange'],['#ffcfad','Orange mit Weiß'],['#9e806e','Orange mit Blau']];
- stage.innerHTML='<article class="surface"><h2>Was lässt eine Farbe leuchten?</h2><p>In beiden Bildern hat der Stern dasselbe Gelb. Vergleiche zuerst seine Wirkung an den Kanten.</p><div class="star-pair">'+['#8046a4','#ffb32d'].map((c,i)=>'<figure><svg viewBox="0 0 200 115" role="img" aria-label="Gelber Stern auf '+(i?'Gelb-Orange':'Violett')+'"><rect width="200" height="115" rx="10" fill="'+c+'"/><path fill="#ffda35" d="M100 10 111 43 147 44 118 65 129 99 100 79 71 99 82 65 53 44 89 43Z"/></svg><figcaption>'+(i?'Gelb auf Gelb-Orange':'Gelb auf Violett')+'</figcaption></figure>').join('')+'</div><label>Welcher Stern hebt sich stärker ab? Warum?<input id="starReason" maxlength="300"></label><details><summary>Mit einer Erklärung vergleichen</summary><p>Violett liegt Gelb gegenüber. Der Kontrast lässt den gelben Stern besonders hervortreten. Gelb-Orange ist eine Nachbarfarbe.</p></details><h3>Hell, kräftig oder getrübt?</h3><div class="swatch-grid">'+swatches.map(([c,n])=>'<figure><i style="background:'+c+'"></i><figcaption>'+n+'</figcaption></figure>').join('')+'</div><p>Welche Probe ist am hellsten? Welche ist am buntesten?</p><details><summary>Beobachtung vergleichen</summary><p>Weiß hellt das Orange auf. Das erste Orange wirkt am kräftigsten. Die Zugabe der Gegenfarbe Blau dämpft seine Buntheit.</p></details><h3>Meine beiden Himmel</h3><div class="star-pair">'+[0,1].map(i=>'<label>Himmel '+(i+1)+'<select id="sky'+i+'">'+options(names,Number(read('sky'+i)??(i?8:2)))+'</select><svg viewBox="0 0 200 80" aria-label="Landschaft" role="img"><rect id="skyFill'+i+'" width="200" height="80"/><path d="M0 65 Q55 26 105 63 T200 53 V80 H0Z" fill="#424b52"/></svg></label>').join('')+'</div><label>Mein Himmel wirkt …, weil …<textarea id="skyReason" rows="2" maxlength="400"></textarea></label></article>';
+ stage.innerHTML='<article class="surface"><h2>Was lässt eine Farbe leuchten?</h2><p>In beiden Bildern hat der Stern dasselbe Gelb. Vergleiche zuerst seine Wirkung an den Kanten.</p><div class="star-pair">'+['#8046a4','#ffb32d'].map((c,i)=>'<figure><svg viewBox="0 0 200 115" role="img" aria-label="Gelber Stern auf '+(i?'Gelb-Orange':'Violett')+'"><rect width="200" height="115" rx="10" fill="'+c+'"/><path fill="#ffda35" d="M100 10 111 43 147 44 118 65 129 99 100 79 71 99 82 65 53 44 89 43Z"/></svg><figcaption>'+(i?'Gelb auf Gelb-Orange':'Gelb auf Violett')+'</figcaption></figure>').join('')+'</div><label>Welcher Stern hebt sich stärker ab? Warum?<input id="starReason" maxlength="300"></label><details><summary>Mit einer Erklärung vergleichen</summary><p>Violett liegt Gelb gegenüber. Der Kontrast lässt den gelben Stern besonders hervortreten. Gelb-Orange ist eine Nachbarfarbe.</p></details><h3>Hell, kräftig oder getrübt?</h3><div class="swatch-grid">'+swatches.map(([c,n])=>'<figure><i style="background:'+c+'"></i><figcaption>'+n+'</figcaption></figure>').join('')+'</div><p>Welche Probe ist am hellsten? Welche ist am buntesten?</p><details><summary>Beobachtung vergleichen</summary><p>Weiß hellt das Orange auf. Das erste Orange wirkt am kräftigsten. Die Zugabe der Gegenfarbe Blau dämpft seine Buntheit.</p></details><h3 id="digitalHimmel" tabindex="-1">Meine beiden Himmel</h3><div class="star-pair">'+[0,1].map(i=>'<label>Himmel '+(i+1)+'<select id="sky'+i+'">'+options(names,Number(read('sky'+i)??(i?8:2)))+'</select><svg viewBox="0 0 200 80" aria-label="Landschaft" role="img"><rect id="skyFill'+i+'" width="200" height="80"/><path d="M0 65 Q55 26 105 63 T200 53 V80 H0Z" fill="#424b52"/></svg></label>').join('')+'</div><label>Mein Himmel wirkt …, weil …<textarea id="skyReason" rows="2" maxlength="400"></textarea></label></article>';
  pictureExtras();noteField('starReason','starReason');noteField('skyReason','skyReason');
  [0,1].forEach(i=>{const el=by('sky'+i);const change=()=>{by('skyFill'+i).setAttribute('fill',hex[+el.value]);save('sky'+i,el.value)};change();el.onchange=change});
+ digitalTaskReturn(by('skyReason').closest('label'));
+}
+function digitalTaskReturn(anchor){
+ const task=new URLSearchParams(location.hash.split('?')[1]).get('malauftrag');
+ if(!anchor||task===null||!/^[0-3]$/.test(task))return;
+ const nav=document.createElement('div');nav.className='learning-bottom';
+ const key=location.hash.slice(1).split('?')[0];
+ if(task==='3'&&key==='mischlabor')nav.innerHTML='<a class="action-link" href="#komplementaerfarben?auftrag=orange&amp;malauftrag=3">Weiter: Blau zu Orange mischen</a>';
+ nav.insertAdjacentHTML('beforeend','<a href="#atelier?malauftrag='+task+'">← Zurück zum Malauftrag</a>');
+ anchor.after(nav);
+}
+function focusDigitalTask(){
+ const [key,query]=location.hash.slice(1).split('?');
+ const p=new URLSearchParams(query),task=p.get('malauftrag');
+ const target=key==='bildaufgabe'&&p.get('motiv')==='himmel'?by('digitalHimmel'):key==='atelier'&&task!==null&&/^[0-3]$/.test(task)?by('malauftrag-'+task)?.querySelector('summary'):null;
+ if(!target)return false;
+ target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return true;
 }
 let guideStep=Number(read('guideStep'));
 if(!Number.isInteger(guideStep)||guideStep<0||guideStep>2)guideStep=0;
