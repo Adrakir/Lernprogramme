@@ -91,12 +91,12 @@ async function setRange(p,id,value){
 
    await p.locator('[data-lab="flames"]').click();
    await setRange(p,'flameAir',50);
-   await p.waitForTimeout(300);
+   await p.waitForFunction(()=>getComputedStyle(document.getElementById('yellowFlame')).opacity==='0.5'&&getComputedStyle(document.getElementById('blueFlame')).opacity==='0.5');
    assert.equal(await p.locator('#yellowFlame').evaluate(e=>getComputedStyle(e).opacity),'0.5');
    assert.equal(await p.locator('#blueFlame').evaluate(e=>getComputedStyle(e).opacity),'0.5');
    assert.match(await p.locator('#flameAirVal').innerText(),/50 %/);
    await p.locator('#flameHigh').click();
-   await p.waitForTimeout(300);
+   await p.waitForFunction(()=>getComputedStyle(document.getElementById('yellowFlame')).opacity==='0'&&getComputedStyle(document.getElementById('blueFlame')).opacity==='1');
    assert.equal(await p.locator('#flameAir').inputValue(),'100');
    assert.equal(await p.locator('#yellowFlame').evaluate(e=>getComputedStyle(e).opacity),'0');
    assert.equal(await p.locator('#blueFlame').evaluate(e=>getComputedStyle(e).opacity),'1');
