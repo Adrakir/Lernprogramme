@@ -162,13 +162,36 @@ function guided(){
  if(by('advanceGuide'))by('advanceGuide').onclick=()=>{guideStep++;guided();attachReaders()};
  by('launchGuide').onclick=()=>{sessionStorageSafe('guiding',String(guideStep));if(guideStep===0)highlighted=0};
 }
+/* Keep navigation available after long exercises and after local redraws. */
+function learningFooter(){
+ if(by('learningFooter'))return;
+ const order=[
+  ['start','Startseite'],['farbkreis','Farbkreis'],['farbgruppen','Farbgruppen'],
+  ['kreisstudio','Farbkreistafel'],['mischlabor','Mischlabor'],['orangeprobe','Orange auf Papier'],
+  ['komplementaerfarben','Komplementärfarben'],['gruenversuch','Grünversuch'],
+  ['farbwerkstatt','Farbwerkstatt']
+ ];
+ const i=order.findIndex(([id])=>id===location.hash.slice(1).split('?')[0]);
+ if(i<=0||i>=order.length-1)return;
+ const [prev,next]=[order[i-1],order[i+1]];
+ stage.insertAdjacentHTML('beforeend','<nav id="learningFooter" class="learning-bottom" aria-label="Lernbereiche am Seitenende"><a href="#'+prev[0]+'">← Zurück: '+prev[1]+'</a><a class="action-link" href="#'+next[0]+'">Weiter: '+next[1]+' →</a></nav>');
+}
 function guideBanner(){
  if(by('continueGuide'))return;
  const step=sessionStorageSafe('guiding');
- if(!['0','1','2'].includes(step))return;
- if(location.hash!==['#farbkreis','#mischlabor','#komplementaerfarben'][+step]){sessionStorageSafe('guiding','');return}
- stage.insertAdjacentHTML('afterbegin','<aside class="note"><strong>Lernweg · Schritt '+(+step+1)+'</strong> <a id="continueGuide" href="'+(+step===2?'#praxis':'#lernweg')+'">'+(+step===2?'Zum Praxischeck':'Zum nächsten Schritt')+'</a></aside>');
- by('continueGuide').onclick=()=>{guideStep=Math.min(+step+1,2);save('guideStep',guideStep);sessionStorageSafe('guiding','')};
+ if(!['0','1','2'].includes(step)){learningFooter();return}
+ if(location.hash!==['#farbkreis','#mischlabor','#komplementaerfarben'][+step]){
+  sessionStorageSafe('guiding','');learningFooter();return;
+ }
+ by('learningFooter')?.remove();
+ const target=+step===2?'#praxis':'#lernweg';
+ const label=+step===2?'Zum Praxischeck':'Zum nächsten Schritt';
+ const back='<a href="#lernweg" data-guide-back>← Zurück zum Lernweg</a>';
+ stage.insertAdjacentHTML('afterbegin','<aside class="note"><strong>Lernweg · Schritt '+(+step+1)+'</strong><div class="tools">'+back+' <a id="continueGuide" href="'+target+'">'+label+'</a></div></aside>');
+ stage.insertAdjacentHTML('beforeend','<nav id="learningFooter" class="learning-bottom" aria-label="Geführter Lernweg am Seitenende">'+back+'<a class="action-link" id="continueGuideBottom" href="'+target+'">Weiter: '+label+' →</a></nav>');
+ function go(next){guideStep=next;save('guideStep',guideStep);sessionStorageSafe('guiding','')}
+ by('continueGuide').onclick=by('continueGuideBottom').onclick=()=>go(Math.min(+step+1,2));
+ stage.querySelectorAll('[data-guide-back]').forEach(a=>a.onclick=()=>go(+step));
 }
 function practicalRing(multiple){
  const segments=names.map((name,i)=>{

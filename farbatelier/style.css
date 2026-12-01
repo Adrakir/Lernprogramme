@@ -83,3 +83,10 @@ body:not(.at-home) #resumeCard {display:none}
 .wheelpanel .wheel{max-width:440px;min-width:0}
 .zoom-wheel .wheel{min-width:0;width:100%;max-width:750px}
 @media(max-width:640px){.wheelpanel{padding-inline:clamp(12px,3vw,20px)}}
+
+/* Bottom navigation is in normal document flow, never covering the exercise. */
+.learning-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0 0;padding:1rem 0;border-top:1px solid var(--line)}
+.learning-bottom a{display:flex;align-items:center;min-height:44px;max-width:100%;padding:.65rem .85rem;border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere;text-decoration:none;font-weight:650}
+.learning-bottom a.action-link{margin-left:auto;background:#403388;color:#fff;border-color:#403388}
+.station-position{color:var(--sub);font-size:.875rem}
+@media(max-width:550px){.learning-bottom a{flex:1 1 100%;justify-content:center;text-align:center}.learning-bottom a.action-link{margin-left:0}.station-position{flex:1 1 100%;text-align:center}}

@@ -87,4 +87,9 @@ function farbwerkstatt(){
   neueWerkstation(nr,box,daten,merken,notiz);
  }
  stationTeilen(box,nr);
+ const nav=document.createElement('nav');nav.className='learning-bottom';nav.id='werkNavigation';nav.setAttribute('aria-label','Werkstattstationen am Seitenende');
+ const prev=nr>0?'#farbwerkstatt?thema='+(nr-1):'#start';
+ const next=nr<werkThemen.length-1?'#farbwerkstatt?thema='+(nr+1):'#lernpass';
+ nav.innerHTML='<a href="'+prev+'">← Zurück: '+(nr>0?werkThemen[nr-1]:'Startseite')+'</a><span class="station-position">Station '+(nr+1)+' von '+werkThemen.length+'</span><a class="action-link" href="'+next+'">Weiter: '+(nr<werkThemen.length-1?werkThemen[nr+1]:'Lernpass')+' →</a>';
+ box.after(nav);
 }

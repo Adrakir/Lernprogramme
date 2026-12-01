@@ -205,6 +205,37 @@ def check_learning_regressions(page, base):
     expect(page.locator("#familyAction")).to_contain_text("reines Orange")
 
 
+
+def check_bottom_navigation(page, base):
+    page.goto(base+"#farbkreis")
+    footer=page.locator("#learningFooter")
+    expect(footer.get_by_role("link",name="Weiter: Farbgruppen")).to_be_visible()
+    page.locator("#toggleNames").click()
+    expect(footer).to_have_count(1)
+    footer.get_by_role("link",name="Weiter: Farbgruppen").click()
+    expect(page.locator("#stage h2")).to_have_text("Die drei Farbgruppen nach Itten")
+    page.locator("#learningFooter a").first.click()
+    expect(page.locator(".wheel")).to_be_visible()
+    page.goto(base+"#lernweg")
+    page.locator("#launchGuide").click()
+    expect(page.locator("#continueGuideBottom")).to_be_visible()
+    expect(page.locator("#continueGuide")).to_be_visible()
+    page.locator("#continueGuideBottom").click()
+    expect(page.locator("#stage h2")).to_have_text("Orange mischen")
+    page.locator("#launchGuide").click()
+    page.locator("#pair").select_option("1")
+    expect(page.locator("#continueGuideBottom")).to_have_count(1)
+    page.locator("#learningFooter [data-guide-back]").click()
+    expect(page.locator("#stage h2")).to_have_text("Orange mischen")
+    page.goto(base+"#farbwerkstatt?thema=1")
+    page.get_by_label("Meine Vermutung").fill("Die Farbe bleibt gleich.")
+    page.locator("#werkNavigation a").last.click()
+    expect(page.locator("#werkWahl")).to_have_value("2")
+    page.locator("#werkNavigation a").first.click()
+    expect(page.get_by_label("Meine Vermutung")).to_have_value("Die Farbe bleibt gleich.")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+
+
 def check_ring_names(page, base):
     page.goto(base + "#farbkreis")
     wheel = page.locator(".wheel")
@@ -372,6 +403,8 @@ if __name__=="__main__":
             check_tablet_export(browser,f"http://127.0.0.1:{server.server_port}/")
             for width,height in [(390,844),(820,1180),(1366,768)]:
                 context=browser.new_context(viewport={"width":width,"height":height})
+                with browser.new_context(viewport={"width":width,"height":height}) as nav_context:
+                    check_bottom_navigation(nav_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check_ring_names(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 context.close()
