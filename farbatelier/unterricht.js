@@ -31,13 +31,13 @@ function unterricht(){
   function projectPair(trigger){
     const dlg=document.createElement('dialog');dlg.className='uw-project';
     dlg.setAttribute('aria-label','Projektion der beiden Fuchsbilder');
-    dlg.innerHTML='<h2>Wo fällt der Fuchs stärker auf?</h2><div class="uw-pair">'+[8,3].map((bg,i)=>'<figure>'+foxPicture(bg)+'<figcaption>Bild '+(i+1)+'<span hidden> · Orange auf '+names[bg]+'</span></figcaption></figure>').join('')+'</div>';
+    dlg.innerHTML='<div class="dialog-closebar"><button type="button" autofocus>Projektion schließen</button></div><h2>Wo fällt der Fuchs stärker auf?</h2><div class="uw-pair">'+[8,3].map((bg,i)=>'<figure>'+foxPicture(bg)+'<figcaption>Bild '+(i+1)+'<span hidden> · Orange auf '+names[bg]+'</span></figcaption></figure>').join('')+'</div>';
     const controls=document.createElement('div');controls.className='tools';
     const labels=button('Farbnamen zeigen',()=>{
       const show=labels.getAttribute('aria-pressed')==='false';labels.setAttribute('aria-pressed',String(show));
       labels.textContent=show?'Farbnamen ausblenden':'Farbnamen zeigen';dlg.querySelectorAll('figcaption span').forEach(s=>s.hidden=!show);
     });labels.setAttribute('aria-pressed','false');
-    controls.append(labels,button('Projektion schließen',()=>dlg.close()));dlg.append(controls);
+    controls.append(labels);dlg.append(controls);dlg.querySelector('.dialog-closebar button').onclick=()=>dlg.close();
     dlg.onclose=()=>{dlg.remove();trigger.focus()};document.body.append(dlg);dlg.showModal();
   }
 

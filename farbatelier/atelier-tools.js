@@ -175,13 +175,14 @@ function focusDigitalTask(){
  if(!target)return false;
  target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return true;
 }
+const guideSteps=[['Grundfarben finden','Wähle im Kreis „Primärfarben“. Wie heißen die drei hervorgehobenen Farben?','farbkreis'],['Orange mischen','Wähle Gelb und Rot und stelle gleich große Anteile ein. Lege deine Probe ab.','mischlabor'],['Orange trüben','Vergleiche 100 : 0 und 90 : 10 bei Orange und Blau. Beschreibe den Unterschied.','komplementaerfarben'],['Farbgruppen unterscheiden','Vergleiche die drei Farbgruppen und erkläre, wie die Zwischenfarben entstehen.','farbgruppen'],['Gegenfarben finden','Suche die Gegenfarbe von Gelb und Rot. Nutze die sechs Schritte im Kreis.','kreisstudio'],['Helligkeit und Buntheit','Vergleiche die Farbleitern: Was verändert Weiß, was verändert die Gegenfarbe?','farbexperimente'],['Bildwirkung untersuchen','Gestalte zwei Farbvarianten desselben Motivs. Beschreibe die Wirkung.','bildaufgabe'],['Eigene Farbproben dokumentieren','Wähle eine Werkstattstation und halte dein Rezept und deine Beobachtung fest.','farbwerkstatt'],['Wissen selbstständig anwenden','Übe die vier Themen im Lerntraining. Entscheide danach, was du wiederholen möchtest.','lerntraining']];
 let guideStep=Number(read('guideStep'));
-if(!Number.isInteger(guideStep)||guideStep<0||guideStep>2)guideStep=0;
+if(!Number.isInteger(guideStep)||guideStep<0||guideStep>=guideSteps.length)guideStep=0;
 function guided(){
- const steps=[['Grundfarben finden','Wähle im Kreis „Primärfarben“. Wie heißen die drei hervorgehobenen Farben?','farbkreis'],['Orange mischen','Wähle Gelb und Rot und stelle gleich große Anteile ein. Lege deine Probe ab.','mischlabor'],['Orange trüben','Vergleiche 100 : 0 und 90 : 10 bei Orange und Blau. Beschreibe den Unterschied.','komplementaerfarben']];
+ const steps=guideSteps;
  save('guideStep',guideStep);
  const step=steps[guideStep];
- stage.innerHTML='<article class="surface"><p class="eyebrow">DEIN LERNWEG · '+(guideStep+1)+' VON 3</p><h2>'+step[0]+'</h2><p>'+step[1]+'</p><div class="tools"><a class="action-link" id="launchGuide" href="#'+step[2]+'">Schritt ausprobieren</a>'+(guideStep?'<button id="guideBack">Zurück</button>':'')+(guideStep<2?'<button id="advanceGuide">Weiter</button>':'<a href="#praxis">Zum Praxischeck</a>')+'</div></article>';
+ stage.innerHTML='<article class="surface"><p class="eyebrow">DEIN LERNWEG · '+(guideStep+1)+' VON '+steps.length+'</p><h2>'+step[0]+'</h2><p>'+step[1]+'</p><div class="tools"><a class="action-link" id="launchGuide" href="#'+step[2]+'">Schritt ausprobieren</a>'+(guideStep?'<button id="guideBack">Zurück</button>':'')+(guideStep<steps.length-1?'<button id="advanceGuide">Weiter</button>':'<a href="#praxis">Zum Praxischeck</a>')+'</div></article>';
  if(by('guideBack'))by('guideBack').onclick=()=>{guideStep--;guided();attachReaders()};
  if(by('advanceGuide'))by('advanceGuide').onclick=()=>{guideStep++;guided();attachReaders()};
  by('launchGuide').onclick=()=>{sessionStorageSafe('guiding',String(guideStep));if(guideStep===0)highlighted=0};
@@ -203,18 +204,18 @@ function learningFooter(){
 function guideBanner(){
  if(by('continueGuide'))return;
  const step=sessionStorageSafe('guiding');
- if(!['0','1','2'].includes(step)){learningFooter();return}
- if(location.hash!==['#farbkreis','#mischlabor','#komplementaerfarben'][+step]){
+ if(step===null||step===''||!/^\d+$/.test(step)||!guideSteps[+step]){learningFooter();return}
+ if(location.hash.split('?')[0]!=='#'+guideSteps[+step][2]){
   sessionStorageSafe('guiding','');learningFooter();return;
  }
  by('learningFooter')?.remove();
- const target=+step===2?'#praxis':'#lernweg';
- const label=+step===2?'Zum Praxischeck':'Zum nächsten Schritt';
+ const target=+step===guideSteps.length-1?'#praxis':'#lernweg';
+ const label=+step===guideSteps.length-1?'Zum Praxischeck':'Zum nächsten Schritt';
  const back='<a href="#lernweg" data-guide-back>← Zurück zum Lernweg</a>';
  stage.insertAdjacentHTML('afterbegin','<aside class="note"><strong>Lernweg · Schritt '+(+step+1)+'</strong><div class="tools">'+back+' <a id="continueGuide" href="'+target+'">'+label+'</a></div></aside>');
  stage.insertAdjacentHTML('beforeend','<nav id="learningFooter" class="learning-bottom" aria-label="Geführter Lernweg am Seitenende">'+back+'<a class="action-link" id="continueGuideBottom" href="'+target+'">Weiter: '+label+' →</a></nav>');
  function go(next){guideStep=next;save('guideStep',guideStep);sessionStorageSafe('guiding','')}
- by('continueGuide').onclick=by('continueGuideBottom').onclick=()=>go(Math.min(+step+1,2));
+ by('continueGuide').onclick=by('continueGuideBottom').onclick=()=>go(Math.min(+step+1,guideSteps.length-1));
  stage.querySelectorAll('[data-guide-back]').forEach(a=>a.onclick=()=>go(+step));
 }
 function practicalRing(multiple){

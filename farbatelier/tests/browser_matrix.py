@@ -275,6 +275,19 @@ def check_workshop_preview(page, base, engine):
     expect(page.locator(".zoom-wheel")).to_have_count(0)
     assert not errors,errors
 
+def check_separate_runs(page, base):
+    page.goto(base+"#lerntraining?thema=1")
+    page.locator("#studioStart").click()
+    question=page.locator("#studioQuestion").inner_text()
+    page.goto(base+"#probekunst")
+    page.locator("#studioStart").click()
+    assert page.locator("#studioQuestion").inner_text()!=question
+    page.goto(base+"#lerntraining?fortsetzen=1")
+    expect(page.locator("#studioQuestion")).to_have_text(question)
+    page.goto(base+"#lernstudio")
+    expect(page.get_by_role("link",name="Klassenarbeit fortsetzen")).to_be_visible()
+    assert page.evaluate("studioExamBank.length === 24 && studioExamBank.every(q=>!studioBank.some(x=>x[2]===q[2]))")
+
 def check_answer_design(page, base):
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -327,7 +340,11 @@ def check_new_studio(page, base):
         page.locator('[data-studio-answer="0"]').click()
         expect(page.locator("#studioFeedback")).to_contain_text("Antwort gespeichert")
         page.locator("#studioNext").click()
+    page.locator("#studioOpen0").fill("Meine Erklärung")
+    page.locator("#studioOpen1").fill("Mein Gestaltungsvorschlag")
+    page.locator("#studioFinishExam").click()
     expect(page.get_by_role("heading",name="Probeklassenarbeiten abgeschlossen")).to_be_visible()
+    expect(page.get_by_role("heading",name="Offene Aufgaben · Erwartungshorizont")).to_be_visible()
     page.goto(base+"#farbexperimente")
     page.locator("#studioMixPlay").click()
     for _ in range(6):
@@ -632,6 +649,7 @@ if __name__=="__main__":
                 check_interactive_sheet(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/",sys.argv[1])
                 check_new_studio(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check_answer_design(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+                check_separate_runs(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
             for width in (390,1366):
