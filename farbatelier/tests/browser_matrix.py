@@ -145,7 +145,7 @@ def check_learning_regressions(page, base):
     page.goto(base+"#lernweg")
     page.locator("#advanceGuide").click()
     page.reload()
-    expect(page.locator("#stage h2")).to_have_text("Orange mischen")
+    expect(page.get_by_role("heading",name="Orange mischen",exact=True)).to_be_visible()
     page.evaluate("""()=>localStorage.setItem('farbatelier.practiceV2',JSON.stringify({
         round:0,index:0,done:[false,true,false],errors:[0,0,0],values:[null,50,{}]
     }))""")
@@ -206,6 +206,43 @@ def check_learning_regressions(page, base):
 
 
 
+def check_student_feedback(page, base):
+    page.goto(base+"#start")
+    expect(page.locator("#startTitle")).to_have_text("Lern-App Kunst · Klasse 5")
+    page.goto(base+"#farbkreis")
+    page.locator('a[href="kreis-im-kreis.svg"]').click()
+    expect(page.locator(".image-zoom")).to_be_visible()
+    page.locator(".image-zoom button").click()
+    expect(page.locator(".image-zoom")).to_have_count(0)
+    expect(page.locator(".wheel")).to_be_visible()
+    expect(page.locator(".color-example")).to_have_count(2)
+    page.goto(base+"#mischlabor")
+    page.locator('[data-preset="25"]').click()
+    expect(page.locator("#ratio")).to_have_value("25")
+    expect(page.locator("#ratioText")).to_contain_text("75 %")
+    page.goto(base+"#gruenversuch")
+    expect(page.locator("#gruenStart")).to_be_enabled()
+    page.locator("#gruenStart").click()
+    expect(page.locator("#gruenLabor")).to_be_visible()
+    page.goto(base+"#farbwerkstatt?thema=3")
+    expect(page.locator("#aufhellMenge")).to_be_visible()
+    page.locator("#aufhellMenge").press("End")
+    expect(page.locator("#weissProbe")).to_have_css("background-color","rgb(255, 255, 255)")
+    page.goto(base+"#farbwerkstatt?thema=5")
+    page.get_by_role("button",name="Meine Palette prüfen").click()
+    expect(page.get_by_text("Wähle für diese Aufgabe drei verschiedene Farben.")).to_be_visible()
+    page.goto(base+"#farbwerkstatt?thema=11")
+    expect(page.get_by_text("Beispiel-Zielfarbe · warmer Kürbisschatten")).to_be_visible()
+    page.goto(base+"#atelier")
+    panel=page.locator("#malauftrag-2")
+    panel.locator("summary").first.click()
+    panel.get_by_text("Beobachtung vergleichen",exact=True).click()
+    panel.get_by_role("link",name="Digital ausprobieren").click()
+    expect(page.locator("#digitalHimmel")).to_be_visible()
+    page.go_back()
+    expect(panel).to_have_attribute("open","")
+    expect(panel.locator("details")).to_have_attribute("open","")
+
 def check_digital_painting(page, base):
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -244,12 +281,12 @@ def check_bottom_navigation(page, base):
     expect(page.locator("#continueGuideBottom")).to_be_visible()
     expect(page.locator("#continueGuide")).to_be_visible()
     page.locator("#continueGuideBottom").click()
-    expect(page.locator("#stage h2")).to_have_text("Orange mischen")
+    expect(page.get_by_role("heading",name="Orange mischen",exact=True)).to_be_visible()
     page.locator("#launchGuide").click()
     page.locator("#pair").select_option("1")
     expect(page.locator("#continueGuideBottom")).to_have_count(1)
     page.locator("#learningFooter [data-guide-back]").click()
-    expect(page.locator("#stage h2")).to_have_text("Orange mischen")
+    expect(page.get_by_role("heading",name="Orange mischen",exact=True)).to_be_visible()
     page.goto(base+"#farbwerkstatt?thema=1")
     page.get_by_label("Meine Vermutung").fill("Die Farbe bleibt gleich.")
     page.locator("#werkNavigation a").last.click()
@@ -418,6 +455,8 @@ if __name__=="__main__":
                 with browser.new_context(viewport={"width":width,"height":height}) as digital_context:
                     check_digital_painting(digital_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             print("Digitale Malaufträge: alle vier Wege auf drei Bildschirmgrößen geprüft.", flush=True)
+            with browser.new_context(viewport={"width":390,"height":844}) as feedback_context:
+                check_student_feedback(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
             for width in (390,1366):

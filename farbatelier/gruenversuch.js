@@ -3,7 +3,7 @@ function gruenversuch(){
  const stand=stored('gruenversuch',{})||{};
  stage.innerHTML=`<article class="surface"><h2>Mein Grün in zwei Versuchen</h2><p>Du brauchst Gelb und Blau, einen Pinsel, Wasser und ein Blatt mit zwei Malfeldern.</p>
  <h3>1. Vorhersagen und digital mischen</h3><label for="gruenPlan">Welches Grün möchtest du für dein Bild mischen? Denke zum Beispiel an junges Laub im Sonnenlicht. Warum passt dein Grün dazu?</label><textarea id="gruenPlan"></textarea>
- <div><button id="gruenStart">Digitalen Mischplatz öffnen</button></div><section id="gruenLabor" hidden>
+ <p class="note">Du darfst sofort digital mischen. Ergänze deine Vermutung später, bevor du den Versuch zusammenfasst.</p><div><button id="gruenStart" type="button" aria-controls="gruenLabor">Digitalen Mischplatz öffnen</button></div><section id="gruenLabor" hidden>
  <label for="gruenBlau">Anteil Blau im digitalen Versuch</label><input class="range" id="gruenBlau" type="range" min="0" max="100" step="5"><p id="gruenRezept"></p><div class="sample" id="gruenProbe"></div>
  <h3>2. Mit dem Farbkasten ausprobieren</h3><p>Male Feld A mit deiner ersten Mischung. Verwende einen sauberen Pinsel und zähle ungefähr gleich große Pinselportionen.</p>
  <div class="tools"><label>Gelbe Portionen A <input id="gelbA" type="number" min="0" max="20"></label><label>Blaue Portionen A <input id="blauA" type="number" min="0" max="20"></label></div>
@@ -26,7 +26,7 @@ function gruenversuch(){
   by('gruenProbe').style.background=grundMischton(8,100-blau);
   by('gruenRezept').textContent=(100-blau)+' % '+names[0]+' und '+blau+' % '+names[8]+'. Modell nach Itten; echte Pigmente können anders wirken.';
  }
- function startzustand(){by('gruenStart').disabled=!by('gruenPlan').value.trim()||!!stand.offen;by('gruenLabor').hidden=!stand.offen;}
+ function startzustand(){by('gruenStart').disabled=false;by('gruenStart').setAttribute('aria-expanded',String(!!stand.offen));by('gruenStart').textContent=stand.offen?'Zum digitalen Mischplatz':'Digitalen Mischplatz öffnen';by('gruenLabor').hidden=!stand.offen;}
  for(const id of felder){
   const feld=by(id);feld.value=stand[id]??(id==='gruenBlau'?'50':'');
   feld.oninput=()=>{stand[id]=feld.value;stand.bilanz='';by('gruenBilanz').textContent='';sichern();probe();startzustand();};

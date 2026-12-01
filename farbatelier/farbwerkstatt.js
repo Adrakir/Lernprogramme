@@ -64,6 +64,11 @@ function farbwerkstatt(){
  }else if(nr===3||nr===6){
   const deck=nr===6;
   absatz(deck?'Ziehe auf festem Papier einen dunklen, wasserfesten Strich und lass ihn trocknen. Teile dein Blatt in zwei Felder. Male mit derselben Farbe jeweils quer über den Strich.':'Lege zwei Reihen mit je drei Malfeldern an. Beginne beide mit gleich viel Orange. Halte Papier, Pinsel und Wassermenge gleich.');
+  if(!deck){
+   absatz('Dein Ziel: Unterscheide heller und weniger bunt. Du kannst erst am Bildschirm üben und danach auf Papier malen.');
+   const demo=document.createElement('section');demo.className='workshop-help';demo.innerHTML='<h4>Digitaler Vergleich: Was passiert mit Orange?</h4><label>Wie viel wird hinzugefügt?<input type="range" id="aufhellMenge" min="0" max="100" step="5" value="'+(daten.aufhellMenge??25)+'"></label><div class="color-example"><figure><span style="background:#ff902b"></span><figcaption>Original: Orange</figcaption></figure><figure><span id="weissProbe"></span><figcaption>Orange + Weiß</figcaption></figure><figure><span id="blauProbe"></span><figcaption>Orange + Blau</figcaption></figure></div><p id="aufhellInfo" role="status"></p><details><summary>Hilfe: So geht es auf Papier</summary><p>Male zunächst in beiden Reihen reines Orange. Gib in Reihe A zu jeder neuen Probe etwas mehr Weiß, in Reihe B etwas mehr Blau. Vergleiche die getrockneten Proben. Weiß macht Orange heller; Blau kann seine Buntheit dämpfen.</p></details>';
+   box.append(demo);const slider=by('aufhellMenge');function malen(){const t=+slider.value/100;by('weissProbe').style.background=interp(hex[2],'#ffffff',t);by('blauProbe').style.background=pigmentPreview(hex[2],hex[8],t/2);by('aufhellInfo').textContent=slider.value+' % Weiß im linken Versuch · '+(+slider.value/2)+' % Blau im rechten Versuch. Digitales Modell, echte Pigmente können anders aussehen.';}slider.oninput=()=>{merken('aufhellMenge',+slider.value);malen()};malen();
+  }
   const rezepte=deck?['A · Verdünne deine Malfarbe mit Wasser.','B · Mische die Malfarbe mit Deckweiß.']:['A · Gib von Feld zu Feld etwas mehr Weiß hinzu.','B · Gib von Feld zu Feld eine kleine Portion Blau als Gegenfarbe hinzu.'];
   rezepte.forEach((t,i)=>{absatz(t);notiz('probe'+i,deck?'Wie sichtbar bleibt der Strich nach dem Trocknen?':'Wie verändern sich Helligkeit und Leuchtkraft in Reihe '+('AB'[i])+'?');});
   notiz('vergleich',deck?'Woran erkennst du bei deinen Proben den Unterschied zwischen heller und deckender?':'Welche Probe ist am hellsten, welche wirkt am stumpfsten? Begründe am Blatt.');
@@ -76,6 +81,10 @@ function farbwerkstatt(){
   const gruppe=document.createElement('div');box.append(gruppe);const status=absatz('');status.setAttribute('role','status');let w=Array.isArray(daten.palette)?daten.palette:[];
   function anzeigen(){gruppe.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(w.includes(i))));status.textContent='Meine Palette: '+(w.map(i=>names[i]).join(', ')||'noch leer');}
   names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.style.borderBottom='5px solid '+hex[i];b.onclick=()=>{if(!w.includes(i)&&w.length===3){status.textContent='Drei Farben sind gewählt. Entferne zuerst eine Farbe.';return;}w=w.includes(i)?w.filter(k=>k!==i):[...w,i];merken('palette',w);anzeigen();};gruppe.append(b);});anzeigen();
+  const pruefen=document.createElement('button');pruefen.type='button';pruefen.textContent='Meine Palette prüfen';box.append(pruefen);
+  const rueck=absatz('');rueck.setAttribute('role','status');
+  pruefen.onclick=()=>{rueck.textContent=w.length!==3?'Wähle für diese Aufgabe drei verschiedene Farben.':w.includes(0)&&w.includes(4)?'Eine mögliche Herbstpalette! Mit Gelb und Rot kannst du Orange mischen. Erkläre, wofür du deine dritte Farbe nutzt.':'Deine drei Farben sind erlaubt. Prüfe, ob sie zu deiner gewünschten Herbststimmung passen. Wenn du Orange mischen möchtest, brauchst du im Itten-Modell Gelb und Rot.'};
+  hilfe('Beispiel: Gelb, Rot und Blau. Mische Gelb und Rot zu Orange für die Blätter. Mit wenig Blau kannst du Orange für Schatten trüben. Andere Paletten sind ebenfalls möglich, wenn du deine Farbwahl begründest.');
   notiz('mischung','Welche weitere Farbe hast du aus deiner Palette gemischt? Wofür hast du sie im Bild verwendet?');
  }else if(nr===7){
   absatz('Legt das Bild zwischen euch. Ein Kind beschreibt es, das andere hört zu und antwortet. Tauscht dann die Rollen.');

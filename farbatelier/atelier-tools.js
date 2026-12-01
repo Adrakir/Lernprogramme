@@ -132,6 +132,7 @@ const digitalTasks=[
  ['Wähle für denselben Himmel eine warme und eine kühle Farbe. Begründe deine Wirkung.','bildaufgabe'],
  ['Mische im Grundfarbenlabor zuerst Gelb und Rot. Wechsle anschließend zu Orange und Blau und teste den Einfluss der dritten Grundfarbe.','mischlabor']
 ];
+let malauftragOffen=[];
 function extendTasks(){
   const main=stage.querySelector('article');
   [...main.children].filter(el=>el.tagName==='DETAILS').forEach((el,i)=>{
@@ -141,6 +142,8 @@ function extendTasks(){
     el.insertAdjacentHTML('beforeend','<p><b>Ohne Malkasten:</b> '+instruction+' <a class="action-link" href="#'+target+params+'">Digital ausprobieren</a></p>');
   });
   main.insertAdjacentHTML('beforeend','<details><summary>Zu zweit: Rezept vorlesen und mischen</summary><p>Kind A beschreibt die Farben und ihre Mengen. Kind B mischt nach der Beschreibung. Vergleicht das Ergebnis und tauscht für das nächste Rezept die Rollen.</p></details><p><a href="#bildaufgabe?motiv=himmel">Sternbilder und eigene Himmelsfarben gestalten</a></p>');
+  main.querySelectorAll('details').forEach((el,i)=>{if(malauftragOffen.includes(i))el.open=true});
+  main.addEventListener('click',e=>{if(e.target.closest('a[href^="#bildaufgabe"],a[href^="#mischlabor"],a[href^="#komplementaerfarben"]'))malauftragOffen=[...main.querySelectorAll('details')].flatMap((el,i)=>el.open?[i]:[])});
   if(sessionStorageSafe('taskLink')==='orange'){main.querySelector('details').open=true;sessionStorageSafe('taskLink','')}
   const task=new URLSearchParams(location.hash.split('?')[1]).get('malauftrag');
   if(task!==null&&/^[0-3]$/.test(task)){const panel=by('malauftrag-'+task);if(panel)panel.open=true;}

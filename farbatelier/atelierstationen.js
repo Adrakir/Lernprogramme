@@ -212,17 +212,21 @@ function neueWerkstation(nr,box,daten,merken,notiz){
   frage('Dein Orange für einen Kürbis ist zu stumpf geworden. Beginne im zweiten Napf mit frischem Orange. Gib die getrübte Mischung löffelweise hinzu und suche einen noch kräftigen Schattenton.');
   const reihe=atelierElement(box,'div',undefined,'probenpaar');
   const stumpf='#846a55';probe(reihe,'Erster Napf · zu stumpf').style.background=stumpf;
+  const ziel=probe(reihe,'Beispiel-Zielfarbe · warmer Kürbisschatten');ziel.style.background=interp(hex[2],stumpf,2/6);
+  frage('Vergleiche mit der Beispiel-Zielfarbe. Sie soll noch als Orange erkennbar sein, aber etwas weniger leuchten als frisches Orange. Andere begründete Schattentöne sind möglich.');
   const neu=probe(reihe,'Zweiter Napf · vier Portionen frisches Orange');
   const menge=regler(box,'Zugabe aus dem ersten Napf in Portionen','zugabe',0,8,0,male);
   const info=atelierElement(box,'p');
   function male(){const n=+menge.value;neu.style.background=interp(hex[2],stumpf,n/(4+n));info.textContent='Dein Rezept: 4 Portionen Orange + '+n+' Portionen getrübte Mischung.'}
-  male();notiz('rezept','Bei welcher Zugabe gefällt dir der Schatten? Woran erkennst du ihn?');frage('Probiere dein Rezept mit zwei echten Näpfen. Die Wirkung hängt von deinen Pigmenten ab.');
+  male();const status=atelierElement(box,'p');status.setAttribute('role','status');atelierKnopf(box,'Mit Zielfarbe vergleichen',()=>{const n=+menge.value;status.textContent=n===2?'Dein Rezept trifft die Beispiel-Zielfarbe im Modell.':n<2?'Deine Probe ist kräftiger als das Ziel. Gib etwas mehr getrübtes Orange hinzu.':'Deine Probe ist stumpfer als das Ziel. Verwende weniger getrübte Mischung.'});notiz('rezept','Bei welcher Zugabe gefällt dir der Schatten? Woran erkennst du ihn?');frage('Probiere dein Rezept mit zwei echten Näpfen. Die Wirkung hängt von deinen Pigmenten ab.');
  }else if(nr===12){
-  frage('Das Blau des Plakats und das Orange des Punkts bleiben gleich. Verändere allein die Größe. Wann fällt dir der Punkt auf? Wann beherrscht er das Bild?');
+  frage('Diese Aufgabe kannst du ganz allein am Bildschirm lösen. Das Blau des Plakats und das Orange des Punkts bleiben gleich. Verändere nur die Größe des orangefarbenen Punkts. Wann fällt er dir auf? Wann beherrscht er das Bild?');
   const poster=atelierElement(box,'div',undefined,'flaechenplakat');
   poster.innerHTML='<svg viewBox="0 0 400 210" role="img" aria-label="Orangefarbener Kreis auf blauem Grund"><rect width="400" height="210" fill="#385eae"/><circle cx="200" cy="105" fill="#ff942c"/></svg>';
   const radius=regler(box,'Radius des Farbflecks','radius',5,102,23,()=>poster.querySelector('circle').setAttribute('r',radius.value));
-  poster.querySelector('circle').setAttribute('r',radius.value);notiz('wirkung','Ab welcher Größe ändert sich die Wirkung für dich?');
+  poster.querySelector('circle').setAttribute('r',radius.value);
+  const hilfe=atelierElement(box,'details');atelierElement(hilfe,'summary','Hilfe für den Einzelversuch');atelierElement(hilfe,'p','Stelle den Punkt zuerst klein, dann mittelgroß und zuletzt sehr groß ein. Beobachte jedes Bild für einen Moment. Bei einem kleinen Punkt kann der Kontrast bereits auffallen; ein großer Punkt nimmt mehr Fläche ein. Es gibt keine einzige richtige Grenzgröße.');
+  notiz('wirkung','Ab welcher Größe ändert sich die Wirkung für dich?');
  }else if(nr===13){
   frage('Zwei Ansichten zeigen dieselben Hügel. In Bild B kannst du nur die Farbe des hintersten Hügels ändern. Vergleiche, in welchem Bild er weiter entfernt wirkt.');
   const paar=atelierElement(box,'div',undefined,'probenpaar');
