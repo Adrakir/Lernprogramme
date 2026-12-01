@@ -25,7 +25,32 @@ const expInfo={
 };
 let exp='dissolve',picked=null,chosen={},lastBenchResult='';
 function solubility(typ,temp){const frac=(temp-20)/60;return typ==='salt'?36+frac*1.5:204+frac*158}; // approximate g / 100g water
-function palette(){el('v4Palette').innerHTML=Object.entries(toolInfo).map(([k,[icon,label]])=>`<button class="v4item ${picked===k?'selected':''}" data-tool="${k}" draggable="true" aria-pressed="${picked===k}"><span>${icon}</span>${label}</button>`).join('');all('[data-tool]').forEach(b=>{b.addEventListener('click',()=>{picked=b.dataset.tool;palette();status('v4SelectedInfo',toolInfo[picked][1]+' ausgewählt. Tippe auf einen Platz am Tisch.')});b.addEventListener('dragstart',e=>{picked=b.dataset.tool; e.dataTransfer.setData('text/plain',picked);e.dataTransfer.effectAllowed='copy'})})}
+function palette(){el('v4Palette').innerHTML=Object.entries(toolInfo).map(([k,[icon,label]])=>`<button class="v4item ${picked===k?'selected':''}" data-tool="${k}" draggable="true" aria-pressed="${picked===k}"><span>${icon}</span>${label}</button>`).join('');all('[data-tool]').forEach(b=>{b.addEventListener('click',()=>{picked=b.dataset.tool;palette();status('v4SelectedInfo',toolInfo[picked][1]+' ausgewählt. Tippe auf einen Platz am Tisch.')});b.addEventListener('dragstart',e=>{picked=b.dataset.tool; e.dataTransfer.setData('text/plain',picked);e.dataTransfer.effectAllowed='copy'});b.addEventListener('pointerdown',e=>startTouchDrag(e,b))})}
+// Finger-Ziehen für Tablets und Smartphones: HTML5-Drag funktioniert dort nicht.
+// Antippen (Gerät wählen, dann Platz) bleibt unverändert als zweiter Weg erhalten.
+function startTouchDrag(e,b){
+ if(e.pointerType==='mouse'||e.button>0)return;
+ const tool=b.dataset.tool,sx=e.clientX,sy=e.clientY;let ghost=null;
+ const clearHover=()=>all('.v4slot.dropover').forEach(s=>s.classList.remove('dropover'));
+ const slotAt=(x,y)=>{if(ghost)ghost.style.display='none';const hit=document.elementFromPoint(x,y);if(ghost)ghost.style.display='';return hit?hit.closest('[data-v4slot]'):null};
+ const cleanup=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',cancel);if(ghost){ghost.remove();ghost=null}clearHover()};
+ const move=ev=>{
+  if(!ghost){
+   if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<12)return;
+   picked=tool;ghost=document.createElement('div');ghost.className='v4dragghost';ghost.setAttribute('aria-hidden','true');ghost.textContent=toolInfo[tool][0];document.body.appendChild(ghost);
+  }
+  ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
+  clearHover();const s=slotAt(ev.clientX,ev.clientY);if(s)s.classList.add('dropover');
+ };
+ const finish=ev=>{
+  const dragged=!!ghost;const s=dragged?slotAt(ev.clientX,ev.clientY):null;cleanup();
+  if(!dragged)return; // kurzes Tippen: der Klick-Weg übernimmt
+  if(s)place(+s.dataset.v4slot,tool);
+  else{palette();status('v4SelectedInfo',toolInfo[tool][1]+' ausgewählt. Tippe auf einen Platz am Tisch.')}
+ };
+ const cancel=()=>cleanup();
+ window.addEventListener('pointermove',move);window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',cancel);
+}
 function slots(){const rec=expInfo[exp];el('v4Slots').innerHTML=rec.slots.map((k,i)=>`<button class="v4slot ${chosen[i]?'filled':''}" data-v4slot="${i}" aria-label="Geräteplatz ${i+1}: ${chosen[i]?toolInfo[chosen[i]][1]:'leer'}"><b>${chosen[i]?toolInfo[chosen[i]][0]:'+'}</b><span>${chosen[i]?toolInfo[chosen[i]][1]:'Platz '+(i+1)}</span></button>`).join('');all('[data-v4slot]').forEach(b=>{const n=+b.dataset.v4slot;b.addEventListener('click',()=>place(n,picked));b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('dropover')});b.addEventListener('dragleave',()=>b.classList.remove('dropover'));b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('dropover');place(n,e.dataTransfer.getData('text/plain'))})})}
 function place(n,k){if(!k){status('v4BenchBuildFeedback','Wähle zuerst links ein Gerät.');return}if(!toolInfo[k])return;if(expInfo[exp].slots[n]!==k){status('v4BenchBuildFeedback',`${toolInfo[k][1]} passt nicht an Platz ${n+1}. Tipp: Für diesen Versuch werden ${expInfo[exp].slots.map(s=>toolInfo[s][1]).join(', ')} gebraucht.`,false);return}chosen[n]=k;slots();let nitems=Object.keys(chosen).length;status('v4BenchBuildFeedback',nitems===3?'Der Aufbau ist vollständig. Formuliere deine Vermutung und starte den Versuch.':`${nitems} von 3 Geräten richtig eingesetzt.`,true)}
 function updateBenchOptions(){const ok=exp==='dissolve';['v4Substance','v4Water','v4Mass','v4Temp','v4Stir'].forEach(id=>el(id).disabled=!ok);el('v4WaterText').textContent=el('v4Water').value+' ml';el('v4MassText').textContent=el('v4Mass').value+' g';el('v4TempText').textContent=el('v4Temp').value+' °C';if(!ok){el('v4Outcome').textContent=expInfo[exp].body} }

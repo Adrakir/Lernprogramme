@@ -4,7 +4,7 @@ Diese Regeln gelten für alle Arbeiten im Ordner `biologie und chemie/`.
 
 ## Goldene Regeln
 
-1. **Niemals `Chemie_Entdeckerlabor_V7_2.html` direkt bearbeiten.** Die Datei wird aus den Modulen in `entwickler/` generiert.
+1. **Niemals `Chemie_Entdeckerlabor_V7_2.html` direkt bearbeiten.** Die Datei wird aus den Modulen in `entwickler/` generiert. Die PWA-Dateien daneben (`chemie-sw.js`, `chemie-app.webmanifest`, `chemie-icon-*.png`) sind dagegen statisch und werden nicht generiert; Icons entstehen reproduzierbar über `node entwickler/make-icons.cjs`.
 2. Quellmodule ändern, dann bauen: `node entwickler/build-offline.cjs` (aus dem Ordner `biologie und chemie/`), danach `node entwickler/build-offline.cjs --check` (muss „matches all source modules“ melden).
 3. Die Modulreihenfolge steht in `entwickler/manifest.json`. Neue Module dort registrieren.
 4. Vor jedem Build: `node --check` auf jedes geänderte JS-Modul.

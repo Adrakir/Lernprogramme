@@ -2,7 +2,7 @@
 'use strict';
 const APP="chem"; const TITLE="Chemie-Entdeckerlabor \u00b7 Klasse 5 \u00b7 Version 7.3"; const SUBJECT=APP==='bio'?'Biologie':'Chemie';
 const HUBKEY='lerncockpit-'+APP+'-2026'; const MAX_EVENTS=3000,MAX_NATIVE_BYTES=1000000;
-const NATIVE=["chemie5-data", "chemie5-notebook", "chemie5-v3", "chemie5-campus-v4", "chemie5-v5-progress", "chemie6-study-v1", "chemie5-final-exam-v1", "chemie5-protocol-errors-v1", "chemie5-holz-eisen-v1", "chemie8-learning-v1", "chemie8-protocol-writing-v1"];
+const NATIVE=["chemie5-data", "chemie5-notebook", "chemie5-v3", "chemie5-campus-v4", "chemie5-v5-progress", "chemie6-study-v1", "chemie5-final-exam-v1", "chemie5-protocol-errors-v1", "chemie5-holz-eisen-v1", "chemie8-learning-v1", "chemie8-protocol-writing-v1", "chemie5-fehler", "chemie5-leitner-v1", "chemfx"];
 const TOPICS={"matter": "Stoffe und Körper", "devices": "Laborgeräte", "safety": "Sicherheit und GHS", "solubility": "Löslichkeit", "heating": "Siedetemperatur", "thermal": "Wärmeleitfähigkeit", "burner": "Brennerflamme", "method": "Experimentieren", "missions": "Labormissionen"};
 const defaultSettings=()=>({theme:'system',font:'normal',focus:false,motion:'system',voice:'',rate:1,level:2,count:10,timer:false,help:true,review:'adaptive',rewards:true});
 const emptyProfile=()=>({settings:defaultSettings(),events:[],rewardKeys:[],badges:[],completedRuns:[],native:{},created:new Date().toISOString(),migration:0});

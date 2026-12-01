@@ -34,3 +34,18 @@ Die Vorschau dient dem intuitiven Einstieg und ersetzt **nicht** die ausführlic
 ## PC-Qualität: Originalanimationen und Spiele sichtbar
 
 Die Startseite zeigt jetzt direkt vier große animierte Vorschaukarten: Teilchenkino (Deep), virtuelles Chemielabor (V4), Sicherheitsdetektiv und Escape-Room (V4-Spielwelt). Die Karten öffnen die **originalen, umfangreichen** Lernbereiche und keine abgespeckten Ersatzspiele. Die geführten Lernpfade werden darunter als kompakte Leiste gezeigt. Auf PCs startet die Themenübersicht mit „Alle Bereiche“ und 22 sichtbaren Einstiegen, auf Mobilgeräten zunächst mit Grundlagen. `appearance.css` behält den grauen Hintergrund, nutzt aber hellere und kontrastreichere Arbeitsflächen. Bitte bei zukünftigen Bearbeitungen nicht wieder die Bereiche standardmäßig verstecken. Alle Speicherstände und übrigen 24 Seiten bleiben erhalten.
+
+## Qualitätspaket (Dezember 2026)
+
+Acht Verbesserungen in einem Paket (Details in `entwickler/README.md`, Abschnitt „Qualitätspaket“):
+
+1. **PWA:** Auf GitHub Pages installierbar und offline nutzbar (`chemie-sw.js`, `chemie-app.webmanifest`, drei Icons neben der HTML; Modul `entwickler/pwa.js`). Bei file:// ändert sich nichts.
+2. **Finger-Ziehen:** Die Gerätepalette im virtuellen Labor funktioniert jetzt per Pointer-Events auch auf iPad/Android; Antippen bleibt als zweiter Weg.
+3. **Erklärungen:** Prüfung ergab: Begründungen bei falschen Antworten sind bereits flächendeckend vorhanden (quizBank `ex`, Brennerführerschein, GHS-Spiel, Lerntrainer); der neue Wiederholungs-Briefkasten zeigt sie erneut.
+4. **Leitner-Wiederholung:** Falsch beantwortete Quizfragen kommen nach 1/3/7 Tagen zurück (Modul `entwickler/leitner.js`, Schlüssel `chemie5-leitner-v1`, Karte auf der Startseite).
+5. **Vollständige Sicherung:** `chemie5-fehler`, `chemie5-leitner-v1`, `chemfx` jetzt in der NATIVE-Liste des Lerncockpits (Export/Import/Profilwechsel).
+6. **Sitzungen verbunden:** Seitenleiste → Sitzung 1 (V7_1); V7_1-Banner → V7_2.
+7. **Ernstfall-Modus:** Freiwilliger 45-Minuten-Timer in der Probearbeit ohne Hilfen, ohne Benotung (Modul `entwickler/pruefungsmodus.js`).
+8. **axe-Audit:** `tests/axe-audit.cjs` läuft in der Suite und in GitHub Actions mit (WCAG A/AA, bricht bei critical/serious ab).
+
+**Weiterhin gesondert zu prüfen (nicht automatisiert nachweisbar):** Installation und Offline-Start auf echten iOS-/Android-Geräten, Finger-Ziehen auf echtem iPad, Audioqualität der Vorlesefunktion.

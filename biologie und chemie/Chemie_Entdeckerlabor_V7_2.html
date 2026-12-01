@@ -505,7 +505,9 @@ html,body{max-width:100%;overflow-x:clip}.app{max-width:100%;overflow-x:clip}#ce
 #page-probearbeit .cp-check input{flex:none}
 </style>
 <style data-chemie-source="appearance.css">/* Grey reading surfaces and adjustable display dimming. */
-body:not(.lc-theme-dark){--bg:#e0e6e9;--paper:#f6f9fa}
+body:not(.lc-theme-dark){--bg:#e0e6e9;--paper:#f6f9fa;--muted:#44606a}
+/* axe-Audit: Nebentexte (--muted) und .tag brauchen auf dem grauen Hintergrund mindestens 4,5:1. */
+body:not(.lc-theme-dark) .tag{color:#0d6468}
 body:not(.lc-theme-dark) .panel,
 body:not(.lc-theme-dark) .card,
 body:not(.lc-theme-dark) #lcModal .lc-shell{background:var(--paper)}
@@ -556,6 +558,18 @@ body.lc-theme-dark .chip:not(.selected),
 body.lc-theme-dark .deep-tab:not(.active):not([aria-selected="true"]){background:var(--paper);color:var(--ink);border-color:var(--line)}
 body.lc-theme-dark .device,body.lc-theme-dark .chip{color:var(--ink)}
 }
+/* Finger-Ziehen im virtuellen Labor: ohne touch-action würde der Browser scrollen. */
+.v4item{touch-action:none}
+.v4dragghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-115%);font-size:36px;filter:drop-shadow(0 4px 7px rgba(10,35,45,.4))}
+/* Wiederholungs-Briefkasten auf der Startseite. */
+.leitner-card{margin:18px 0}
+.leitner-card h3{margin:8px 0 6px}
+.leitner-card p{max-width:720px}
+@media print{.leitner-card,.cp-ernstfall{display:none!important}}
+/* Querverweis auf die geprüfte Grundversion (Sitzung 1) in der Seitenleiste. */
+.side-extlink{display:block;margin:7px 12px 14px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:13px;text-decoration:none;line-height:1.35}
+.side-extlink:hover,.side-extlink:focus-visible{border-color:var(--teal);color:var(--teal)}
+@media print{.side-extlink{display:none!important}}
 </style>
 <style data-chemie-source="dashboard-access.css">
 /* Chemie 8.1 – die vollständige Werkstatt wieder sichtbar machen. */
@@ -821,6 +835,7 @@ body:not(.lc-theme-dark) #page-home .chem-feature-card,body:not(.lc-theme-dark) 
 <button data-page="quiz"><span class="navico">🏆</span>Wissenscheck <span class="check" data-done="quiz"></span></button>
 <button data-page="sheet"><span class="navico">📖</span>Lernheft</button>
 <button data-page="v4lab"><span class="navico">🧪</span>Virtuelles Labor<span class="check" data-done="v4lab"></span></button><button data-page="v4play"><span class="navico">🔐</span>Chemie-Spielwelt<span class="check" data-done="v4play"></span></button><button data-page="v4study"><span class="navico">📋</span>Lernzentrale<span class="check" data-done="v4study"></span></button><button data-page="v5academy"><span class="navico">🔎</span>Forscherwerkstatt V5 <span class="check" data-done="v5academy"></span></button><button data-page="chem6"><span class="navico">🧬</span> Forschungscampus V6</button><button data-page="protocoltrainer"><span class="navico">🔍</span>Protokoll-Fehlertrainer<span class="check" data-done="protocoltrainer"></span></button><button data-page="probearbeit"><span class="navico">📝</span>Probearbeit</button><button data-page="finaltest"><span class="navico">🎓</span>Abschlusstest<span class="check" data-done="finaltest"></span></button></nav>
+<a class="side-extlink" href="Chemie_Entdeckerlabor_V7_1_Geprueft.html">📘 Sitzung 1 öffnen<br/><small>Geprüfte Grundversion 7.1</small></a>
 <div class="swipe-hint">↔ Themenleiste seitlich wischen, um alle Kapitel zu sehen</div>
 <div class="side-bottom"><b>Fortschritt in den Werkstätten</b><div class="mini-progress"><i id="sideProgress" style="width:0%"></i></div><small id="sideProgressText">0 von 17 Bereichen geschafft</small></div>
 </aside>
@@ -888,7 +903,7 @@ body:not(.lc-theme-dark) #page-home .chem-feature-card,body:not(.lc-theme-dark) 
     </div>
     <div class="chem-hero-visual" id="chemHeroImage" aria-hidden="true"></div>
   </section>
-  <section class="chem-featured" aria-labelledby="chemFeaturedHeading"><div class="chem-featured-header"><div><span class="chem-featured-kicker">DIE ORIGINAL-WERKSTÄTTEN DIREKT STARTEN</span><h2 id="chemFeaturedHeading">Animationen, Experimente & Spiele</h2></div><p>Hier geht es direkt zu den aufwendigen Lernstationen der früheren App.</p></div><div class="chem-featured-grid"><button type="button" class="chem-feature-card" data-go="deep" data-feature-route="deep" data-feature-tab="particles" aria-label="Teilchenkino starten"><span class="chem-feature-image" style="background:#b3dfe7" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><path d="M40 19v107q0 14 17 14h190q17 0 17-14V19M40 19h224" fill="#dff9ff" stroke="#3f8196" stroke-width="5"/><path d="M46 66q56-8 111 0t101 0v60q0 8-12 8H57q-11 0-11-8Z" fill="#81cee1"/><g fill="#e8fdff" stroke="#4886a1" stroke-width="2"><circle class="chem-feature-molecule" cx="82" cy="91" r="11"/><circle class="chem-feature-molecule b" cx="116" cy="113" r="9"/><circle class="chem-feature-molecule" cx="158" cy="85" r="9"/><circle class="chem-feature-molecule b" cx="201" cy="111" r="10"/></g><g fill="#f1b568"><circle class="chem-feature-molecule" cx="92" cy="124" r="6"/><circle class="chem-feature-molecule b" cx="165" cy="121" r="6"/><circle class="chem-feature-molecule" cx="219" cy="88" r="6"/></g></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Animation · Mitmachen</span><strong>Teilchenkino</strong><span>Erkunde die Bewegung der Stoffteilchen.</span><em>Jetzt starten →</em></span></button><button type="button" class="chem-feature-card" data-go="v4lab" data-feature-route="v4lab" data-feature-tab="lab" aria-label="Virtuelles Labor starten"><span class="chem-feature-image" style="background:#c1e4d9" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><path d="M20 140h264" stroke="#6c97a0" stroke-width="7"/><path d="M32 27h108m-94 0v112m79-112v112" stroke="#5e8390" stroke-width="6"/><path d="M61 51h55v66q0 12-13 12H74q-13 0-13-12Z" fill="#e1faff" stroke="#41879b" stroke-width="4"/><path d="M67 83h43v33q0 7-10 7H77q-10 0-10-7Z" fill="#58ccb0"/><path d="M186 19h48m-13 0v46l43 59q8 13-7 13h-91q-15 0-7-13l44-59V19" fill="#e6fbff" stroke="#478c9d" stroke-width="5"/><path d="M174 108h74l16 23h-107Z" fill="#55bfd0"/><g fill="#fae1a1"><circle class="chem-feature-molecule" cx="198" cy="113" r="6"/><circle class="chem-feature-molecule b" cx="225" cy="124" r="7"/></g></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Simulation · Experiment</span><strong>Virtuelles Labor</strong><span>Baue Versuche auf und teste Geräte.</span><em>Jetzt starten →</em></span></button><button type="button" class="chem-feature-card" data-go="v4play" data-feature-route="v4play" data-feature-tab="detective" aria-label="Sicherheitsdetektiv starten"><span class="chem-feature-image" style="background:#ecdbbd" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><path d="M18 142h267" stroke="#a58e70" stroke-width="8"/><rect x="30" y="36" width="205" height="106" rx="5" fill="#f8ebd9" stroke="#b9a58a" stroke-width="4"/><path d="M38 58h191" stroke="#8aadb4" stroke-width="6"/><rect x="59" y="76" width="43" height="52" rx="3" fill="#c5e4e8" stroke="#7da7b0" stroke-width="3"/><path d="m146 78 18 32h-36Z" fill="#ffca70" stroke="#966a2e" stroke-width="3"/><text x="142" y="107" font-size="24" font-weight="bold" fill="#7c5120">!</text><g class="chem-feature-magnifier"><circle cx="230" cy="79" r="28" fill="#f0fdff" fill-opacity=".8" stroke="#24677d" stroke-width="9"/><path d="m251 99 31 31" stroke="#24677d" stroke-width="13" stroke-linecap="round"/><path d="m218 75 9 9 16-20" fill="none" stroke="#35ad98" stroke-width="5"/></g></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Spiel · Fehler finden</span><strong>Sicherheitsdetektiv</strong><span>Entdecke Gefahren in drei Laborszenen.</span><em>Jetzt starten →</em></span></button><button type="button" class="chem-feature-card" data-go="v4play" data-feature-route="v4play" data-feature-tab="escape" aria-label="Escape-Room starten"><span class="chem-feature-image" style="background:#c1d2df" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><rect x="50" y="46" width="200" height="97" rx="11" fill="#d5b97e" stroke="#7e6363" stroke-width="6"/><rect x="91" y="23" width="113" height="37" rx="9" fill="#5c8297" stroke="#395f72" stroke-width="6"/><path d="M108 23v23m80-23v23" stroke="#b2cdd5" stroke-width="6"/><rect x="106" y="82" width="85" height="41" rx="7" fill="#314b5e" stroke="#e1ae66" stroke-width="4"/><g class="chem-feature-lights" fill="#ffe3a0"><circle cx="124" cy="94" r="5"/><circle cx="147" cy="94" r="5"/><circle cx="169" cy="94" r="5"/></g><path d="M133 110h33" stroke="#a7c5d0" stroke-width="4"/><circle cx="223" cy="104" r="12" fill="#426d81" stroke="#dba45e" stroke-width="4"/></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Spiel · Rätsel</span><strong>Escape-Room</strong><span>Löse das Rätsel der Forschungskiste.</span><em>Jetzt starten →</em></span></button></div></section>
+  <section class="chem-featured" aria-labelledby="chemFeaturedHeading"><div class="chem-featured-header"><div><span class="chem-featured-kicker">DIE ORIGINAL-WERKSTÄTTEN DIREKT STARTEN</span><h2 id="chemFeaturedHeading">Animationen, Experimente & Spiele</h2></div><p>Hier geht es direkt zu den aufwendigen Lernstationen der früheren App.</p></div><div class="chem-featured-grid"><button type="button" class="chem-feature-card" data-go="deep" data-feature-route="deep" data-feature-tab="particles"><span class="chem-feature-image" style="background:#b3dfe7" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><path d="M40 19v107q0 14 17 14h190q17 0 17-14V19M40 19h224" fill="#dff9ff" stroke="#3f8196" stroke-width="5"/><path d="M46 66q56-8 111 0t101 0v60q0 8-12 8H57q-11 0-11-8Z" fill="#81cee1"/><g fill="#e8fdff" stroke="#4886a1" stroke-width="2"><circle class="chem-feature-molecule" cx="82" cy="91" r="11"/><circle class="chem-feature-molecule b" cx="116" cy="113" r="9"/><circle class="chem-feature-molecule" cx="158" cy="85" r="9"/><circle class="chem-feature-molecule b" cx="201" cy="111" r="10"/></g><g fill="#f1b568"><circle class="chem-feature-molecule" cx="92" cy="124" r="6"/><circle class="chem-feature-molecule b" cx="165" cy="121" r="6"/><circle class="chem-feature-molecule" cx="219" cy="88" r="6"/></g></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Animation · Mitmachen</span><strong>Teilchenkino</strong><span>Erkunde die Bewegung der Stoffteilchen.</span><em>Jetzt starten →</em></span></button><button type="button" class="chem-feature-card" data-go="v4lab" data-feature-route="v4lab" data-feature-tab="lab"><span class="chem-feature-image" style="background:#c1e4d9" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><path d="M20 140h264" stroke="#6c97a0" stroke-width="7"/><path d="M32 27h108m-94 0v112m79-112v112" stroke="#5e8390" stroke-width="6"/><path d="M61 51h55v66q0 12-13 12H74q-13 0-13-12Z" fill="#e1faff" stroke="#41879b" stroke-width="4"/><path d="M67 83h43v33q0 7-10 7H77q-10 0-10-7Z" fill="#58ccb0"/><path d="M186 19h48m-13 0v46l43 59q8 13-7 13h-91q-15 0-7-13l44-59V19" fill="#e6fbff" stroke="#478c9d" stroke-width="5"/><path d="M174 108h74l16 23h-107Z" fill="#55bfd0"/><g fill="#fae1a1"><circle class="chem-feature-molecule" cx="198" cy="113" r="6"/><circle class="chem-feature-molecule b" cx="225" cy="124" r="7"/></g></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Simulation · Experiment</span><strong>Virtuelles Labor</strong><span>Baue Versuche auf und teste Geräte.</span><em>Jetzt starten →</em></span></button><button type="button" class="chem-feature-card" data-go="v4play" data-feature-route="v4play" data-feature-tab="detective"><span class="chem-feature-image" style="background:#ecdbbd" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><path d="M18 142h267" stroke="#a58e70" stroke-width="8"/><rect x="30" y="36" width="205" height="106" rx="5" fill="#f8ebd9" stroke="#b9a58a" stroke-width="4"/><path d="M38 58h191" stroke="#8aadb4" stroke-width="6"/><rect x="59" y="76" width="43" height="52" rx="3" fill="#c5e4e8" stroke="#7da7b0" stroke-width="3"/><path d="m146 78 18 32h-36Z" fill="#ffca70" stroke="#966a2e" stroke-width="3"/><text x="142" y="107" font-size="24" font-weight="bold" fill="#7c5120">!</text><g class="chem-feature-magnifier"><circle cx="230" cy="79" r="28" fill="#f0fdff" fill-opacity=".8" stroke="#24677d" stroke-width="9"/><path d="m251 99 31 31" stroke="#24677d" stroke-width="13" stroke-linecap="round"/><path d="m218 75 9 9 16-20" fill="none" stroke="#35ad98" stroke-width="5"/></g></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Spiel · Fehler finden</span><strong>Sicherheitsdetektiv</strong><span>Entdecke Gefahren in drei Laborszenen.</span><em>Jetzt starten →</em></span></button><button type="button" class="chem-feature-card" data-go="v4play" data-feature-route="v4play" data-feature-tab="escape"><span class="chem-feature-image" style="background:#c1d2df" aria-hidden="true"><svg viewBox="0 0 300 160" focusable="false"><ellipse cx="150" cy="147" rx="122" ry="10" fill="#4e7986" opacity=".13"/><rect x="50" y="46" width="200" height="97" rx="11" fill="#d5b97e" stroke="#7e6363" stroke-width="6"/><rect x="91" y="23" width="113" height="37" rx="9" fill="#5c8297" stroke="#395f72" stroke-width="6"/><path d="M108 23v23m80-23v23" stroke="#b2cdd5" stroke-width="6"/><rect x="106" y="82" width="85" height="41" rx="7" fill="#314b5e" stroke="#e1ae66" stroke-width="4"/><g class="chem-feature-lights" fill="#ffe3a0"><circle cx="124" cy="94" r="5"/><circle cx="147" cy="94" r="5"/><circle cx="169" cy="94" r="5"/></g><path d="M133 110h33" stroke="#a7c5d0" stroke-width="4"/><circle cx="223" cy="104" r="12" fill="#426d81" stroke="#dba45e" stroke-width="4"/></svg></span><span class="chem-feature-copy"><span class="chem-feature-kicker">Spiel · Rätsel</span><strong>Escape-Room</strong><span>Löse das Rätsel der Forschungskiste.</span><em>Jetzt starten →</em></span></button></div></section>
   <div class="lu-hub"><span class="eyebrow" style="color:#d4f8ed">Dein Weg zur Klassenarbeit</span><h1>Chemie verstehen – Schritt für Schritt</h1><p>Wähle deinen Einstieg. Der Lernpfad führt genau durch deine Klassenarbeitsthemen.</p><div class="lu-entry"><button type="button" id="luLearn"><strong>1 · Lernen</strong><small>Kurze Schritte: anschauen, vermuten, verstehen und erklären.</small></button><button type="button" id="luPractice"><strong>2 · Üben</strong><small>Fehlerprotokolle, eigene Erklärungen und persönliches Nachtraining.</small></button><button type="button" id="luExam"><strong>3 · Klassenarbeit</strong><small>Grundlagenteil und eigener Schreibteil; Auswertung nach der Abgabe.</small></button></div><div class="lu-recommend"><p id="luRecommendation"></p><p id="luHomeProgress" class="small"></p><button type="button" class="btn primary" id="luContinue">Hier weitermachen →</button></div></div>
 </div>
 <div class="chem-studio-workbench" aria-label="Interaktives Chemie-Erlebnis">
@@ -939,7 +954,7 @@ body:not(.lc-theme-dark) #page-home .chem-feature-card,body:not(.lc-theme-dark) 
 <section class="stage" hidden="" id="page-solubility">
 <div class="page-head"><div class="tag">04 · Stoffeigenschaft Löslichkeit</div><h2>Salz gegen Zucker: Wer löst sich besser?</h2><p>Zwei gleiche Gläser mit je <b>200 ml Wasser bei ungefähr 20 °C</b>. Füge virtuell Salz oder Zucker hinzu und beobachte, wann ein Bodensatz zurückbleibt.</p><div class="btn-row"><button class="btn primary" data-deep-link="particles">Wasser, Zucker und Salz: Teilchenanimation mit Temperaturregler öffnen →</button><a href="#salzprotokoll" class="btn">Salzprotokoll reparieren</a></div></div>
 <div class="sim-layout"><div class="panel"><div class="lab-glasses"><div class="glass-wrap"><b>🧂 Salz</b><div class="glass" id="saltGlass"><div class="water"></div><div class="grains"></div><div class="sediment"></div><div class="glasslabel">200 ml Wasser</div><div class="stirrer"></div></div><span class="small" id="saltText">0 g zugegeben</span></div><div class="glass-wrap"><b>🍬 Zucker</b><div class="glass" id="sugarGlass"><div class="water"></div><div class="grains"></div><div class="sediment"></div><div class="glasslabel">200 ml Wasser</div><div class="stirrer"></div></div><span class="small" id="sugarText">0 g zugegeben</span></div></div><div class="notebox"><strong id="solResultTitle">Beobachte die Gläser</strong><span id="solResult">Wähle einen Stoff aus und gib ihn in das Wasser.</span></div></div><div class="panel"><h3>🔍 Dein Versuchsaufbau</h3><p class="muted">Alle Werte sind gerundete Modellwerte – keine echten Messdaten.</p><div class="two-options"><label><input checked="" name="solute" type="radio" value="salt"/> 🧂 Salz</label><label><input name="solute" type="radio" value="sugar"/> 🍬 Zucker</label></div><div class="btn-row"><button class="btn primary" id="solAdd10">+ 10 g</button><button class="btn primary" id="solAdd25">+ 25 g</button><button class="btn" id="solReset">↺ Beide leeren</button></div><div class="measure"><div><small>Hinzugegeben</small><b id="solTotal">0 g</b></div><div><small>Davon gelöst</small><b id="solDissolved">0 g</b></div></div><div class="progressbar"><i id="solProgress" style="width:0%"></i></div><div class="legendrow"><span>0 %</span><span id="solSaturation">0 % der Löslichkeitsgrenze</span></div><details class="hint"><summary>💡 Warum zählen wir keine Löffelspitzen?</summary><p>Eine Löffelspitze ist keine genaue Maßeinheit. Unterschiedliche Löffel und Stoffe ergeben verschiedene Mengen. Für einen fairen Vergleich messen wir die Masse in Gramm, benutzen gleich viel Wasser und halten die Temperatur möglichst konstant.</p></details></div></div><div class="notebox warm"><strong>Fachwissen</strong>Bei etwa 20 °C können sich in 200 ml Wasser ungefähr <b>72 g Kochsalz</b> bzw. <b>400 g Zucker (Saccharose)</b> lösen. Die genauen Werte hängen unter anderem von Temperatur und Wasserzusammensetzung ab. Ist die Lösung gesättigt, bleibt weiteres Salz oder Zucker ungelöst.</div><div class="panel" style="margin-top:17px"><h3>Forscherfrage</h3><p>Du hast 17 Löffelspitzen Zucker zugegeben und sie lösen sich noch immer. Darf man behaupten, dass die Zuckerlösung gesättigt ist?</p><div class="answer-grid" id="solQuestion"><button class="answer" data-solanswer="0">Ja, denn 17 ist viel.</button><button class="answer" data-solanswer="1">Nein, solange sich weiterer Zucker vollständig löst.</button></div><div aria-live="polite" class="feedback" id="solQuestionFeedback">Wähle deine Vermutung.</div></div>
-<div class="notebox screen-only"><strong>✨ Mehr erforschen</strong>Teilchenmodell und Temperatur: Beobachte Wasser, Zucker und Salz. <button aria-label="Zum Teilchenkino im interaktiven Forscherlabor" class="smallbtn" data-deep-link="particles">Teilchenanimation öffnen →</button></div>
+<div class="notebox screen-only"><strong>✨ Mehr erforschen</strong>Teilchenmodell und Temperatur: Beobachte Wasser, Zucker und Salz. <button aria-label="Teilchenanimation öffnen: zum Teilchenkino im interaktiven Forscherlabor" class="smallbtn" data-deep-link="particles">Teilchenanimation öffnen →</button></div>
 </section>
 <section class="stage" hidden id="page-thermal" aria-labelledby="thermalTitle">
 <div class="page-head"><div class="tag">Stoffeigenschaften · Wärmeleitfähigkeit</div><h2 id="thermalTitle">Wie gelangt Wärme durch einen Stoff?</h2><p>Warum besteht ein Topfboden aus Metall, sein Griff aber oft aus Holz oder geeignetem Kunststoff? Erforsche, wie Materialien Wärme weitergeben.</p></div>
@@ -1897,7 +1912,32 @@ const expInfo={
 };
 let exp='dissolve',picked=null,chosen={},lastBenchResult='';
 function solubility(typ,temp){const frac=(temp-20)/60;return typ==='salt'?36+frac*1.5:204+frac*158}; // approximate g / 100g water
-function palette(){el('v4Palette').innerHTML=Object.entries(toolInfo).map(([k,[icon,label]])=>`<button class="v4item ${picked===k?'selected':''}" data-tool="${k}" draggable="true" aria-pressed="${picked===k}"><span>${icon}</span>${label}</button>`).join('');all('[data-tool]').forEach(b=>{b.addEventListener('click',()=>{picked=b.dataset.tool;palette();status('v4SelectedInfo',toolInfo[picked][1]+' ausgewählt. Tippe auf einen Platz am Tisch.')});b.addEventListener('dragstart',e=>{picked=b.dataset.tool; e.dataTransfer.setData('text/plain',picked);e.dataTransfer.effectAllowed='copy'})})}
+function palette(){el('v4Palette').innerHTML=Object.entries(toolInfo).map(([k,[icon,label]])=>`<button class="v4item ${picked===k?'selected':''}" data-tool="${k}" draggable="true" aria-pressed="${picked===k}"><span>${icon}</span>${label}</button>`).join('');all('[data-tool]').forEach(b=>{b.addEventListener('click',()=>{picked=b.dataset.tool;palette();status('v4SelectedInfo',toolInfo[picked][1]+' ausgewählt. Tippe auf einen Platz am Tisch.')});b.addEventListener('dragstart',e=>{picked=b.dataset.tool; e.dataTransfer.setData('text/plain',picked);e.dataTransfer.effectAllowed='copy'});b.addEventListener('pointerdown',e=>startTouchDrag(e,b))})}
+// Finger-Ziehen für Tablets und Smartphones: HTML5-Drag funktioniert dort nicht.
+// Antippen (Gerät wählen, dann Platz) bleibt unverändert als zweiter Weg erhalten.
+function startTouchDrag(e,b){
+ if(e.pointerType==='mouse'||e.button>0)return;
+ const tool=b.dataset.tool,sx=e.clientX,sy=e.clientY;let ghost=null;
+ const clearHover=()=>all('.v4slot.dropover').forEach(s=>s.classList.remove('dropover'));
+ const slotAt=(x,y)=>{if(ghost)ghost.style.display='none';const hit=document.elementFromPoint(x,y);if(ghost)ghost.style.display='';return hit?hit.closest('[data-v4slot]'):null};
+ const cleanup=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',cancel);if(ghost){ghost.remove();ghost=null}clearHover()};
+ const move=ev=>{
+  if(!ghost){
+   if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<12)return;
+   picked=tool;ghost=document.createElement('div');ghost.className='v4dragghost';ghost.setAttribute('aria-hidden','true');ghost.textContent=toolInfo[tool][0];document.body.appendChild(ghost);
+  }
+  ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
+  clearHover();const s=slotAt(ev.clientX,ev.clientY);if(s)s.classList.add('dropover');
+ };
+ const finish=ev=>{
+  const dragged=!!ghost;const s=dragged?slotAt(ev.clientX,ev.clientY):null;cleanup();
+  if(!dragged)return; // kurzes Tippen: der Klick-Weg übernimmt
+  if(s)place(+s.dataset.v4slot,tool);
+  else{palette();status('v4SelectedInfo',toolInfo[tool][1]+' ausgewählt. Tippe auf einen Platz am Tisch.')}
+ };
+ const cancel=()=>cleanup();
+ window.addEventListener('pointermove',move);window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',cancel);
+}
 function slots(){const rec=expInfo[exp];el('v4Slots').innerHTML=rec.slots.map((k,i)=>`<button class="v4slot ${chosen[i]?'filled':''}" data-v4slot="${i}" aria-label="Geräteplatz ${i+1}: ${chosen[i]?toolInfo[chosen[i]][1]:'leer'}"><b>${chosen[i]?toolInfo[chosen[i]][0]:'+'}</b><span>${chosen[i]?toolInfo[chosen[i]][1]:'Platz '+(i+1)}</span></button>`).join('');all('[data-v4slot]').forEach(b=>{const n=+b.dataset.v4slot;b.addEventListener('click',()=>place(n,picked));b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('dropover')});b.addEventListener('dragleave',()=>b.classList.remove('dropover'));b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('dropover');place(n,e.dataTransfer.getData('text/plain'))})})}
 function place(n,k){if(!k){status('v4BenchBuildFeedback','Wähle zuerst links ein Gerät.');return}if(!toolInfo[k])return;if(expInfo[exp].slots[n]!==k){status('v4BenchBuildFeedback',`${toolInfo[k][1]} passt nicht an Platz ${n+1}. Tipp: Für diesen Versuch werden ${expInfo[exp].slots.map(s=>toolInfo[s][1]).join(', ')} gebraucht.`,false);return}chosen[n]=k;slots();let nitems=Object.keys(chosen).length;status('v4BenchBuildFeedback',nitems===3?'Der Aufbau ist vollständig. Formuliere deine Vermutung und starte den Versuch.':`${nitems} von 3 Geräten richtig eingesetzt.`,true)}
 function updateBenchOptions(){const ok=exp==='dissolve';['v4Substance','v4Water','v4Mass','v4Temp','v4Stir'].forEach(id=>el(id).disabled=!ok);el('v4WaterText').textContent=el('v4Water').value+' ml';el('v4MassText').textContent=el('v4Mass').value+' g';el('v4TempText').textContent=el('v4Temp').value+' °C';if(!ok){el('v4Outcome').textContent=expInfo[exp].body} }
@@ -2488,7 +2528,7 @@ window.addEventListener('afterprint',()=>{document.body.classList.remove('c6-pri
 'use strict';
 const APP="chem"; const TITLE="Chemie-Entdeckerlabor \u00b7 Klasse 5 \u00b7 Version 7.3"; const SUBJECT=APP==='bio'?'Biologie':'Chemie';
 const HUBKEY='lerncockpit-'+APP+'-2026'; const MAX_EVENTS=3000,MAX_NATIVE_BYTES=1000000;
-const NATIVE=["chemie5-data", "chemie5-notebook", "chemie5-v3", "chemie5-campus-v4", "chemie5-v5-progress", "chemie6-study-v1", "chemie5-final-exam-v1", "chemie5-protocol-errors-v1", "chemie5-holz-eisen-v1", "chemie8-learning-v1", "chemie8-protocol-writing-v1"];
+const NATIVE=["chemie5-data", "chemie5-notebook", "chemie5-v3", "chemie5-campus-v4", "chemie5-v5-progress", "chemie6-study-v1", "chemie5-final-exam-v1", "chemie5-protocol-errors-v1", "chemie5-holz-eisen-v1", "chemie8-learning-v1", "chemie8-protocol-writing-v1", "chemie5-fehler", "chemie5-leitner-v1", "chemfx"];
 const TOPICS={"matter": "Stoffe und Körper", "devices": "Laborgeräte", "safety": "Sicherheit und GHS", "solubility": "Löslichkeit", "heating": "Siedetemperatur", "thermal": "Wärmeleitfähigkeit", "burner": "Brennerflamme", "method": "Experimentieren", "missions": "Labormissionen"};
 const defaultSettings=()=>({theme:'system',font:'normal',focus:false,motion:'system',voice:'',rate:1,level:2,count:10,timer:false,help:true,review:'adaptive',rewards:true});
 const emptyProfile=()=>({settings:defaultSettings(),events:[],rewardKeys:[],badges:[],completedRuns:[],native:{},created:new Date().toISOString(),migration:0});
@@ -4718,7 +4758,7 @@ applyLevelUI();renderReport();
   const list=ready.filter(a=>category==='all'||a[1]===category);
   status.textContent=list.length+' Bereiche · Tippe auf ein Bild, um direkt zu starten.';
   const done=window.ChemistryLearning?.snapshot()?.done||{};
-  grid.innerHTML=list.map(a=>'<button type="button" class="chem-card" data-chem-route="'+a[0]+'" data-chem-category="'+a[1]+'" aria-label="'+a[2]+' öffnen"><span class="chem-card-art">'+icon(a[4])+'</span><span class="chem-card-label">'+groups.find(g=>g.id===a[1]).name+'</span><strong class="chem-card-title">'+a[2]+(done[a[0]]?'<span class="chem-card-check" aria-label="Abgeschlossen">✓</span>':'')+'</strong><span class="chem-card-desc">'+a[3]+'</span><span class="chem-card-action">Öffnen →</span></button>').join('');
+  grid.innerHTML=list.map(a=>'<button type="button" class="chem-card" data-chem-route="'+a[0]+'" data-chem-category="'+a[1]+'"><span class="chem-card-art">'+icon(a[4])+'</span><span class="chem-card-label">'+groups.find(g=>g.id===a[1]).name+'</span><strong class="chem-card-title">'+a[2]+(done[a[0]]?'<span class="chem-card-check" aria-label="Abgeschlossen">✓</span>':'')+'</strong><span class="chem-card-desc">'+a[3]+'</span><span class="chem-card-action">Öffnen →</span></button>').join('');
  }
  filters.addEventListener('click',event=>{
    const b=event.target.closest('[data-chem-group]');if(!b||!filters.contains(b))return;
@@ -4851,6 +4891,191 @@ applyLevelUI();renderReport();
 
 /* Spielkarten verbinden den Original-Escape-Room mit seinem Untermodus. */
 document.querySelector('[data-feature-tab="escape"]')?.addEventListener('click',()=>document.querySelector('[data-v4tab="escape"]')?.click());
+</script>
+<script id="chemistryLeitner" data-chemie-source="leitner.js">/* Wiederholungs-Briefkasten (vereinfachtes Leitner-System):
+   Falsch beantwortete Quizfragen kommen in Fach 1 und werden nach 1, 3 und 7 Tagen
+   erneut gefragt. Dreimal hintereinander richtig = Frage gilt als gefestigt.
+   Erfasst werden die Fragen des zentralen quizBank (Wissenscheck und Lerntrainer). */
+(function(){
+'use strict';
+const KEY='chemie5-leitner-v1';
+const BOX_DAYS={1:1,2:3,3:7};
+const MAX_ITEMS=60;
+const today=()=>Math.floor(Date.now()/86400000);
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.v===1&&d.items&&typeof d.items==='object')return d}catch(e){}return{v:1,items:{}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function questionFromId(id){
+ if(typeof id!=='string'||id.indexOf('chem-quiz-')!==0)return null;
+ const i=id.indexOf(':');return i<0?null:id.slice(i+1);
+}
+function track(ev){
+ const q=questionFromId(ev&&ev.id);if(!q)return;
+ const d=load(),it=d.items[q];
+ if(ev.correct===true){
+  if(!it)return;
+  if(it.b>=3)delete d.items[q];
+  else{it.b+=1;it.due=today()+BOX_DAYS[it.b]}
+ }else{
+  d.items[q]={b:1,due:today()+BOX_DAYS[1]};
+  const keys=Object.keys(d.items);
+  if(keys.length>MAX_ITEMS)keys.slice(0,keys.length-MAX_ITEMS).forEach(k=>delete d.items[k]);
+ }
+ save(d);refreshCard();
+}
+function bankByQuestion(){
+ const map={};
+ if(typeof quizBank!=='undefined'&&Array.isArray(quizBank))quizBank.forEach(q=>{if(q&&q.q)map[q.q]=q});
+ return map;
+}
+function dueQuestions(){
+ const d=load(),bank=bankByQuestion(),t=today(),out=[];
+ Object.keys(d.items).forEach(q=>{if(d.items[q].due<=t&&bank[q])out.push(bank[q])});
+ return out;
+}
+function openItems(){
+ const d=load(),bank=bankByQuestion();
+ return Object.keys(d.items).filter(q=>bank[q]).length;
+}
+function startReview(){
+ const due=dueQuestions();if(!due.length)return;
+ const sel=due.slice(0,8);
+ if(typeof navigate==='function')navigate('quiz');
+ state.quiz={questions:sel,i:0,score:0,answered:false,records:[],mode:'leitner'};
+ const panel=document.getElementById('examPanel'),end=document.getElementById('quizEnd');
+ if(panel)panel.hidden=false;if(end)end.hidden=true;
+ renderQuiz();
+}
+let card=null;
+function refreshCard(){
+ if(!card)return;
+ const due=dueQuestions().length,open=openItems();
+ card.hidden=open===0;
+ if(open===0)return;
+ const msg=card.querySelector('[data-leitner-text]'),btn=card.querySelector('[data-leitner-start]');
+ if(due>0){
+  msg.textContent=due===1?'Heute wartet 1 Wiederholungsfrage auf dich.':'Heute warten '+due+' Wiederholungsfragen auf dich.';
+  btn.hidden=false;btn.textContent='📬 Jetzt '+(due===1?'1 Frage':Math.min(due,8)+' Fragen')+' wiederholen';
+ }else{
+  msg.textContent='Stark! Für heute ist alles wiederholt. '+open+' Frage'+(open===1?' kommt':'n kommen')+' später automatisch zurück.';
+  btn.hidden=true;
+ }
+}
+function buildCard(){
+ const home=document.getElementById('page-home');if(!home)return;
+ card=document.createElement('section');
+ card.className='panel leitner-card';card.id='leitnerHome';card.hidden=true;
+ card.innerHTML='<span class="pill">Gedächtnis-Training · 1 · 3 · 7 Tage</span>'+
+  '<h3>📬 Dein Wiederholungs-Briefkasten</h3>'+
+  '<p>Fragen, die du einmal falsch hattest, kommen nach 1, 3 und 7 Tagen zurück – bis sie sitzen. Das ist ein bewährter Lerntrick!</p>'+
+  '<p data-leitner-text aria-live="polite"></p>'+
+  '<button type="button" class="btn primary" data-leitner-start></button>';
+ const anchor=home.querySelector('.chem-featured');
+ if(anchor)anchor.insertAdjacentElement('afterend',card);else home.insertAdjacentElement('afterbegin',card);
+ card.querySelector('[data-leitner-start]').addEventListener('click',startReview);
+ refreshCard();
+}
+if(window.LernCockpit&&typeof window.LernCockpit.record==='function'){
+ const orig=window.LernCockpit.record;
+ window.LernCockpit.record=function(ev){try{track(ev)}catch(e){}return orig.apply(this,arguments)};
+}
+if(window.ChemistryNavigation&&typeof window.ChemistryNavigation.onEnter==='function'){
+ window.ChemistryNavigation.onEnter('home',refreshCard);
+}
+buildCard();
+})();
+</script>
+<script id="chemistryPruefungsmodus" data-chemie-source="pruefungsmodus.js">/* Ernstfall-Modus für die Probearbeit: freiwilliger 45-Minuten-Timer wie in der
+   echten Klassenarbeit. Die Wortspeicher-Hilfen bleiben dabei zugeklappt.
+   Nichts wird automatisch abgegeben – der Timer ist eine Übung, keine Benotung. */
+(function(){
+'use strict';
+const page=document.getElementById('page-probearbeit');
+const form=document.getElementById('cpForm');
+const submit=document.getElementById('cpSubmit');
+if(!page||!form||!submit)return;
+const TOTAL=45*60;
+let left=TOTAL,ticker=null,hiddenBanks=[],startedAt=null;
+const panel=document.createElement('section');
+panel.className='panel cp-ernstfall';
+panel.innerHTML='<span class="pill">Freiwillige Übung · keine Note</span>'+
+ '<h3>⏱️ Ernstfall-Modus: wie in der echten Klassenarbeit</h3>'+
+ '<p>45 Minuten Zeit, die Wortspeicher-Hilfen bleiben geschlossen. Du kannst jederzeit abbrechen – deine Antworten bleiben erhalten.</p>'+
+ '<div class="btn-row"><button type="button" class="btn primary" id="cpTimerStart">⏱️ 45-Minuten-Übung starten</button>'+
+ '<button type="button" class="btn" id="cpTimerStop" hidden>Übung beenden (Hilfen wieder zeigen)</button></div>'+
+ '<p id="cpTimerDisplay" role="timer" aria-live="off" hidden style="font-size:28px;font-weight:800;margin:10px 0 2px"></p>'+
+ '<p id="cpTimerNote" aria-live="polite" hidden></p>';
+form.parentNode.insertBefore(panel,form);
+const startBtn=panel.querySelector('#cpTimerStart'),stopBtn=panel.querySelector('#cpTimerStop');
+const display=panel.querySelector('#cpTimerDisplay'),note=panel.querySelector('#cpTimerNote');
+const fmt=s=>{const m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r+' Minuten'};
+function paint(){
+ display.textContent='⏳ Noch '+fmt(left);
+ display.style.color=left<=5*60?'#a33131':'';
+ if(left===10*60)say('Noch 10 Minuten. Schau, ob du alle Aufgaben angefangen hast.');
+ if(left===5*60)say('Noch 5 Minuten. Lies deine Antworten in Ruhe noch einmal durch.');
+ if(left===0){
+  stopTicker();
+  say('Die 45 Minuten sind vorbei – in der echten Arbeit würdest du jetzt abgeben. Du darfst hier trotzdem in Ruhe fertig schreiben.');
+  display.textContent='⏰ Zeit um – gut durchgehalten!';
+ }
+}
+function say(txt){note.hidden=false;note.textContent=txt}
+function stopTicker(){if(ticker){clearInterval(ticker);ticker=null}}
+function start(){
+ left=TOTAL;startedAt=Date.now();
+ hiddenBanks=[...form.querySelectorAll('.cp-bank')];
+ hiddenBanks.forEach(b=>{b.dataset.cpTimerHidden='1';b.style.display='none'});
+ startBtn.hidden=true;stopBtn.hidden=false;display.hidden=false;note.hidden=true;
+ paint();
+ ticker=setInterval(()=>{left-=1;if(left<0){left=0;return}paint()},1000);
+}
+function stop(message){
+ stopTicker();
+ hiddenBanks.forEach(b=>{if(b.dataset.cpTimerHidden){delete b.dataset.cpTimerHidden;b.style.display=''}});
+ hiddenBanks=[];
+ startBtn.hidden=false;stopBtn.hidden=true;display.hidden=true;
+ if(message)say(message);else note.hidden=true;
+ startedAt=null;
+}
+startBtn.addEventListener('click',start);
+stopBtn.addEventListener('click',()=>stop('Übung beendet. Die Wortspeicher-Hilfen sind wieder sichtbar.'));
+submit.addEventListener('click',()=>{
+ if(startedAt===null)return;
+ const used=Math.round((Date.now()-startedAt)/60000);
+ stop('Abgegeben nach etwa '+used+' Minute'+(used===1?'':'n')+' – in der echten Arbeit hast du 45 Minuten.');
+});
+if(window.ChemistryNavigation&&typeof window.ChemistryNavigation.onLeave==='function'){
+ window.ChemistryNavigation.onLeave('probearbeit',()=>{if(startedAt!==null)stop()});
+}
+})();
+</script>
+<script id="chemistryPwa" data-chemie-source="pwa.js">/* PWA-Anbindung: macht die Lernapp auf Tablet und Smartphone installierbar und
+   über einen Service Worker offline verfügbar. Wird die Datei direkt von der
+   Festplatte geöffnet (file://), passiert nichts – alles funktioniert wie bisher. */
+(function(){
+'use strict';
+if(!/^https?:$/.test(location.protocol))return;
+try{
+ const head=document.head;
+ if(!head.querySelector('link[rel="manifest"]')){
+  const link=document.createElement('link');link.rel='manifest';link.href='chemie-app.webmanifest';head.appendChild(link);
+ }
+ const metas=[['apple-mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','default'],['apple-mobile-web-app-title','Chemie-Labor']];
+ metas.forEach(([name,content])=>{
+  if(!head.querySelector('meta[name="'+name+'"]')){
+   const m=document.createElement('meta');m.name=name;m.content=content;head.appendChild(m);
+  }
+ });
+ if(!head.querySelector('link[rel="apple-touch-icon"]')){
+  const icon=document.createElement('link');icon.rel='apple-touch-icon';icon.href='chemie-icon-180.png';head.appendChild(icon);
+ }
+}catch(e){}
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('chemie-sw.js').catch(e=>console.warn('Service Worker nicht verfügbar:',e.message));
+ });
+}
+})();
 </script>
 <details class="panel fachpraxis" id="salzprotokoll" style="max-width:60rem;margin:1rem auto;padding:1rem">
 <summary><strong>Salz im Wasser · Repariere das Protokoll</strong></summary>

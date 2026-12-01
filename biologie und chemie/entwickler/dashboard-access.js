@@ -63,7 +63,7 @@
   const list=ready.filter(a=>category==='all'||a[1]===category);
   status.textContent=list.length+' Bereiche · Tippe auf ein Bild, um direkt zu starten.';
   const done=window.ChemistryLearning?.snapshot()?.done||{};
-  grid.innerHTML=list.map(a=>'<button type="button" class="chem-card" data-chem-route="'+a[0]+'" data-chem-category="'+a[1]+'" aria-label="'+a[2]+' öffnen"><span class="chem-card-art">'+icon(a[4])+'</span><span class="chem-card-label">'+groups.find(g=>g.id===a[1]).name+'</span><strong class="chem-card-title">'+a[2]+(done[a[0]]?'<span class="chem-card-check" aria-label="Abgeschlossen">✓</span>':'')+'</strong><span class="chem-card-desc">'+a[3]+'</span><span class="chem-card-action">Öffnen →</span></button>').join('');
+  grid.innerHTML=list.map(a=>'<button type="button" class="chem-card" data-chem-route="'+a[0]+'" data-chem-category="'+a[1]+'"><span class="chem-card-art">'+icon(a[4])+'</span><span class="chem-card-label">'+groups.find(g=>g.id===a[1]).name+'</span><strong class="chem-card-title">'+a[2]+(done[a[0]]?'<span class="chem-card-check" aria-label="Abgeschlossen">✓</span>':'')+'</strong><span class="chem-card-desc">'+a[3]+'</span><span class="chem-card-action">Öffnen →</span></button>').join('');
  }
  filters.addEventListener('click',event=>{
    const b=event.target.closest('[data-chem-group]');if(!b||!filters.contains(b))return;

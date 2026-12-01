@@ -1,0 +1,17 @@
+{
+  "name": "Chemie-Entdeckerlabor · Klasse 5",
+  "short_name": "Chemie-Labor",
+  "description": "Interaktives Chemie-Entdeckerlabor für Klasse 5: Stoffe, Laborgeräte, Sicherheit, Löslichkeit, Siedetemperatur, Brenner und Experimente.",
+  "lang": "de",
+  "start_url": "./Chemie_Entdeckerlabor_V7_2.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef4f6",
+  "theme_color": "#173d46",
+  "icons": [
+    { "src": "chemie-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "chemie-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "chemie-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

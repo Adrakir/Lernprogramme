@@ -215,5 +215,26 @@
         "attrs":  {
 
                   }
+    },
+    {
+        "file":  "leitner.js",
+        "tag":  "script",
+        "attrs":  {
+                      "id":  "chemistryLeitner"
+                  }
+    },
+    {
+        "file":  "pruefungsmodus.js",
+        "tag":  "script",
+        "attrs":  {
+                      "id":  "chemistryPruefungsmodus"
+                  }
+    },
+    {
+        "file":  "pwa.js",
+        "tag":  "script",
+        "attrs":  {
+                      "id":  "chemistryPwa"
+                  }
     }
 ]

@@ -1,5 +1,7 @@
 /* Grey reading surfaces and adjustable display dimming. */
-body:not(.lc-theme-dark){--bg:#e0e6e9;--paper:#f6f9fa}
+body:not(.lc-theme-dark){--bg:#e0e6e9;--paper:#f6f9fa;--muted:#44606a}
+/* axe-Audit: Nebentexte (--muted) und .tag brauchen auf dem grauen Hintergrund mindestens 4,5:1. */
+body:not(.lc-theme-dark) .tag{color:#0d6468}
 body:not(.lc-theme-dark) .panel,
 body:not(.lc-theme-dark) .card,
 body:not(.lc-theme-dark) #lcModal .lc-shell{background:var(--paper)}
@@ -50,3 +52,15 @@ body.lc-theme-dark .chip:not(.selected),
 body.lc-theme-dark .deep-tab:not(.active):not([aria-selected="true"]){background:var(--paper);color:var(--ink);border-color:var(--line)}
 body.lc-theme-dark .device,body.lc-theme-dark .chip{color:var(--ink)}
 }
+/* Finger-Ziehen im virtuellen Labor: ohne touch-action würde der Browser scrollen. */
+.v4item{touch-action:none}
+.v4dragghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-115%);font-size:36px;filter:drop-shadow(0 4px 7px rgba(10,35,45,.4))}
+/* Wiederholungs-Briefkasten auf der Startseite. */
+.leitner-card{margin:18px 0}
+.leitner-card h3{margin:8px 0 6px}
+.leitner-card p{max-width:720px}
+@media print{.leitner-card,.cp-ernstfall{display:none!important}}
+/* Querverweis auf die geprüfte Grundversion (Sitzung 1) in der Seitenleiste. */
+.side-extlink{display:block;margin:7px 12px 14px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-size:13px;text-decoration:none;line-height:1.35}
+.side-extlink:hover,.side-extlink:focus-visible{border-color:var(--teal);color:var(--teal)}
+@media print{.side-extlink{display:none!important}}

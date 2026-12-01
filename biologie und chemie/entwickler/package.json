@@ -2,6 +2,12 @@
   "name": "chemie-entdeckerlabor-checks",
   "version": "8.0.0",
   "private": true,
-  "scripts": {"build": "node build-offline.cjs", "check": "node build-offline.cjs --check"},
-  "devDependencies": {"playwright": "1.62.1"}
+  "scripts": {
+    "build": "node build-offline.cjs",
+    "check": "node build-offline.cjs --check"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "1.62.1"
+  }
 }
