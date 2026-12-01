@@ -18,7 +18,7 @@ function farbwerkstatt(){
  werkThemen.forEach((t,i)=>by('werkWahl').add(new Option(t,String(i))));by('werkWahl').value=String(nr);
  by('werkWahl').onchange=e=>{location.hash='farbwerkstatt?thema='+e.target.value;};
  by('werkTitel').textContent=werkThemen[nr];by('werkPosition').textContent='Station '+(nr+1)+' von '+werkThemen.length;
- const box=by('werkInhalt');
+ const box=by('werkInhalt');qualityStation(nr,box);
  function absatz(text){const p=document.createElement('p');p.textContent=text;box.append(p);return p;}
  function notiz(key,label){
   const l=document.createElement('label'),t=document.createElement('textarea');l.append(label,t);t.value=daten[key]||'';t.oninput=()=>merken(key,t.value);box.append(l);

@@ -275,6 +275,40 @@ def check_workshop_preview(page, base, engine):
     expect(page.locator(".zoom-wheel")).to_have_count(0)
     assert not errors,errors
 
+def check_quality_paths(page, base):
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base+"#start")
+    expect(page.locator(".quality-group")).to_have_count(4)
+    page.goto(base+"#mischlabor")
+    page.locator('[data-preset="70"]').click()
+    page.locator("#mixToPaint").click()
+    expect(page.locator("#studioCanvas")).to_be_visible()
+    expect(page.locator("#studioPaintColor")).to_have_value("14")
+    page.locator("#studioCanvas").focus()
+    page.keyboard.press("Space")
+    page.locator("#qualityPictureTitle").fill("Meine Mischfarbe")
+    page.locator("#qualityGallerySave").click()
+    page.goto(base+"#portfolio")
+    expect(page.locator(".portfolio-picture figcaption")).to_have_text("Meine Mischfarbe")
+    with page.expect_download() as download:
+        page.locator("#qualityPortfolioHtml").click()
+    assert download.value.suggested_filename=="Mein-Farbportfolio.html"
+    page.goto(base+"#lehrerplan")
+    expect(page.locator("#qualityLesson option")).to_have_count(6)
+    page.locator("#qualityLessonProject").click()
+    expect(page.locator("#qualityProjectSolution")).to_be_hidden()
+    page.locator("#qualityProjectReveal").click()
+    expect(page.locator("#qualityProjectSolution")).to_be_visible()
+    page.locator("#qualityProjectNext").click()
+    expect(page.locator("#qualityProjectSolution")).to_be_hidden()
+    page.locator(".quality-projection .dialog-closebar button").click()
+    expect(page.locator(".quality-projection")).to_have_count(0)
+    for n in range(15):
+        page.goto(base+"#farbwerkstatt?thema="+str(n))
+        expect(page.locator(".quality-goal")).to_be_visible()
+    assert not errors, errors
+
 def check_separate_runs(page, base):
     page.goto(base+"#lerntraining?thema=1")
     page.locator("#studioStart").click()
@@ -650,6 +684,8 @@ if __name__=="__main__":
                 check_new_studio(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check_answer_design(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check_separate_runs(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+            with browser.new_context(viewport={"width":390,"height":844}) as quality_context:
+                check_quality_paths(quality_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
             for width in (390,1366):

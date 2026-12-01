@@ -41,6 +41,7 @@ function unterricht(){
     dlg.onclose=()=>{dlg.remove();trigger.focus()};document.body.append(dlg);dlg.showModal();
   }
 
+  page.insertAdjacentHTML('beforeend','<p><a class="action-link" href="#lehrerplan">Sechs Unterrichtseinheiten und Tafelmodus</a></p>');
   const timeline=panel('stunde','45 Minuten Unterricht mit Deckfarben');
   timeline.insertAdjacentHTML('beforeend','<p>Material pro Paar: Malkasten mit Rot, Gelb und Blau, zwei Pinsel, Wasser, Mischpalette und ein Blatt mit drei Probefeldern. Für den Einstieg genügt ein Gerät für die Klasse.</p>');
   const phases=[
