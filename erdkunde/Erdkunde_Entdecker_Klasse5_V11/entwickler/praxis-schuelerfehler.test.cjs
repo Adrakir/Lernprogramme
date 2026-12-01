@@ -18,7 +18,7 @@ function setup(){
 function attempt(station,good){
  const {api,main,store,click,completed}=setup();
  api.start(station);
- const tasks=station==='grid'?api.coordTasks:station==='compass'?api.compassTasks:station==='hoehe'?api.heightTasks:station==='scale'?api.scaleTasks:api.atlasTasks;
+ const tasks=station==='grid'?api.coordTasks:station==='compass'?api.compassTasks:station==='hoehe'?api.heightTasks:station==='scale'?api.scaleTasks:station==='profil'?api.profileTasks:api.atlasTasks;
  for(let i=0;i<tasks.length;i++){
   if(station==='grid'){
    if(good){
@@ -30,7 +30,7 @@ function attempt(station,good){
   }else if(station==='compass'){
    const t=tasks[i],correct=(t.target-t.north+8)%8;
    click('answer:'+(good?correct:(correct+1)%8));
-  }else if(station==='hoehe'||station==='scale'){
+  }else if(station==='hoehe'||station==='scale'||station==='profil'){
    const t=tasks[i];
    click('answer:'+(good?t.answer:(t.answer+1)%t.opts.length));
   }else{
@@ -65,12 +65,12 @@ function attempt(station,good){
   contains(main.innerHTML,'Denkfehler erklärt','Diagnose im Lernstand '+station);
   click('train');
   ok(completed.some(x=>x[0]==='tab'&&x[1]==='pruefung'),'Navigation Prüfungsfit '+station);
-  const expected={grid:'koordinaten',compass:'karte',atlas:'atlas',hoehe:'karte',scale:'karte'}[station];
+  const expected={grid:'koordinaten',compass:'karte',atlas:'atlas',hoehe:'karte',scale:'karte',profil:'ansichten'}[station];
   ok(completed.some(x=>x[0]==='unit'&&x[1]===expected),'passende Schulung '+station);
  }
  return {api,main,store,click};
 }
-for(const station of ['grid','compass','atlas','hoehe','scale']){
+for(const station of ['grid','compass','atlas','hoehe','scale','profil']){
  attempt(station,true);attempt(station,false);
 }
 {
@@ -103,4 +103,4 @@ for(const station of ['grid','compass','atlas','hoehe','scale']){
  ok(!main.innerHTML.includes('praxis-understand'),'keine Lösung bei leerer Eingabe');
  click('move:north');click('check');contains(main.innerHTML,'Kannst du den Denkfehler','Nachholen möglich');
 }
-console.log(assertions+' simulierte Schüler-Prüfungen erfolgreich: 30 richtige + 30 falsche Lösungen, 60 Verstehensfragen und typische Fehlvorstellungen inklusive Höhenlinien und Maßstab.');
+console.log(assertions+' simulierte Schüler-Prüfungen erfolgreich: 36 richtige + 36 falsche Lösungen, 72 Verstehensfragen und typische Fehlvorstellungen inklusive Höhenlinien, Höhenprofil und Maßstab.');

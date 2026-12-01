@@ -22,7 +22,8 @@ for(const t of p.compassTasks)assert.ok(Number.isInteger((t.target-t.north+8)%8)
 assert.equal(p.atlasTasks.length,6);
 assert.equal(p.heightTasks.length,6);
 assert.equal(p.scaleTasks.length,6);
-for(const t of p.heightTasks.concat(p.scaleTasks)){
+assert.equal(p.profileTasks.length,6);
+for(const t of p.heightTasks.concat(p.scaleTasks,p.profileTasks)){
  assert.ok(t.opts.length===4&&t.answer>=0&&t.answer<t.opts.length,'gültige Antwortoptionen');
  assert.ok(t.diag&&t.diag.choices.length===2&&(t.diag.correct===0||t.diag.correct===1),'Verstehensfrage vorhanden');
  assert.ok(Array.isArray(t.steps)&&t.steps.length>=3,'Lösungsweg vorhanden');
@@ -83,8 +84,19 @@ click('next');
 click('answer:0');p.check();
 assert.match(main.innerHTML,/Noch nicht richtig/);
 assert.match(main.innerHTML,/500 m/);
+p.start('profil');
+assert.match(main.innerHTML,/Höhenprofil erkennen/);
+assert.match(main.innerHTML,/Profil 1/);
+click('answer:1');p.check();
+assert.match(main.innerHTML,/✓ Richtig/);
+assert.match(main.innerHTML,/praxis-solution/);
+click('next');
+click('answer:1');p.check();
+assert.match(main.innerHTML,/Noch nicht richtig/);
+assert.match(main.innerHTML,/seitlichen Schnitt/);
 p.start('grid');click('home');
 assert.match(main.innerHTML,/Höhenlinien und Höhen lesen/);
 assert.match(main.innerHTML,/Maßstab und Entfernung/);
+assert.match(main.innerHTML,/Höhenprofil erkennen/);
 
-console.log('Praxisstationen geprüft: sechs Aufgaben pro Station, Gradnetz, gedrehter Nordpfeil, Register, Höhenlinien, Maßstab, Rückmeldung und Bedienung.');
+console.log('Praxisstationen geprüft: sechs Aufgaben pro Station, Gradnetz, gedrehter Nordpfeil, Register, Höhenlinien, Maßstab, Höhenprofil, Rückmeldung und Bedienung.');

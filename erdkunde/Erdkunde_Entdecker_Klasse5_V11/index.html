@@ -671,6 +671,7 @@ const GLOSSARY = [
  ['Atlas','Sammlung von geografischen Karten, oft mit Register und Kartenverzeichnissen.'],['Äquator','Breitenkreis bei 0°, trennt Nord- und Südhalbkugel.'],['Breitengrad','Winkelentfernung eines Ortes vom Äquator nach N oder S.'],['Datumsgrenze','Linie nahe 180° Länge, an der das Kalenderdatum beim Überqueren wechselt.'],['Erdachse','Gedachte Linie durch Nord- und Südpol, um die sich die Erde dreht.'],['Erdrotation','Drehung der Erde um ihre eigene Achse.'],['Farbige Höhenschichten','Farben, die Geländehöhenbereiche darstellen.'],['Generalisierung','Vereinfachung von Karteninhalten für gute Lesbarkeit.'],['Geographie','Wissenschaft über die Erde, ihre Räume und das Verhältnis von Mensch und Natur.'],['Gradnetz','Netz aus Breitenkreisen und Meridianen.'],['Himmelsrichtungen','Orientierung: Norden, Osten, Süden, Westen und dazwischenliegende Richtungen.'],['Höhenlinie','Verbindung von Punkten gleicher Höhe.'],['Höhenprofil','Seitlicher Schnitt durch den Höhenverlauf des Geländes.'],['Humangeographie','Untersucht wie Menschen Räume nutzen und verändern.'],['Kartenskizze','Stark vereinfachte, zweckbezogene Karte.'],['Kartenprojektion','Verfahren zur Übertragung der gekrümmten Erde auf eine flache Karte.'],['Koordinaten','Werte von Breite und Länge zur Ortsbestimmung.'],['Legende','Erklärung von Zeichen, Linien und Farben einer Karte.'],['Luftlinie','Direkte Verbindung zweier Orte.'],['Längengrad','Winkelabstand nach Osten oder Westen vom Nullmeridian.'],['Maßstab','Verhältnis einer Entfernung auf der Karte zur Entfernung in Wirklichkeit.'],['Maßstabsleiste','Grafische Darstellung von Entfernungen in einer Karte.'],['Meridian','Längenhalbkreis von einem Pol zum anderen.'],['MEZ','Mitteleuropäische Zeit, in Deutschland im Winter UTC+1.'],['MESZ','Mitteleuropäische Sommerzeit, in Deutschland im Sommer UTC+2.'],['Nullmeridian','Meridian mit 0° geografischer Länge, verläuft durch Greenwich.'],['Ozean','Sehr großes zusammenhängendes Weltmeer.'],['Ortszeit','Nach dem Sonnenstand eines Ortes bestimmte oder lokal verwendete Zeit.'],['Physische Geographie','Untersucht natürliche Merkmale und Prozesse der Erde.'],['Planquadrat','Durch Buchstaben und Zahlen gekennzeichnetes Suchfeld in einer Karte.'],['Rotation','Drehung um die eigene Achse.'],['Schrägluftbild','Schräg von oben aufgenommenes Luftbild.'],['Senkrechtluftbild','Nahezu senkrecht von oben aufgenommenes Luftbild.'],['Signatur','Kartensymbol, das ein geografisches Merkmal darstellt.'],['Thematische Karte','Karte, die gezielt ein geografisches Thema zeigt.'],['Topographische Karte','Detaillierte Karte mit Siedlungen, Wegen, Gewässern und Geländeformen.'],['Windrose','Grafische Darstellung der Himmelsrichtungen.'],['Zeitzone','Gebiet mit gleicher gesetzlicher Uhrzeit.']
 ];
 GLOSSARY.push(['Draufsicht','Blick von oben auf einen Ort.'],['Seitenansicht','Blick von der Seite auf einen Ort oder eine Landschaft.'],['Kartenlesen','Informationen gezielt aus Titel, Legende, Maßstab und Kartenbild entnehmen.']);
+GLOSSARY.push(['Gipfel','Höchster Punkt eines Berges.'],['Höhenunterschied','Differenz zwischen zwei Höhenangaben, zum Beispiel zwischen Tal und Gipfel.'],['Steilhang','Hang mit starkem Anstieg; auf Karten liegen die Höhenlinien dort eng beieinander.'],['Tiefland','Niedrig gelegenes, meist flaches Land, auf Höhenschichtkarten grün dargestellt.']);
 const PLANETS=[
  ['Merkur',58,4879,0.24,'☿'],['Venus',108,12104,0.615,'♀'],['Erde',150,12756,1,'🌍'],['Mars',228,6792,1.88,'♂'],['Jupiter',778,142984,11.86,'♃'],['Saturn',1429,120536,29.46,'♄'],['Uranus',2871,51118,84.02,'♅'],['Neptun',4495,49528,164.8,'♆']
 ];
@@ -14771,8 +14772,35 @@ const scaleTasks=[
   diag:{reason:'Bei 1 : 50.000 entspricht 1 cm genau 500 m, also einem halben Kilometer.',question:'Wie weit ist 1 cm bei 1 : 50.000 in Wirklichkeit?',choices:['500 m','5 km'],correct:0,explain:'50.000 cm sind 500 m. 7 × 500 m ergeben 3.500 m, also 3,5 km.'},
   steps:['Rechne 7 cm × 50.000 = 350.000 cm.','Verwandle in Meter: 350.000 ÷ 100 = 3.500 m.','Verwandle in Kilometer: 3.500 ÷ 1.000 = 3,5 km.']}
 ];
-const totals={grid:coordTasks.length,compass:compassTasks.length,atlas:atlasTasks.length,hoehe:heightTasks.length,scale:scaleTasks.length};
-const titles={grid:'Koordinaten am Schnittpunkt setzen',compass:'Nordpfeil und Himmelsrichtungen',atlas:'Atlasregister und Planquadrat',hoehe:'Höhenlinien und Höhen lesen',scale:'Maßstab und Entfernung'};
+const profileTasks=[
+ {q:'Die rote Linie führt von W (Westen) nach O (Osten) über den Berg. Welches Höhenprofil passt zu dieser Linie?',opts:['Profil 1','Profil 2','Profil 3','keines davon'],answer:1,
+  why:'Der Westhang steigt flach an, der Osthang ist steil. Das zeigt Profil 2: links flach, rechts steil, Gipfel rechts der Mitte.',
+  diag:{reason:'Vergleiche die Linienabstände auf der Karte mit den Hängen im Profil: weite Abstände bedeuten flach, enge Abstände bedeuten steil.',question:'Was bedeutet ein flacher Anstieg im Höhenprofil?',choices:['weit auseinanderliegende Höhenlinien','eng beieinanderliegende Höhenlinien'],correct:0,explain:'Weite Abstände zwischen den Höhenlinien bedeuten flaches Gelände.'},
+  steps:['Verfolge die rote Linie von W nach O über den Berg.','Im Westen sind die Abstände der Höhenlinien groß: Das Profil steigt flach an.','Im Osten liegen die Linien eng: Das Profil fällt steil ab – das passt zu Profil 2.']},
+ {q:'Was zeigt ein Höhenprofil?',opts:['einen seitlichen Schnitt durch das Gelände','die Landschaft von oben','ein Foto der Landschaft','die Temperatur entlang des Weges'],answer:0,
+  why:'Ein Höhenprofil ist ein seitlicher Schnitt: Es zeigt, wie hoch das Gelände entlang einer Linie ist.',
+  diag:{reason:'Karte und Profil zeigen dasselbe Gelände aus verschiedenen Blickrichtungen.',question:'Aus welcher Blickrichtung zeigt das Höhenprofil das Gelände?',choices:['von der Seite','von oben'],correct:0,explain:'Das Höhenprofil zeigt den Höhenverlauf wie von der Seite; die Karte zeigt ihn von oben.'},
+  steps:['Die Karte zeigt das Gelände von oben.','Das Höhenprofil schneidet das Gelände entlang der roten Linie durch.','Du siehst den Höhenverlauf wie von der Seite.']},
+ {q:'Warum ist das passende Profil auf der Ostseite so steil?',opts:['weil dort die Höhenlinien eng beieinander liegen','weil dort ein Fluss fließt','weil die Karte dort zu Ende ist','weil Profile rechts immer steil sind'],answer:0,
+  why:'Auf der Ostseite liegen die Höhenlinien eng beieinander: Auf kurzer Strecke ändert sich die Höhe stark.',
+  diag:{reason:'Der Abstand der Höhenlinien verrät die Steilheit – nicht die Lage auf dem Blatt.',question:'Was bedeuten enge Höhenlinien?',choices:['steiles Gelände','flaches Gelände'],correct:0,explain:'Je enger die Höhenlinien, desto steiler das Gelände.'},
+  steps:['Schau auf die Ostseite der Karte.','Dort liegen die Höhenlinien eng beieinander.','Enge Abstände bedeuten steiles Gelände – das Profil ist dort steil.']},
+ {q:'Wo liegt der Gipfel im passenden Höhenprofil?',opts:['genau in der Mitte','rechts der Mitte','ganz am linken Rand','ganz am rechten Rand'],answer:1,
+  why:'Die höchste Höhenlinie (400 m) liegt östlich der Kartenmitte. Deshalb liegt der Gipfel im Profil rechts der Mitte.',
+  diag:{reason:'Der Gipfel liegt im Profil dort, wo die Linie die höchste Höhenlinie der Karte kreuzt.',question:'Wo findest du den Gipfel auf der Karte?',choices:['innerhalb der höchsten Höhenlinie','am Rand der Karte'],correct:0,explain:'Der Gipfel liegt innerhalb der höchsten geschlossenen Höhenlinie.'},
+  steps:['Suche die höchste Höhenlinie (400 m) auf der Karte.','Sie liegt östlich der Kartenmitte.','Im Profil von W nach O liegt der Gipfel deshalb rechts der Mitte.']},
+ {q:'Wie hoch ist der höchste Punkt des Profils?',opts:['438 m','400 m','300 m','500 m'],answer:0,
+  why:'Die Gipfelhöhe ist auf der Karte mit 438 m angegeben. Die 400-m-Linie ist nur die letzte Höhenlinie darunter.',
+  diag:{reason:'Die Höhenzahl am Gipfelzeichen gibt die genaue Höhe an – Höhenlinien zeigen nur volle 100-m-Stufen.',question:'Was zeigt die Zahl 438 m neben dem Gipfelzeichen?',choices:['die genaue Höhe des Gipfels','die Länge des Weges'],correct:0,explain:'Die Zahl am Gipfelzeichen ist die genaue Gipfelhöhe.'},
+  steps:['Suche das Gipfelzeichen ▲ auf der Karte.','Daneben steht die genaue Höhe: 438 m.','Das Profil steigt also bis auf 438 m an.']},
+ {q:'Du wanderst im passenden Profil von O (rechts) über den Gipfel nach W (links). Wie verläuft dein Weg?',opts:['erst steil hinauf, dann flach hinunter','erst flach hinauf, dann steil hinunter','die ganze Zeit gleich steil','nur bergab'],answer:0,
+  why:'Von Osten geht es steil hinauf zum Gipfel, danach im Westen flach hinunter.',
+  diag:{reason:'Lies das Profil in Gehrichtung: rechts beginnt der steile Osthang, links folgt der flache Westhang.',question:'Welcher Hang des Berges ist steiler?',choices:['der Osthang','der Westhang'],correct:0,explain:'Im Osten liegen die Höhenlinien eng: Der Osthang ist steiler.'},
+  steps:['Starte rechts im Profil (Osten): Der Hang ist steil.','Über den Gipfel geht es weiter nach Westen.','Der Westhang ist flach: Du gehst gemütlich hinunter.']}
+];
+const choiceSets={hoehe:heightTasks,scale:scaleTasks,profil:profileTasks};
+const totals={grid:coordTasks.length,compass:compassTasks.length,atlas:atlasTasks.length,hoehe:heightTasks.length,scale:scaleTasks.length,profil:profileTasks.length};
+const titles={grid:'Koordinaten am Schnittpunkt setzen',compass:'Nordpfeil und Himmelsrichtungen',atlas:'Atlasregister und Planquadrat',hoehe:'Höhenlinien und Höhen lesen',scale:'Maßstab und Entfernung',profil:'Höhenprofil erkennen'};
 let results={};try{results=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(e){}
 let s={view:'home',station:'grid',index:0,score:0,checked:false,hint:false,feedback:'',selected:false,lat:0,lon:0,direction:null,entry:null,cell:null,mistakes:[],diagnosis:null,currentCorrect:false,reflectChoice:null,reflectDone:false,reflectMessage:''};
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -14856,6 +14884,32 @@ function scalePicture(t){
  svg+='</svg>';
  return '<figure class="praxis-map">'+svg+'<figcaption>Übungskarte (Modell). Die rote Strecke ist bereits gemessen. Rechne mit der Maßstabszahl: 1 cm auf der Karte entspricht der Maßstabszahl in Zentimetern in Wirklichkeit.</figcaption></figure>';
 }
+function profilePicture(t){
+ let svg='<svg viewBox="0 0 720 480" role="img" aria-label="Oben eine Modellkarte des Berges mit einer roten Schnittlinie von W im Westen nach O im Osten. Darunter drei Höhenprofile zur Auswahl: Profil 1 ist symmetrisch, Profil 2 steigt links flach an und fällt rechts steil ab, Profil 3 ist links steil und rechts flach." xmlns="http://www.w3.org/2000/svg">';
+ svg+='<rect x="0" y="0" width="720" height="295" rx="16" fill="#bedca6"/>';
+ const rings=[[380,230,108,'#e3ecab','100'],[405,160,78,'#f1dc96','200'],[428,115,57,'#e2b377','300'],[448,46,24,'#c98f5f','400']];
+ for(const ring of rings){
+  const cx=ring[0],rx=ring[1],ry=ring[2];
+  svg+='<ellipse cx="'+cx+'" cy="150" rx="'+rx+'" ry="'+ry+'" fill="'+ring[3]+'" stroke="#7c4f2a" stroke-width="2.5"/>';
+  svg+='<text x="'+(cx-rx+8)+'" y="132" font-size="15" font-weight="700" fill="#5d3a1c">'+ring[4]+'</text>';
+ }
+ svg+='<path d="M442 156 L448 143 L454 156 Z" fill="#6b4423"/><text x="448" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#4c2f14">438 m</text>';
+ svg+='<path d="M70 150 H650" stroke="#bb352c" stroke-width="4" stroke-dasharray="12 7"/>';
+ svg+='<circle cx="70" cy="150" r="13" fill="#bb352c"/><text x="70" y="156" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">W</text>';
+ svg+='<circle cx="650" cy="150" r="13" fill="#bb352c"/><text x="650" y="156" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">O</text>';
+ const shapes=['M8 135 L106 30 L205 135','M8 135 L150 35 L205 135','M8 135 L60 35 L205 135'];
+ for(let i=0;i<3;i++){
+  const ox=20+i*233,oy=310;
+  const correct=s.checked&&t.opts[t.answer]==='Profil '+(i+1);
+  svg+='<rect x="'+ox+'" y="'+oy+'" width="213" height="150" rx="10" fill="#ffffff" stroke="'+(correct?'#13845e':'#456877')+'" stroke-width="'+(correct?5:2)+'"'+(correct?' class="praxis-solution"':'')+'/>';
+  svg+='<text x="'+(ox+106)+'" y="'+(oy+22)+'" text-anchor="middle" font-size="16" font-weight="800" fill="#173549">Profil '+(i+1)+'</text>';
+  svg+='<path d="'+shapes[i].replace(/([ML])(\d+) (\d+)/g,(m,c,x,y)=>c+(ox+Number(x))+' '+(oy+Number(y)))+' Z" fill="#e2b377" stroke="#7c4f2a" stroke-width="2.5"/>';
+  svg+='<path d="M'+(ox+8)+' '+(oy+135)+' H'+(ox+205)+'" stroke="#456877" stroke-width="2"/>';
+  svg+='<text x="'+(ox+14)+'" y="'+(oy+131)+'" font-size="13" font-weight="700" fill="#17445c">W</text><text x="'+(ox+199)+'" y="'+(oy+131)+'" text-anchor="end" font-size="13" font-weight="700" fill="#17445c">O</text>';
+ }
+ svg+='</svg>';
+ return '<figure class="praxis-map">'+svg+'<figcaption>Oben die Modellkarte mit der roten Schnittlinie von <b>W</b> nach <b>O</b>, darunter drei mögliche Höhenprofile. Nach dem Prüfen wird das passende Profil grün umrandet.</figcaption></figure>';
+}
 function task(){
  let h='<div class="pf-top">'+btn('← Praxisübersicht','home')+'<span>Station '+(s.index+1)+' / '+totals[s.station]+'</span></div><h1>'+esc(titles[s.station])+'</h1>';
  h+='<div class="pf-progress" aria-label="Fortschritt"><span style="width:'+Math.round((s.index+1)/totals[s.station]*100)+'%"></span></div>';
@@ -14867,9 +14921,9 @@ function task(){
   h+='<p class="praxis-instruction"><b>Auftrag:</b> In welcher Himmelsrichtung liegt der See vom Haus aus?</p>'+compassPicture();
   if(!s.checked)h+='<div class="praxis-directions" role="group" aria-label="Himmelsrichtung wählen">'+names.map((name,i)=>btn(name,'answer:'+i,s.direction===i?'praxis-active':'pf-quiet')).join('')+'</div>';
   else h+='<p>Deine Wahl: <b>'+esc(s.direction===null?'keine':names[s.direction])+'</b>.</p>';
- }else if(s.station==='hoehe'||s.station==='scale'){
-  const t=(s.station==='hoehe'?heightTasks:scaleTasks)[s.index];
-  h+='<p class="praxis-instruction"><b>Auftrag:</b> '+esc(t.q)+'</p>'+(s.station==='hoehe'?heightPicture(t):scalePicture(t));
+ }else if(choiceSets[s.station]){
+  const t=choiceSets[s.station][s.index];
+  h+='<p class="praxis-instruction"><b>Auftrag:</b> '+esc(t.q)+'</p>'+(s.station==='hoehe'?heightPicture(t):s.station==='scale'?scalePicture(t):profilePicture(t));
   if(!s.checked)h+='<div class="praxis-options" role="group" aria-label="Antwort wählen">'+t.opts.map((o,i)=>btn(o,'answer:'+i,s.direction===i?'praxis-active':'pf-quiet')).join('')+'</div>';
   else h+='<p>Deine Wahl: <b>'+esc(s.direction===null?'keine':t.opts[s.direction])+'</b>.</p>';
  }else{
@@ -14878,7 +14932,7 @@ function task(){
   h+=atlasPicture()+'<p>Auswahl: <b>'+esc(s.entry===null?'kein Registereintrag':entries[s.entry].place+' – Karte '+entries[s.entry].map)+'</b> · Feld <b>'+esc(s.cell||'offen')+'</b>.</p>';
  }
  if(s.hint&&!s.checked){
-  const hints={grid:'Breite zuerst: Vom Äquator (0°) nach Norden (+) oder Süden (−). Danach vom Nullmeridian (0°) nach Osten (+) oder Westen (−).',compass:'Stell dir vor, du drehst das Blatt so, dass der Nordpfeil nach oben zeigt. Wo liegt dann der See?',atlas:'Lies den Ortsnamen und die Region genau. Im Register steht die Karte mit dem Suchfeld; Buchstaben sind Spalten, Zahlen sind Zeilen.',hoehe:'Verfolge die Höhenlinie bis zu ihrer Zahl. Zwischen zwei Linien liegt die Höhe zwischen beiden Werten. Enge Linien bedeuten steiles Gelände.',scale:'1 cm auf der Karte entspricht der Maßstabszahl in Zentimetern. Verwandle danach: 100 cm = 1 m und 1.000 m = 1 km.'};
+  const hints={grid:'Breite zuerst: Vom Äquator (0°) nach Norden (+) oder Süden (−). Danach vom Nullmeridian (0°) nach Osten (+) oder Westen (−).',compass:'Stell dir vor, du drehst das Blatt so, dass der Nordpfeil nach oben zeigt. Wo liegt dann der See?',atlas:'Lies den Ortsnamen und die Region genau. Im Register steht die Karte mit dem Suchfeld; Buchstaben sind Spalten, Zahlen sind Zeilen.',hoehe:'Verfolge die Höhenlinie bis zu ihrer Zahl. Zwischen zwei Linien liegt die Höhe zwischen beiden Werten. Enge Linien bedeuten steiles Gelände.',scale:'1 cm auf der Karte entspricht der Maßstabszahl in Zentimetern. Verwandle danach: 100 cm = 1 m und 1.000 m = 1 km.',profil:'Gehe die rote Linie auf der Karte entlang: Wo die Höhenlinien weit auseinanderliegen, steigt das Profil flach an; wo sie eng liegen, wird es steil.'};
   h+='<div class="pf-hint" role="note"><b>Gustavs Tipp:</b> '+esc(hints[s.station])+'</div>';
  }
  if(s.feedback)h+='<div class="praxis-feedback" role="status">'+s.feedback+'</div>';
@@ -14889,10 +14943,10 @@ function task(){
 }
 function home(){
  let h='<div class="pf-top"><button type="button" class="pf-quiet" data-pf="overview">← Prüfungsfit</button><span>Aktives Lernen · Klasse 5</span></div>';
- h+='<h1>🌍 Gustavs Geowerkstatt</h1><p>Hier schaust du nicht nur zu: Du setzt Punkte, orientierst dich auf einer gedrehten Karte, findest Planquadrate, liest Höhenlinien und rechnest mit dem Maßstab. Jede Station hat sechs Aufgaben und erklärt Fehler unmittelbar.</p>';
+ h+='<h1>🌍 Gustavs Geowerkstatt</h1><p>Hier schaust du nicht nur zu: Du setzt Punkte, orientierst dich auf einer gedrehten Karte, findest Planquadrate, liest Höhenlinien, erkennst Höhenprofile und rechnest mit dem Maßstab. Jede Station hat sechs Aufgaben und erklärt Fehler unmittelbar.</p>';
  h+='<div class="pf-grid">';
- for(const key of ['grid','compass','atlas','hoehe','scale']){
-  const intro={grid:'Koordinaten auf einem Gradnetz selbst markieren – mit Fingertipp oder Richtungstasten.',compass:'Den Nordpfeil lesen, selbst wenn die Karte auf dem Kopf steht.',atlas:'Gleichnamige Orte auseinanderhalten und das richtige Suchfeld finden.',hoehe:'Höhenlinien lesen, steile Hänge erkennen und Höhenunterschiede berechnen.',scale:'Mit dem Maßstab echte Entfernungen aus der Karte berechnen.'}[key];
+ for(const key of ['grid','compass','atlas','hoehe','scale','profil']){
+  const intro={grid:'Koordinaten auf einem Gradnetz selbst markieren – mit Fingertipp oder Richtungstasten.',compass:'Den Nordpfeil lesen, selbst wenn die Karte auf dem Kopf steht.',atlas:'Gleichnamige Orte auseinanderhalten und das richtige Suchfeld finden.',hoehe:'Höhenlinien lesen, steile Hänge erkennen und Höhenunterschiede berechnen.',scale:'Mit dem Maßstab echte Entfernungen aus der Karte berechnen.',profil:'Zur Schnittlinie auf der Karte das passende Höhenprofil finden.'}[key];
   const score=results[key];h+='<article class="pf-tile"><h2>'+esc(titles[key])+'</h2><p>'+esc(intro)+'</p><p class="pf-small">'+(score?'Letzter Durchgang: '+score.score+'/'+score.total+' korrekt'+(score.errors?' · '+score.errors+' Aufgabe(n) wiederholen':''):'Noch nicht ausprobiert')+'</p>'+btn('Station üben','start:'+key,'pf-main')+'</article>';
  }
  h+='</div><div class="pf-end"><h2>Danach die komplette Klassenarbeit</h2><p>Die vorhandene interaktive Klassenarbeit mit 18 Aufgaben, Zeichnungen und bebilderten Lösungswegen bleibt erhalten.</p><button type="button" data-pf="classwork" class="pf-main">Zur interaktiven Klassenarbeit</button></div>';
@@ -14920,8 +14974,8 @@ function start(station){
 
 function diagnoseMistake(){
  const q=(question,choices,correct,explain)=>({question,choices,correct,explain});
- if(s.station==='hoehe'||s.station==='scale'){
-  const d=(s.station==='hoehe'?heightTasks:scaleTasks)[s.index].diag;
+ if(choiceSets[s.station]){
+  const d=choiceSets[s.station][s.index].diag;
   return {reason:d.reason,...q(d.question,d.choices,d.correct,d.explain)};
  }
  if(s.station==='grid'){
@@ -14954,8 +15008,8 @@ function understandingCheck(){
  return h+'<p class="pf-small">Zusätzliche Lernfrage – keine weitere Note und kein Punktabzug.</p></section>';
 }
 function learningSteps(){
- if(s.station==='hoehe'||s.station==='scale'){
-  const steps=(s.station==='hoehe'?heightTasks:scaleTasks)[s.index].steps;
+ if(choiceSets[s.station]){
+  const steps=choiceSets[s.station][s.index].steps;
   return '<section class="praxis-steps" aria-label="Gustavs Lösungsweg"><h3>🌍 Gustavs Lösungsweg – Schritt für Schritt</h3><ol>'+steps.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol></section>';
  }
  const t=s.station==='grid'?coordTasks[s.index]:s.station==='compass'?compassTasks[s.index]:entries[atlasTasks[s.index]];
@@ -14984,9 +15038,9 @@ function check(){
   if(s.direction===null){s.feedback='<b>Wähle zuerst eine Himmelsrichtung.</b>';render();return;}
   const t=compassTasks[s.index],ans=(t.target-t.north+8)%8;good=s.direction===ans;
   details='Richtig: <b>'+names[ans]+'</b>. '+esc(t.why);
- }else if(s.station==='hoehe'||s.station==='scale'){
+ }else if(choiceSets[s.station]){
   if(s.direction===null){s.feedback='<b>Wähle zuerst eine Antwort aus.</b>';render();return;}
-  const t=(s.station==='hoehe'?heightTasks:scaleTasks)[s.index];good=s.direction===t.answer;
+  const t=choiceSets[s.station][s.index];good=s.direction===t.answer;
   details='Richtig ist: <b>'+esc(t.opts[t.answer])+'</b>. '+esc(t.why);
  }else{
   if(s.entry===null||s.cell===null){s.feedback='<b>Wähle zuerst Registereintrag und Planquadrat.</b>';render();return;}
@@ -14994,7 +15048,7 @@ function check(){
   details='Gesucht ist <b>'+esc(e.place)+' ('+esc(e.region)+')</b>, Karte <b>'+esc(e.map)+'</b>, Feld <b>'+esc(e.cell)+'</b>. Überprüfe Namen, Region und Registerverweis.';
  }
  s.checked=true;s.currentCorrect=good;if(good)s.score++;
- else{ s.diagnosis=diagnoseMistake();s.mistakes.push({index:s.index,expected:s.station==='grid'?coord(coordTasks[s.index].lat,coordTasks[s.index].lon):s.station==='compass'?names[(compassTasks[s.index].target-compassTasks[s.index].north+8)%8]:s.station==='hoehe'?heightTasks[s.index].opts[heightTasks[s.index].answer]:s.station==='scale'?scaleTasks[s.index].opts[scaleTasks[s.index].answer]:entries[atlasTasks[s.index]].place+' – '+entries[atlasTasks[s.index]].cell,reason:s.diagnosis.reason,understood:false}); }
+ else{ s.diagnosis=diagnoseMistake();s.mistakes.push({index:s.index,expected:s.station==='grid'?coord(coordTasks[s.index].lat,coordTasks[s.index].lon):s.station==='compass'?names[(compassTasks[s.index].target-compassTasks[s.index].north+8)%8]:choiceSets[s.station]?choiceSets[s.station][s.index].opts[choiceSets[s.station][s.index].answer]:entries[atlasTasks[s.index]].place+' – '+entries[atlasTasks[s.index]].cell,reason:s.diagnosis.reason,understood:false}); }
  s.feedback='<strong>'+(good?'✓ Richtig – gut angewendet!':'Noch nicht richtig – so findest du die Lösung:')+'</strong><p>'+details+'</p>'+(good?'':'<p class="praxis-diagnosis"><b>Gustavs Hinweis:</b> '+esc(s.diagnosis.reason)+'</p>'+learningSteps());
  render();
 }
@@ -15014,7 +15068,7 @@ document.addEventListener('click',function(e){
   if(cmd==='open'||cmd==='home'){s.view='home';s.restoreAction=null;s.focusHeading=true;render();return;}
   if(cmd.startsWith('start:')){start(cmd.slice(6));return;}
   if(cmd==='train'){
-   const topic={grid:'koordinaten',compass:'karte',atlas:'atlas',hoehe:'karte',scale:'karte'}[s.station];
+   const topic={grid:'koordinaten',compass:'karte',atlas:'atlas',hoehe:'karte',scale:'karte',profil:'ansichten'}[s.station];
    const ix=window.Pruefungsfit?.topics.findIndex(t=>t.id===topic)??-1;
    if(ix>=0&&typeof switchTab==='function'){switchTab('pruefung');window.Pruefungsfit.startUnit(ix);}
    return;
@@ -15056,7 +15110,7 @@ document.addEventListener('click',function(e){
  s.lat=Math.max(-90,Math.min(90,Math.round((210-y)/50)*30));
  s.selected=true;render();
 });
-window.PruefungsPraxis=Object.freeze({coord,entries,coordTasks,compassTasks,atlasTasks,heightTasks,scaleTasks,start,check});
+window.PruefungsPraxis=Object.freeze({coord,entries,coordTasks,compassTasks,atlasTasks,heightTasks,scaleTasks,profileTasks,start,check});
 })();
 
 </script>
