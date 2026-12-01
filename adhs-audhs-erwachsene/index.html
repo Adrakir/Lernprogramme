@@ -103,7 +103,7 @@ html[data-calm="true"] .media-feature,html[data-calm="true"] .visual-preview,htm
 </aside>
 <main id="main" tabindex="-1">
 <section id="home">
-<div class="hero"><span class="eyebrow">Interaktives Lernlabor · ab 18 Jahren</span><h1 class="h1">ADHS und AuDHS<br>fachlich verstehen.</h1><p>Vergleiche Screening, diagnostische Interviews und Autismusmerkmale. Übe mit Erwachsenen-Fallbeispielen und sieh nachvollziehbare, vorsichtig interpretierte Auswertungen.</p><div class="buttons"><button class="btn" data-go="asrs">ASRS starten →</button><button class="btn outline" style="color:white;border-color:#c1e2ea" data-go="diva">DIVA-5 ansehen</button><a class="btn outline" style="color:white;border-color:#c1e2ea" href="./vertiefung.html">100-Fragen-Vertiefung →</a></div></div>
+<div class="hero"><span class="eyebrow">Interaktives Lernlabor · ab 18 Jahren</span><h1 class="h1">ADHS und AuDHS<br>fachlich verstehen.</h1><p>Vergleiche Screening, diagnostische Interviews und Autismusmerkmale. Übe mit Erwachsenen-Fallbeispielen und sieh nachvollziehbare, vorsichtig interpretierte Auswertungen.</p><div class="buttons"><a class="btn" href="./arztgespraech.html">Ich möchte einen Termin vorbereiten</a><button class="btn" data-go="asrs">ASRS starten →</button><button class="btn outline" style="color:white;border-color:#c1e2ea" data-go="diva">DIVA-5 ansehen</button><a class="btn outline" style="color:white;border-color:#c1e2ea" href="./vertiefung.html">100-Fragen-Vertiefung →</a></div></div>
 <div class="card"><span class="tag">Neu · Tiefergehende Fragen und Arztgespräch</span><h2>Neurodivergente Entwicklungsprofile im Erwachsenenalter</h2><p>Zusätzlich zu ASRS, 41-Fragen-Übungstest und den Autismus-Lernfragen gibt es eine <strong>100-Fragen-Anamnesevertiefung</strong>. Sie beleuchtet Auffälligkeiten seit der Kindheit, mögliche ADHS- und Autismusmerkmale, Masking, Sinnesreize, familiäre Hinweise, Differenzialdiagnosen und konkrete Einschränkungen. Alle Auswertungen bleiben bewusst beschreibend und sind keine Diagnosen.</p><div class="buttons"><a class="btn" href="./vertiefung.html">100 vertiefende Fragen bearbeiten →</a><a class="btn outline" href="./arztgespraech.html">Arztgespräch mit AuDHS-Verdacht vorbereiten →</a></div><p class="caption">Die neue Gesprächshilfe enthält ein <em>ausdrücklich anonymes</em> EM-Renten-Fallbeispiel. Eigene Angaben werden nicht vorausgesetzt oder automatisch veröffentlicht.</p></div>
 <div class="card media-feature"><figure><img src="./assets/aufmerksamkeit.svg" alt="Eigens gezeichnete erwachsene Person am Arbeitsplatz zwischen Hauptaufgabe und Ablenkungen" loading="lazy"><figcaption>Ein Arbeitsplatz mit unterschiedlichen Anforderungen.</figcaption></figure><div><span class="tag">Neu · Erklären, sehen, ausprobieren</span><h2>Bilder, Modelle und Animationen</h2><p>Wie beeinflussen Ablenkung, Planung und Reize den Alltag? Entdecke fünf große Illustrationen, sieben interaktive Erklärungsszenen und ein kleines Wissensquiz. Jede Animation lässt sich pausieren.</p><a class="btn" href="./visualisieren.html">Visuelles Lernstudio öffnen →</a></div></div>
 <div class="warning"><strong>Keine medizinische Diagnose.</strong> Dieses Lernangebot ersetzt keine ADHS-/Autismusdiagnostik. Nur die ASRS-6-Seite verwendet eine standardisierte Screening-Auswertung. Die selbst entwickelten Übungsfragen liefern keine klinisch validierten Testwerte. Ohne deine Zustimmung werden Eingaben nicht dauerhaft gespeichert oder übertragen. Du kannst eine rein lokale Speicherung ausdrücklich aktivieren.</div>
@@ -196,7 +196,12 @@ html[data-calm="true"] .media-feature,html[data-calm="true"] .visual-preview,htm
 </section>
 <section id="results" hidden>
 <div class="note">Wie liest man eine Auswertungsgrafik richtig? <a href="./visualisieren.html#auswertung">Ein animiertes Vergleichsbeispiel erklärt den Unterschied zwischen Antwortmuster und Diagnose.</a></div>
-<div class="eyebrow">Einfach erklärt · Erwachsene</div><h1 class="h1">Was sagen meine Ergebnisse aus?</h1><p class="note">Für vertiefte Beschwerden, konkrete Beispiele aus Kindheit und Erwachsenenalter sowie einen ausdruckbaren Bericht: <a href="./vertiefung.html">100-Fragen-Vertiefungsbogen öffnen</a>. Für das Gespräch mit Hausarzt oder Fachärztin: <a href="./arztgespraech.html">Arztgesprächshilfe</a>. Diese Bögen werden nicht mit ASRS zu einem Gesamtscore addiert.</p><p class="intro">Jedes Ergebnis wird in vier Schritten erklärt: <strong>Was wurde gezählt?</strong> · <strong>Was bedeutet das?</strong> · <strong>Was bedeutet es nicht?</strong> · <strong>Was kann man als Nächstes tun?</strong></p>
+<div class="eyebrow">Einfach erklärt · Erwachsene</div><h1 class="h1">Was sagen meine Ergebnisse aus?</h1>
+<details class="card"><summary>Für meinen Termin übernehmen</summary>
+<label><input type="checkbox" id="takeScore"> <span id="scoreLabel">ASRS-Ergebnis</span></label>
+<p><label>Alltagsbeispiel auswählen <select id="takeExample"></select></label></p><p><label>Oder ein eigenes Alltagsbeispiel formulieren<br><textarea id="visitExample" maxlength="1600"></textarea></label></p>
+<p><label>Eigene Frage für die Praxis (optional)<br><textarea id="takeQuestion" maxlength="800"></textarea></label></p>
+<button class="btn" id="toVisit">Auswahl in der Gesprächsnotiz bearbeiten</button><p id="transferStatus" role="status"></p></details><p class="note">Für vertiefte Beschwerden, konkrete Beispiele aus Kindheit und Erwachsenenalter sowie einen ausdruckbaren Bericht: <a href="./vertiefung.html">100-Fragen-Vertiefungsbogen öffnen</a>. Für das Gespräch mit Hausarzt oder Fachärztin: <a href="./arztgespraech.html">Arztgesprächshilfe</a>. Diese Bögen werden nicht mit ASRS zu einem Gesamtscore addiert.</p><p class="intro">Jedes Ergebnis wird in vier Schritten erklärt: <strong>Was wurde gezählt?</strong> · <strong>Was bedeutet das?</strong> · <strong>Was bedeutet es nicht?</strong> · <strong>Was kann man als Nächstes tun?</strong></p>
 <div class="note"><strong>Wichtig zu wissen:</strong> Es gibt hier keinen gemeinsamen ADHS-/AuDHS-Gesamtwert. Der ASRS ist ein Screening; die übrigen Lernfragen beschreiben nur Antworten. DIVA-5 ist ein Interview durch Fachpersonen.</div>
 <div id="clinicalOrientation" class="card" aria-label="Diagnostische Möglichkeiten für das Arztgespräch" aria-live="polite"></div>
 <div id="resultCards" class="two" aria-live="polite"></div>
@@ -449,7 +454,28 @@ function clinicalOrientationText(){
  h+='<p><strong>Nächster Schritt:</strong> Mit einer qualifizierten Fachperson besprechen, welche spezialisierte ADHS- oder Autismusdiagnostik sinnvoll ist. <a href="./arztgespraech.html">Gesprächshilfe</a> · <a href="./vertiefung.html">100 vertiefende Fragen</a>.</p>';
  return h;
 }
+function updateVisitChoices(){
+ const score=asrsStatus(),box=$("takeScore");
+ box.disabled=!score.complete;
+ $("scoreLabel").textContent=score.complete?"ASRS-Kurzscreening: "+score.positive+" von 6 positiv gewerteten Antworten":"ASRS-Ergebnis erst nach sechs Antworten verfügbar";
+ const select=$("takeExample"),previous=select.value;
+ select.replaceChildren(new Option("Kein Beispiel übernehmen",""));
+ for(const note of new Set(state.notes.map(s=>s.trim()).filter(Boolean)))select.add(new Option(note,note));
+ select.value=previous;
+}
+$("toVisit").onclick=()=>{
+ const score=asrsStatus();
+ const values={};
+ if(score.complete&&$("takeScore").checked)values.adhd="ASRS v1.1: "+score.positive+" von 6 positiv gewerteten Antworten (Kurzscreening).";
+ const example=$("visitExample").value.trim()||$("takeExample").value;
+ if(example)values.daily=example;
+ if($("takeQuestion").value.trim())values.request=$("takeQuestion").value.trim();
+ if(!Object.keys(values).length){$("transferStatus").textContent="Bitte Ergebnis oder Beispiel auswählen oder eine eigene Frage eintragen.";return;}
+ try{sessionStorage.setItem("neurokompass.visitTransfer",JSON.stringify(values));location.assign("./arztgespraech.html#auswahl");}
+ catch(e){$("transferStatus").textContent="Der Browser erlaubt keine Übergabe. Bitte die Angaben in die Gesprächsnotiz kopieren.";}
+};
 function renderResults(){
+ updateVisitChoices();
  const a=asrsStatus(),ad=counts(state.critA,0,9),hy=counts(state.critA,9,18),childA=counts(state.critC,0,9),childH=counts(state.critC,9,18),aq=getAQ(),aut=autStats();
  const critDone=ad.done+hy.done,childDone=childA.done+childH.done;
  const unknownAdult=state.critA.filter(v=>v===2).length,unknownChild=state.critC.filter(v=>v===2).length;
