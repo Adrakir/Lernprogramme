@@ -73,7 +73,7 @@ function showPalette(nextMode){
 }
 function mix(){
  const pairs=mode?comps:bases,[a,b]=pairs[pair];
- stage.innerHTML='<article class="surface"><div class="eyebrow">MISCHLABOR</div><h2>'+(mode?'Komplementärfarben mischen':'Grundfarben mischen')+'</h2><p>'+(mode?'Wähle zwei Gegenfarben. Schiebe den Regler und beobachte, wie sich ihr Mischton verändert.':'Mische zwei Grundfarben oder <a href="#komplementaerfarben">probiere Komplementärfarben aus</a>.')+'</p><div class="tools"><label>Farbpaar<select id="pair">'+options(pairs.map(([x,y])=>names[x]+' und '+names[y]),pair)+'</select></label></div><p>Die beiden Farben nebeneinander</p><div class="split labelled"><span style="background:'+hex[a]+'"><b>'+names[a]+'</b></span><span style="background:'+hex[b]+'"><b>'+names[b]+'</b></span></div><label for="ratio"><strong id="ratioText"></strong></label><input class="range" type="range" min="0" max="100" step="1" id="ratio" value="'+amount+'"><div class="sample" id="sample"><strong id="result"></strong></div>'+'<div class="tools presets" aria-label="Mischverhältnis auswählen">'+[0,10,25,50,75,90,100].map(n=>'<button type="button" data-preset="'+n+'">'+(100-n)+' : '+n+'</button>').join('')+'</div>'+'<p class="note" id="observe"></p><p>Das Modell zeigt ungefähre Farbtöne. Echte Malfarben haben je nach Pigment eine andere Färbekraft.</p></article>';
+ stage.innerHTML='<article class="surface"><div class="eyebrow">MISCHLABOR</div><h2>'+(mode?'Komplementärfarben mischen':'Grundfarben mischen')+'</h2><p>'+(mode?'Wähle zwei Gegenfarben. Schiebe den Regler und beobachte, wie sich ihr Mischton verändert.':'Mische zwei Grundfarben oder <a href="#komplementaerfarben">probiere Komplementärfarben aus</a>.')+'</p><div class="tools"><label>Farbpaar<select id="pair">'+options(pairs.map(([x,y])=>names[x]+' und '+names[y]),pair)+'</select></label></div><section class="ratio-visual" aria-labelledby="ratioVisualTitle"><h3 id="ratioVisualTitle">So viel Farbe brauchst du</h3><p>Je größer ein Feld, desto mehr von dieser Farbe kommt in die Mischung. Beide Felder zusammen ergeben 100 %.</p><div id="ratioBar" class="ratio-bar" role="img"><span id="ratioLeft" style="background:'+hex[a]+'"></span><span id="ratioRight" style="background:'+hex[b]+'"></span></div><div class="ratio-legend"><span><i style="background:'+hex[a]+'"></i><strong id="ratioLeftText"></strong></span><span><i style="background:'+hex[b]+'"></i><strong id="ratioRightText"></strong></span></div><div id="ratioPortionVisual"></div><div class="tools"><button type="button" id="ratioCompare" aria-expanded="false" aria-controls="ratioComparison">Mit 50 : 50 vergleichen</button><span id="ratioVoice"></span></div><div id="ratioComparison" hidden><div class="color-example"><figure><span id="ratioCurrent"></span><figcaption id="ratioCurrentText"></figcaption></figure><figure><span id="ratioEqual"></span><figcaption>Gleich große Mengen (50 : 50)</figcaption></figure></div></div></section><label for="ratio"><strong id="ratioText"></strong></label><input class="range" type="range" min="0" max="100" step="1" id="ratio" value="'+amount+'"><div class="sample" id="sample"><strong id="result"></strong></div>'+'<div class="tools presets" aria-label="Mischverhältnis auswählen">'+[0,10,25,30,50,70,75,90,100].map(n=>'<button type="button" data-preset="'+n+'">'+(100-n)+' : '+n+'</button>').join('')+'</div>'+'<p class="note" id="observe"></p><p>Das Modell zeigt ungefähre Farbtöne. Echte Malfarben haben je nach Pigment eine andere Färbekraft.</p></article>';
  const aufgaben=document.createElement('details');aufgaben.className='surface';
  aufgaben.innerHTML='<summary>Mischaufträge ausprobieren</summary><ul>'+[9,10,11].map(i=>'<li><a href="#farbwerkstatt?thema='+i+'">'+werkThemen[i]+'</a></li>').join('')+'</ul>';
  stage.firstElementChild.append(aufgaben);
@@ -83,12 +83,26 @@ function mix(){
  const station=stage.querySelector('.mix-station');
  const ratioHelp=document.createElement('p');ratioHelp.className='mix-ratio-help';ratioHelp.textContent='Mischverhältnis ändern: Ziehe den Regler oder tippe auf ein Rezept. Links steht der Anteil '+names[a]+', rechts der Anteil '+names[b]+'.';
  station.prepend(ratioHelp);by('ratio').after(stage.querySelector('.presets'));
+ station.insertBefore(stage.querySelector('.ratio-visual'),by('sample'));
+ by('ratioCompare').onclick=()=>{const open=by('ratioComparison').hidden;by('ratioComparison').hidden=!open;by('ratioCompare').setAttribute('aria-expanded',String(open));by('ratioCompare').textContent=open?'Vergleich schließen':'Mit 50 : 50 vergleichen'};
+ by('ratioEqual').style.background=mode?pigmentPreview(hex[a],hex[b],.5):grundMischton(a,50);
  if(!mode)stage.insertAdjacentHTML('beforeend','<p><a href="#gruenversuch">Mit dem Farbkasten: Mein Grün in zwei Versuchen</a></p>');
  function update(){const t=amount/100;
  stage.querySelectorAll('[data-preset]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.preset)===amount)));
  by('sample').style.background=mode?pigmentPreview(hex[a],hex[b],t):grundMischton(a,amount);
  by('ratioText').textContent=(100-amount)+' % '+names[a]+' + '+amount+' % '+names[b];
  by('ratio').setAttribute('aria-valuetext',by('ratioText').textContent);
+ const left=100-amount,right=amount;
+ by('ratioLeft').style.width=left+'%';by('ratioRight').style.width=right+'%';
+ by('ratioLeft').textContent=left>=20?left+' %':'';by('ratioRight').textContent=right>=20?right+' %':'';
+ by('ratioLeftText').textContent=left+' % '+names[a];by('ratioRightText').textContent=right+' % '+names[b];
+ by('ratioBar').setAttribute('aria-label',by('ratioText').textContent);
+ const gcd=(x,y)=>y?gcd(y,x%y):x,d=gcd(left,right),l=left/d,r=right/d;
+ const dots=(n,i)=>'<span class="ratio-dots" aria-hidden="true">'+Array.from({length:n},()=>'<i style="background:'+hex[i]+'"></i>').join('')+'</span>';
+ by('ratioPortionVisual').innerHTML='<p><strong>Genaues Verhältnis '+l+' : '+r+'</strong> · '+l+' gleich große Portionen '+names[a]+' und '+r+' '+names[b]+'.</p>'+(l+r<=20?'<div class="ratio-dot-pair">'+dots(l,a)+dots(r,b)+'</div>':'');
+ by('ratioVoice').innerHTML=reader(by('ratioText').textContent+'. Verhältnis '+l+' zu '+r+'.');
+ by('ratioCurrent').style.background=by('sample').style.backgroundColor;
+ by('ratioCurrentText').textContent='Deine Mischung: '+left+' : '+right;
  by('result').textContent=mode?(amount===0?names[a]:amount===100?names[b]:'Mischung aus '+names[a]+' und '+names[b]):names[(a+Math.round(t*4))%12];
  by('observe').textContent=mode?'Vergleiche deine Mischung mit beiden Ausgangsfarben darüber. Welche wirkt am leuchtendsten? Beschreibe, wie sich die Buntheit beim Weiterdrehen verändert.':'Probiere 25 %, 50 % und 75 % aus. Bei 25 % kommen auf drei Portionen der ersten Farbe eine Portion der zweiten.';
  updateLab(a,b);

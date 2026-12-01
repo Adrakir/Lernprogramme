@@ -206,6 +206,26 @@ def check_learning_regressions(page, base):
 
 
 
+def check_ratio_visual(page, base):
+    page.goto(base+"#mischlabor")
+    for mode in ("#mischlabor", "#komplementaerfarben"):
+        page.goto(base+mode)
+        for n in (70,30,50,0,100):
+            page.locator('[data-preset="%s"]' % n).click()
+            expect(page.locator("#ratio")).to_have_value(str(n))
+            expect(page.locator("#ratioLeftText")).to_contain_text(str(100-n)+" %")
+            expect(page.locator("#ratioRightText")).to_contain_text(str(n)+" %")
+            expect(page.locator("#ratioLeft")).to_have_attribute("style",re.compile(r"width: "+str(100-n)+r"%"))
+            page.wait_for_function("""n=>{const a=document.querySelector('#ratioLeft').getBoundingClientRect().width,b=document.querySelector('#ratioRight').getBoundingClientRect().width;return Math.abs(b/(a+b)*100-n)<1}""",arg=n)
+        page.locator('[data-preset="70"]').click()
+        expect(page.locator(".ratio-dots i")).to_have_count(10)
+        page.locator("#ratioCompare").click()
+        expect(page.locator("#ratioComparison")).to_be_visible()
+        expect(page.locator("#ratio")).to_have_value("70")
+        page.locator("#mixView").click()
+        expect(page.locator("#sample")).to_have_attribute("style",re.compile("30%"))
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+
 def check_student_feedback(page, base):
     page.goto(base+"#start")
     expect(page.locator("#startTitle")).to_have_text("Lern-App Kunst · Klasse 5")
@@ -454,6 +474,7 @@ if __name__=="__main__":
             for width,height in [(390,844),(820,1180),(1366,768)]:
                 with browser.new_context(viewport={"width":width,"height":height}) as digital_context:
                     check_digital_painting(digital_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+                    check_ratio_visual(digital_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             print("Digitale Malaufträge: alle vier Wege auf drei Bildschirmgrößen geprüft.", flush=True)
             with browser.new_context(viewport={"width":390,"height":844}) as feedback_context:
                 check_student_feedback(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")

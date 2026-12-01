@@ -25,10 +25,10 @@ function setupStudentLab(a,b){
 function showMixView(a,b){
  const btn=by('mixView');if(!btn)return;
  const adjacent=btn.getAttribute('aria-pressed')==='true';
- by('sample').style.backgroundImage=adjacent?'linear-gradient(to right,'+hex[a]+' 50%,'+hex[b]+' 50%)':'none';
+ by('sample').style.backgroundImage=adjacent?'linear-gradient(to right,'+hex[a]+' '+(100-amount)+'%,'+hex[b]+' '+(100-amount)+'%)':'none';
  by('result').hidden=adjacent;
  btn.textContent=adjacent?'Mischung zeigen':'Farben nebeneinander zeigen';
- by('sample').setAttribute('aria-label',adjacent?names[a]+' und '+names[b]+' nebeneinander':by('ratioText').textContent);
+ by('sample').setAttribute('aria-label',adjacent?by('ratioText').textContent+' nebeneinander':by('ratioText').textContent);
 }
 function refreshStudentSamples(){
  const panel=by('sampleStudio');if(!panel)return;
