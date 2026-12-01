@@ -9,7 +9,7 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 const BASE = __dirname;
-const URLS = ["index.html", "uebungstest.html", "visualisieren.html", "falltrainer.html", "vertiefung.html", "arztgespraech.html"];
+const URLS = ["index.html", "uebungstest.html", "visualisieren.html", "falltrainer.html", "vertiefung.html", "arztgespraech.html", "alltag.html"];
 const url = name => pathToFileURL(path.join(BASE, name)).href;
 let passed = 0, failed = 0;
 async function run(name, fn) {
@@ -32,17 +32,76 @@ async function main(){
    assert.equal(x.errors.length,0,x.errors.join(" "));
    assert.equal(await x.page.locator("main > section").count(),9);
    assert.match(await x.page.locator("#home").innerText(),/ADHS und AuDHS/);
+   assert.equal(await x.page.locator("#nav .navgroup").count(),4);
+   assert.match(await x.page.locator("#nav").innerText(),/Start & Selbstcheck[\s\S]*Diagnostik verstehen[\s\S]*Alltag & Fallarbeit[\s\S]*Wissen & Quellen/i);
+   assert.match(await x.page.locator("#home .hero [data-go=\"asrs\"]").innerText(),/ASRS-6-Screening starten/);
+   assert.equal(await x.page.locator("#home .hero .btn").count(),1);
+   assert.match(await x.page.locator("#moduleProgress").innerText(),/Dein Fortschritt[\s\S]*ca\. 3 Minuten[\s\S]*ca\. 20 Minuten[\s\S]*30–45 Minuten/);
+   assert.equal(await x.page.locator("#moduleProgress progress").count(),3);
+   assert.match(await x.page.locator("#moduleProgress").innerText(),/nur angezeigt, wenn du.*lokale Speicherung aktiviert hast/i);
+   assert.match(await x.page.locator("#home").innerText(),/localStorage/);
+   assert.match(await x.page.locator("#home").innerText(),/Website-Daten[\s\S]*Browser-Caches/);
+   assert.equal(await x.page.locator("#saveToggle").getAttribute("aria-label"),"Antworten nur in diesem Browser speichern");
+   assert.equal(await x.page.locator('#home a[href*="license.tov.med.nyu.edu"]').count(),1);
+   assert.equal(await x.page.locator("#home a[href*='divacenter.eu']").count(),2);
+   assert.equal(await x.page.locator("#home a[href='https://www.divacenter.eu/faq/']").count(),1);
+   assert.equal(await x.page.locator("#home a[href*='psychiatry.org/psychiatrists/practice/dsm']").count(),1);
+   assert.equal(await x.page.locator("#nav [data-view=\"home\"]").getAttribute("aria-current"),"page");
+   assert.equal(await x.page.locator("#nav [data-view=\"asrs\"]").getAttribute("aria-current"),null);
+   await x.page.keyboard.press("Tab");
+   assert.equal(await x.page.evaluate(()=>document.activeElement.classList.contains("skip-link")),true);
+   await x.page.keyboard.press("Enter");
+   assert.equal(await x.page.evaluate(()=>document.activeElement.id),"main");
+  }finally{await close(x)}
+ });
+ await run("Startseite: gesicherten ASRS-Fortschritt und Fortsetzen anzeigen",async()=>{
+  const x=await open(browser,"index.html");const p=x.page;try{
+   await p.locator("#saveToggle").click();
+   await p.locator('.nav[data-view="asrs"]').click();
+   await p.locator('label[for="asrs_0_2"]').click();
+   await p.locator('.nav[data-view="home"]').click();
+   assert.equal(await p.locator("#asrsSavedProgress").innerText(),"1 von 6 beantwortet");
+   assert.equal(await p.locator("#asrsSavedBar").getAttribute("value"),"1");
+   assert.match(await p.locator("#resumeSuggestion").innerText(),/ASRS-6-Screening \(1 von 6\)[\s\S]*Fortsetzen/);
+   await p.locator("#resumeSuggestion button").click();
+   assert.equal(await p.locator("#asrs").isVisible(),true);
+   assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
+ await run("Startseite: freiwillig gesicherte Fortschritte aller Module und neuestes zuerst",async()=>{
+  const x=await open(browser,"index.html");const p=x.page;try{
+   await p.evaluate(()=>{
+    const answers=Array(18).fill(null),notizen=Array(18).fill("");
+    localStorage.setItem("neurokompass.exercise.v1",JSON.stringify({active:true,updatedAt:10,data:{heute:answers,kindheit:answers,lebensbereiche:Array(5).fill(null),notizen}}));
+    localStorage.setItem("neurokompass.vertiefung100.v1",JSON.stringify({format:"neurokompass-vertiefung",version:1,updatedAt:20,answers:{q1:3,q2:2}}));
+   });
+   await p.reload();
+   assert.equal(await p.locator("#exerciseSavedProgress").innerText(),"0 von 41 beantwortet");
+   assert.equal(await p.locator("#deepSavedProgress").innerText(),"2 von 100 beantwortet");
+   assert.match(await p.locator("#resumeSuggestion").innerText(),/100-Fragen-Vertiefung \(2 von 100\)/);
+   assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
+ await run("41-Fragen-Seite klar als nicht-diagnostische Selbstreflexion benannt",async()=>{
+  const x=await open(browser,"uebungstest.html");try{
+   assert.match(await x.page.title(),/ADHS-Selbstreflexion · 41 Fragen/);
+   assert.match(await x.page.locator("h1").innerText(),/41 Fragen, keine Diagnose/);
+   assert.match(await x.page.locator(".warning").first().innerText(),/klinisch validierter Test/);
+   assert.match(await x.page.locator("main").innerText(),/ca\. 20 Minuten/i);
+   assert.match(await x.page.locator('nav[aria-label="Brotkrumennavigation"]').innerText(),/Start.*Selbsttests.*ADHS-Selbstreflexion/);
+   assert.match(await x.page.locator("#exerciseGuide").innerText(),/ersetzt aber keine validierte klinische Auswertung/);
+   assert.deepEqual(x.errors,[]);
   }finally{await close(x)}
  });
  await run("ASRS-6: 4/6 Schwelle und untere Schwelle",async()=>{
   const x=await open(browser,"index.html");const p=x.page;try{
    await p.locator('.nav[data-view="asrs"]').click();
    for(let i=0;i<6;i++){let v=[2,2,2,3,0,0][i];await p.locator('label[for="asrs_'+i+'_'+v+'"]').click();}
-   assert.match(await p.locator("#asrsResult").innerText(),/4 von 6 positiv/);
-   assert.match(await p.locator("#asrsResult").innerText(),/Screening-Schwelle erreicht/);
+   assert.match(await p.locator("#asrsResult").innerText(),/4 von 6 nach Auswertungsregel/);
+   assert.match(await p.locator("#asrsResult").innerText(),/Hinweis auf weiteres Abklärungsbedürfnis/);
    for(let i=0;i<6;i++){let v=[1,1,1,2,2,2][i];await p.locator('label[for="asrs_'+i+'_'+v+'"]').click();}
-   assert.match(await p.locator("#asrsResult").innerText(),/0 von 6 positiv/);
-   assert.match(await p.locator("#asrsResult").innerText(),/Screening-Schwelle nicht erreicht/);
+   assert.match(await p.locator("#asrsResult").innerText(),/0 von 6 nach Auswertungsregel/);
+   assert.match(await p.locator("#asrsResult").innerText(),/Richtwert für weitere Abklärung wurde nicht erreicht/);
    assert.deepEqual(x.errors,[]);
   }finally{await close(x)}
  });
@@ -84,15 +143,124 @@ async function main(){
    assert.deepEqual(x.errors,[]);
   }finally{await close(x)}
  });
- await run("Fallwerkstatt: alle 5 Fälle und Lösung öffnen",async()=>{
+ await run("Fallwerkstatt: alle 8 Fälle und Lösung öffnen",async()=>{
   const x=await open(browser,"index.html");const p=x.page;try{
    await p.locator('.nav[data-view="cases"]').click();
-   assert.equal(await p.locator("[data-case]").count(),5);
+   assert.equal(await p.locator("[data-case]").count(),8);
    await p.locator('[data-case="2"]').click();
    assert.match(await p.locator("#caseDetail").innerText(),/Mira/);
    await p.locator("#showSolution").click();
    assert.equal(await p.locator("#caseAnswer").isVisible(),true);
    assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
+ await run("Alltag: Kurzfragen, Tagebuch und freiwilliges Speichern",async()=>{
+  const x=await open(browser,"alltag.html");const p=x.page;try{
+   assert.equal(await p.locator("#shortQuestions select").count(),10);
+   assert.match(await p.locator("#kurz").innerText(),/kein Ersatz|keine Kurzversion/);
+   await p.locator("#short0").selectOption("Oft");
+   await p.locator("#dayFocus").fill('Bei Aufgaben hilft eine Pause. <img src=x onerror=alert(1)>');
+   await p.locator("#dayDate").fill("2026-12-01");
+   assert.match(await p.locator("#shortProgress").innerText(),/1 von 10/);
+   assert.match(await p.locator("#diaryProgress").innerText(),/1 von 14/);
+   assert.equal(await p.locator("#reportContent img").count(),0);
+   assert.match(await p.locator("#reportContent").innerText(),/<img src=x/);
+   assert.equal(await p.evaluate(()=>localStorage.getItem("neurokompass.alltag.v1")),null);
+   await p.reload();
+   assert.match(await p.locator("#shortProgress").innerText(),/0 von 10/);
+   await p.locator("#saveToggle").click();
+   await p.locator("#short1").selectOption("Manchmal");
+   await p.locator("#dayFocus").fill("Aufgabe beendet");
+   await p.locator("#nextDay").click();
+   await p.locator("#daySleep").fill("Unruhige Nacht");
+   await p.reload();
+   assert.match(await p.locator("#diaryProgress").innerText(),/2 von 14/);
+   assert.equal(await p.locator("#daySleep").inputValue(),"Unruhige Nacht");
+   assert.match(await p.locator("#reportContent").innerText(),/Aufgabe beendet[\s\S]*Unruhige Nacht/);
+   await p.locator("#saveToggle").click();
+   assert.equal(await p.evaluate(()=>localStorage.getItem("neurokompass.alltag.v1")),null);
+   await p.reload();
+   assert.match(await p.locator("#diaryProgress").innerText(),/0 von 14/);
+   assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
+ await run("Alltag: JSON, Importvalidierung, Bericht und Erklärgrafik",async()=>{
+  const x=await open(browser,"alltag.html");const p=x.page;try{
+   await p.locator("#short0").selectOption("Manchmal");
+   await p.locator("#dayMood").fill("Stimmung schwankt");
+   const [file]=await Promise.all([p.waitForEvent("download"),p.locator("#downloadReport").click()]);
+   const buffer=fs.readFileSync(await file.path());
+   const exported=JSON.parse(buffer.toString("utf8"));
+   assert.equal(exported.answers[0],"Manchmal");
+   assert.equal(exported.days[0].mood,"Stimmung schwankt");
+   p.once("dialog", dialog=>dialog.accept());
+   await p.locator("#clearAll").click();
+   await p.locator("#importFile").setInputFiles({name:"alltag.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+   await p.waitForFunction(()=>document.querySelector("#importStatus").textContent.includes("Import fehlgeschlagen"));
+   assert.match(await p.locator("#importStatus").innerText(),/Import fehlgeschlagen/);
+   p.once("dialog", dialog=>dialog.accept());
+   await p.locator("#importFile").setInputFiles({name:"alltag.json",mimeType:"application/json",buffer});
+   await p.waitForFunction(()=>document.querySelector("#importStatus").textContent.includes("Sicherung eingelesen"));
+   assert.match(await p.locator("#reportContent").innerText(),/Stimmung schwankt/);
+   await p.locator('[data-step="1"]').focus();
+   await p.keyboard.press("Enter");
+   assert.equal(await p.locator('[data-step="1"]').getAttribute("aria-pressed"),"true");
+   assert.match(await p.locator("#stepExplanation").innerText(),/keines dieser Ergebnisse/i);
+   assert.equal(await p.locator('img[alt]').count(),4);
+   await p.locator(".causes-diagram img").scrollIntoViewIfNeeded();
+   await p.waitForFunction(()=>{const image=document.querySelector(".causes-diagram img");return image.complete&&image.naturalWidth>0});
+   await p.locator("#themeToggle").click();
+   assert.equal(await p.locator("html").getAttribute("data-theme"),"dark");
+   assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
+ await run("Direktlinks und globale Bewegungsreduktion",async()=>{
+  const context=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:"no-preference"});
+  const p=await context.newPage();const errors=[];p.on("pageerror",error=>errors.push(error.message));
+  try{
+   await p.goto(url("index.html")+"#tools");
+   assert.equal(await p.locator("#tools").isVisible(),true);
+   await p.locator("#globalMotionControl").click();
+   assert.equal(await p.locator("#globalMotionControl").getAttribute("aria-pressed"),"true");
+   for(const name of URLS){
+    await p.goto(url(name));
+    assert.equal(await p.locator("#globalMotionControl").getAttribute("aria-pressed"),"true",name);
+    assert.equal(await p.evaluate(()=>window.neurokompassScrollBehavior()),"instant",name);
+    if(name==="visualisieren.html")assert.equal(await p.locator(".bubble").first().evaluate(el=>getComputedStyle(el).animationName),"none");
+   }
+   await p.goto(url("index.html")+"#asrs");
+   assert.equal(await p.locator("#asrs").isVisible(),true);
+   await p.locator("#globalMotionControl").click();
+   await p.goto(url("visualisieren.html"));
+   assert.equal(await p.locator("#globalMotionControl").getAttribute("aria-pressed"),"false");
+   assert.equal(await p.evaluate(()=>window.neurokompassScrollBehavior()),"smooth");
+   assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+ });
+ await run("Bewegungssystemeinstellung bleibt unabhängig aktiv",async()=>{
+  const x=await open(browser,"vertiefung.html");try{
+   assert.equal(await x.page.locator("#globalMotionControl").getAttribute("aria-pressed"),"false");
+   assert.equal(await x.page.evaluate(()=>window.neurokompassScrollBehavior()),"instant");
+   assert.equal(await x.page.locator("#progress-bar").evaluate(el=>getComputedStyle(el).transitionDuration),"0s");
+   assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
+ await run("Alltag: Kontrastprüfung zentraler Text- und Schaltflächenzustände",async()=>{
+  const x=await open(browser,"alltag.html");const p=x.page;try{
+   const selectors=[".hero h1",".hero p",".notice","#kurz h2","#shortQuestions label","#short0",".cards article p",".cards article a",".steps button[aria-pressed=true]","#globalMotionControl","#themeToggle",".explanation"];
+   for(const dark of [false,true]){
+    if(dark)await p.locator("#themeToggle").click();
+    const results=await p.evaluate(selectors=>selectors.map(selector=>{
+     const el=document.querySelector(selector);
+     const parse=color=>color.match(/[\d.]+/g).slice(0,4).map(Number);
+     const fg=parse(getComputedStyle(el).color);
+     let parent=el,bg;
+     while(parent){const current=parse(getComputedStyle(parent).backgroundColor);if(current.length<4||current[3]===1){bg=current;break}parent=parent.parentElement;}
+     const lum=rgb=>rgb.slice(0,3).map(v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+     const a=lum(fg),b=lum(bg);return {selector,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+    }),selectors);
+    for(const result of results)assert(result.ratio>=4.5,`${dark?"dunkel":"hell"}: ${result.selector} = ${result.ratio.toFixed(2)}:1`);
+   }
   }finally{await close(x)}
  });
  await run("Hauptseite: JSON-Export, Druckaufruf und Reset",async()=>{
@@ -179,6 +347,7 @@ async function main(){
    assert.match(await p.locator("#progressNumber").innerText(),/0 von 41/);
    await p.locator("#saveToggle").click();
    await p.locator('label[for="r_adult_0_3"]').click();
+   assert.equal(await p.evaluate(()=>Number.isFinite(JSON.parse(localStorage.getItem("neurokompass.exercise.v1")).updatedAt)),true);
    await p.reload();
    assert.match(await p.locator("#progressNumber").innerText(),/1 von 41/);
    assert.equal(await p.locator("#saveToggle").getAttribute("aria-pressed"),"true");
@@ -289,11 +458,17 @@ async function main(){
    assert.match(text,/Noch nicht ausgewertet/);
    assert.match(text,/Was bedeutet es nicht/);
    assert.match(text,/Nächster Schritt/);
+   assert.equal(await p.locator("#results .result-visuals img").count(),3);
+   assert.match(await p.locator("#results .result-visuals").innerText(),/Aufmerksamkeit und Ablenkung/);
+   assert.equal(await p.locator("#clinicalOrientation .next-step-list li").count(),4);
+   assert.match(await p.locator("#clinicalOrientation").innerText(),/Gesprächsgrundlage/);
+   assert.match(await p.locator("#clinicalOrientation").innerText(),/nicht als Beweis oder Diagnose/);
+   assert.match(await p.locator("#clinicalOrientation").innerText(),/Psychotherapie/);
    await p.locator('.nav[data-view="asrs"]').click();
    for(let i=0;i<6;i++){const v=[2,2,2,3,0,0][i];await p.locator('label[for="asrs_'+i+'_'+v+'"]').click();}
    await p.locator('.nav[data-view="results"]').click();
    text=await p.locator("#resultCards").innerText();
-   assert.match(text,/Die Schwelle für eine weitere ADHS-Abklärung ist erreicht/);
+   assert.match(text,/Hinweis auf weiteres Abklärungsbedürfnis/);
    assert.match(text,/4 von 6/);
    assert.match(text,/keine Diagnose/);
    assert.match(text,/keine Wahrscheinlichkeit/);
@@ -318,6 +493,12 @@ async function main(){
    assert.match(text,/Kindheit – rückblickend/);
    assert.match(text,/keine Diagnosegrenze/);
    assert.match(text,/Was wäre als Nächstes sinnvoll/);
+   assert.equal(await p.locator("#report .eval-illustrations img").count(),3);
+   assert.equal(await p.locator("#report .consultation-steps li").count(),4);
+   assert.match(await p.locator("#report .consultation-guide").innerText(),/ASRS-6/);
+   assert.match(await p.locator("#report .consultation-guide").innerText(),/Impulskäufe/);
+   assert.match(await p.locator("#report .consultation-guide").innerText(),/nicht als Beweis oder Diagnose/);
+   assert.ok(await p.locator('#report [role="img"][aria-label^="Grafik:"]').count()>0);
    assert.deepEqual(x.errors,[]);
   }finally{await close(x)}
  });
@@ -499,9 +680,14 @@ async function main(){
 
  await run("100-Fragen-Vertiefung: Antwort, Navigation, Auswertung und Bericht",async()=>{
   const x=await open(browser,"vertiefung.html");const p=x.page;try{
+   assert.match(await p.locator("main").innerText(),/ca\. 30–45 Minuten/);
+   assert.match(await p.locator('nav[aria-label="Brotkrumennavigation"]').innerText(),/Start.*Selbsttests.*Vertiefung/);
+   assert.match(await p.locator("#onboarding").innerText(),/ersetzen aber keine validierte klinische Auswertung/);
+   await p.locator("#save").check();
    await p.locator("#start").click();
    assert.match(await p.locator("#progress-number").innerText(),/Frage 1 von 100/);
    await p.locator('#options [data-answer="3"]').click();
+   assert.equal(await p.evaluate(()=>Number.isFinite(JSON.parse(localStorage.getItem("neurokompass.vertiefung100.v1")).updatedAt)),true);
    await p.locator("#next").click();
    assert.match(await p.locator("#progress-number").innerText(),/Frage 2 von 100/);
    await p.locator("#finish").click();
@@ -565,7 +751,7 @@ async function main(){
    p.once("dialog",d=>d.accept());
    await p.locator("#demo").click();
    const body=await p.locator("#report").innerText();
-   assert.match(body,/Diagnostische Orientierung/);
+   assert.match(body,/Diagnostische Orientierung/i);
    assert.match(body,/ADHS als Gesprächsfrage/);
    assert.match(body,/Autismus \/ AuDHS/);
    assert.match(body,/keine.*Diagnose|keine.*Wahrscheinlichkeit/i);

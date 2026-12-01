@@ -16,7 +16,7 @@ html[data-calm="true"] .media-feature figure,html[data-calm="true"] .visual-prev
 html[data-calm="true"] .bubble,html[data-calm="true"] .sensicon,html[data-calm="true"] .pipe-arrow{opacity:.35}
 html[data-calm="true"] .media-feature,html[data-calm="true"] .visual-preview,html[data-calm="true"] .topic-visual{grid-template-columns:1fr!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style></head>
+</style><script defer src="./bewegung.js"></script></head>
 <body><header><div><a href="./index.html">✦ NeuroKompass</a><div class="muted" style="color:#d8e9ef">Fallwerkstatt Plus · Erwachsene</div></div><div><button id="calmModeBtn" type="button" aria-pressed="false">Ruhemodus: aus</button> <button id="textSize">A+ Schrift</button> <button id="theme">◐ Nachtmodus</button></div></header>
 <main>
 <div class="hero"><div class="eyebrow">Geführter Lernpfad · 6 Fälle · 18 Entscheidungen</div><h1>Erwachsenenfälle selbst beurteilen</h1><p>Betrachte Hinweise, prüfe mögliche Alternativerklärungen und wähle den fachlich angemessenen nächsten Schritt. Zu jeder Entscheidung gibt es eine Begründung und auf Wunsch eine Hilfe. Alle Fälle sind ausdrücklich erfunden.</p></div>
@@ -97,13 +97,13 @@ function renderSummary(){const p=progress();$("completion").textContent=p.done+"
 $("scoreInfo").textContent=p.done===18?"Alle Entscheidungen wurden bearbeitet. Diese Lernpunktzahl beschreibt nur die Qualität der Antworten auf die Unterrichtsaufgaben.":"Es sind noch "+(18-p.done)+" Entscheidungen offen. Nicht beantwortete Fragen werden nicht als Fehler gewertet.";
 $("caseSummary").innerHTML=CASES.map((c,i)=>'<div class="result-row"><strong>'+safe(c.name)+' · '+safe(c.title)+'</strong><p class="muted">'+answers[i].filter(v=>v!==null).length+'/3 bearbeitet · '+answers[i].filter((v,j)=>v!==null&&v===c.questions[j].right).length+'/3 richtig</p>'+(answers[i].some(v=>v!==null)?'<details><summary>Aufgaben und Musterbegründungen anzeigen</summary><ol>'+c.questions.map((q,j)=>'<li><strong>'+safe(q.q)+'</strong><p>Richtige Antwort: '+safe(q.opts[q.right])+'</p><p class="muted">'+safe(q.why)+'</p></li>').join("")+'</ol></details>':"")+'</div>').join("");
 }
-function advance(step){if(step===1){if(qi<2)qi++;else if(ci<CASES.length-1){ci++;qi=0}else{$("summaryArea").scrollIntoView({behavior:"smooth",block:"start"});return;}}else{if(qi>0)qi--;else if(ci>0){ci--;qi=2;}}showHint=false;renderQuestion();$("caseArea").scrollIntoView({behavior:"smooth",block:"start"});}
+function advance(step){if(step===1){if(qi<2)qi++;else if(ci<CASES.length-1){ci++;qi=0}else{$("summaryArea").scrollIntoView({behavior:window.neurokompassScrollBehavior(),block:"start"});return;}}else{if(qi>0)qi--;else if(ci>0){ci--;qi=2;}}showHint=false;renderQuestion();$("caseArea").scrollIntoView({behavior:window.neurokompassScrollBehavior(),block:"start"});}
 $("caseTabs").addEventListener("click",e=>{const b=e.target.closest("[data-case]");if(!b)return;ci=Number(b.dataset.case);qi=0;showHint=false;renderQuestion()});
 $("answerOptions").addEventListener("click",e=>{const b=e.target.closest("[data-choice]");if(!b)return;answers[ci][qi]=Number(b.dataset.choice);renderQuestion();});
 $("hintBtn").addEventListener("click",()=>{showHint=!showHint;renderQuestion();});
 $("previous").addEventListener("click",()=>advance(-1));$("next").addEventListener("click",()=>advance(1));
-$("showSummary").addEventListener("click",()=>$("summaryArea").scrollIntoView({behavior:"smooth",block:"start"}));
-$("resetCases").addEventListener("click",()=>{if(!confirm("Alle 18 Lernantworten löschen?"))return;answers.forEach(a=>a.fill(null));ci=0;qi=0;showHint=false;renderQuestion();$("caseArea").scrollIntoView({behavior:"smooth",block:"start"});});
+$("showSummary").addEventListener("click",()=>$("summaryArea").scrollIntoView({behavior:window.neurokompassScrollBehavior(),block:"start"}));
+$("resetCases").addEventListener("click",()=>{if(!confirm("Alle 18 Lernantworten löschen?"))return;answers.forEach(a=>a.fill(null));ci=0;qi=0;showHint=false;renderQuestion();$("caseArea").scrollIntoView({behavior:window.neurokompassScrollBehavior(),block:"start"});});
 $("printSummary").addEventListener("click",()=>{renderSummary();window.print()});
 $("theme").addEventListener("click",()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark"});
 $("textSize").addEventListener("click",()=>{large=!large;document.body.classList.toggle("large-text",large);$("textSize").textContent=large?"A− Schrift":"A+ Schrift"});

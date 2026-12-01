@@ -1,9 +1,29 @@
 # NeuroKompass – ADHS & AuDHS für Erwachsene
 
+## Alltagshilfe, verständliche Ergebnisse und Bewegungsreduktion
+- [Alltag verstehen](./alltag.html) verbindet zehn selbst formulierte, **nicht validierte** Einstiegsfragen, ein freiwilliges 14-Tage-Tagebuch, ein Glossar, Alternativerklärungen und eine schrittweise Ergebniserklärung. Die Auswahl der zehn Fragen ist kein Ersatz für ein Screening und erzeugt keine Punktzahl.
+- Das Tagebuch erfasst Schlaf, Konzentration, Reize, Termine, Impulse, Stimmung und hilfreiche Bedingungen. Sein Balken zählt ausschließlich Tage mit Notizen, nicht die Stärke von Symptomen. Ein lokaler Druck-/PDF-Bericht und freiwilliger JSON-Export/Import erlauben die Gesprächsvorbereitung; die Daten bleiben ohne explizite Aktivierung nur in der Sitzung. Die eigene lokale Sicherung kann unabhängig von anderen Modulen gelöscht werden.
+- Die Lernstationen enthalten Textalternativen, bestehende eigene Illustrationen und Animationen sowie ein neues Schaubild zu möglichen Einflussfaktoren. Eine seitenübergreifende Einstellung „Animationen reduzieren“ funktioniert unabhängig von der Betriebssystemeinstellung; sie speichert nur diese Darstellungspräferenz im Browser. Systemeinstellungen für reduzierte Bewegung bleiben zusätzlich wirksam; auch programmatisches Scrollen wird dann unmittelbar statt animiert ausgeführt.
+- Die Fallwerkstatt umfasst acht fiktive Erwachsene mit unterschiedlichen Lebenssituationen. Direktlinks wie `index.html#tools` öffnen nun das passende Modul. Eine unabhängige fachliche Prüfung der Inhalte ist nicht erfolgt; ein Prüfdatum wird daher nicht behauptet.
+- Automatische Browserprüfungen decken Speicher-Opt-in, Wiederherstellung, JSON, Textalternativen, Tastaturbedienung, Bewegungseinstellung und Mobilansicht ab. Ein vollständiger manueller WCAG-Kontrastaudit einschließlich aller Zustände, Bilder und echter Screenreader bleibt erforderlich.
+
+## Fortschritt und Quellenhinweise
+- Die Startseite zeigt den lokal gesicherten Fortschritt für ASRS-6, die 41-Fragen-Selbstreflexion und die 100-Fragen-Vertiefung; eine Fortsetzen-Empfehlung wird aus den Zeitstempeln dieser ausdrücklich gespeicherten Stände abgeleitet.
+- Ohne aktivierte lokale Speicherung bleiben Fortschrittsanzeigen leer. Zusätzlich speichert der Wiederaufnahmehinweis keine Antworten, sondern nutzt nur die Zeitstempel in den bestehenden lokalen Sicherungen.
+- Die Fragebögen zeigen Lesezeiten, Quellenverweise und Brotkrumennavigation. Direkt vor Beginn der 100-Fragen-Vertiefung wird deren nicht-validierter, nicht-diagnostischer Status nochmals hervorgehoben.
+- Der ASRS-6-Ergebnistext verwendet „Hinweis auf weiteres Abklärungsbedürfnis“ und erklärt, dass die Auswertungsregel keine Diagnosewahrscheinlichkeit bedeutet; die originale Schwellenlogik bleibt unverändert.
+
+## Überarbeitung der Einstiegsseite – 1. Dezember 2026
+- Die Hauptnavigation ist in vier Bereiche gruppiert; die Startseite priorisiert den ASRS-6-Einstieg und bietet drei zielgruppenorientierte Wege.
+- Der eigenständige 41-Fragen-Bogen heißt sichtbar „ADHS-Selbstreflexion“ und wird klar als nicht diagnostisches, nicht validiertes Lernmaterial beschrieben.
+- Quellen und Grenzen, AuDHS-Begriff, veränderte Symptomdarstellung über die Lebensphasen, mögliche Alternativerklärungen und Datenschutzdetails sind direkt auf der Startseite auffindbar.
+- Tastaturbedienbarer „Zum Inhalt springen“-Link, sichtbarer Screening-Hinweis und ein knapper Verweis auf medizinische Hilfe in Deutschland ergänzen den Einstieg. Automatisierte Browserregression prüft diese Inhalte; ein manueller Screenreader-/Kontrasttest bleibt erforderlich.
+- Ergebnisbereiche enthalten illustrierte Alltagssituationen, erklärte Antwortbalken und einen vierstufigen Gesprächsleitfaden. Die Grafiken werden ausdrücklich nicht als Diagnose oder Wahrscheinlichkeit dargestellt.
+
 ## Start und Veröffentlichung
 - Einstieg: [index.html](./index.html)
 - Nach GitHub-Pages-Veröffentlichung: https://adrakir.github.io/Lernprogramme/adhs-audhs-erwachsene/
-- Stand: 2026-11-10
+- Stand: 2026-12-01
 - Eigenständige App in diesem Unterordner; die bestehenden Schüler-Apps bleiben unverändert.
 - Technisch eine eigenständige HTML-Datei ohne Framework, Tracking, Backend oder externe JS-Abhängigkeiten.
 
@@ -14,7 +34,7 @@
 4. 12 eigens formulierte Autismus-Lernfragen mit rein beschreibender Domänenübersicht (keine Autismusdiagnose, keine erfundene Cut-off-Schwelle).
 5. AQ-10: Nur manuelle Eingabe eines bereits am offiziellen Original korrekt ermittelten Gesamtwerts; NICE-Empfehlung ab 6/10, ohne Einbindung der Originalfragen.
 6. AuDHS-Lernmodul mit getrennter ADHS-/Autismus-Betrachtung und Kombinationsinterpretation ohne Pseudodiagnose.
-7. Fünf fiktive Erwachsenenfälle mit Aufgaben und didaktischen Musterlösungen.
+7. Acht fiktive Erwachsenenfälle mit Aufgaben und didaktischen Musterlösungen.
 8. Druckansicht (Drucken/als PDF speichern), optionaler JSON-Export, Farbmodus, Schriftvergrößerung, mobiler Aufbau.
 
 ## Inhaltliche Grenzen und Rechtliches

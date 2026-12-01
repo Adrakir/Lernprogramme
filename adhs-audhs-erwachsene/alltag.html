@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Alltag verstehen · NeuroKompass</title>
+<meta name="description" content="Kurze Selbstreflexion, optionales Alltagstagebuch und verständliche Erklärungen zu ADHS und Autismus. Keine Diagnose.">
+<link rel="stylesheet" href="./alltag.css">
+<script defer src="./bewegung.js"></script>
+<script defer src="./alltag.js"></script>
+</head>
+<body>
+<header><div class="top"><a href="./index.html">← NeuroKompass</a><div class="tools" id="motionControls"><button type="button" id="themeToggle" aria-pressed="false">Dunkle Darstellung: aus</button></div></div></header>
+<main>
+<nav aria-label="Brotkrumennavigation"><a href="./index.html">Start</a> &gt; Alltag verstehen</nav>
+<div class="hero"><p class="eyebrow">Verstehen · beobachten · besprechen</p><h1>Dein Alltag, Schritt für Schritt</h1><p>Du musst nicht alles auf einmal bearbeiten. Wähle die Bereiche, die dir helfen – alle Angaben sind freiwillig.</p></div>
+<nav class="links" aria-label="Inhalt dieser Seite"><a href="#kurz">10 Fragen</a><a href="#tagebuch">Tagebuch</a><a href="#ursachen">Andere Erklärungen</a><a href="#glossar">Glossar</a><a href="#ergebnisse">Ergebnisse verstehen</a><a href="#bericht">Bericht</a></nav>
+<div class="notice"><strong>Keine Diagnose:</strong> Die 10 Fragen und das Tagebuch sind selbst formulierte Hilfen zur Selbstbeobachtung. Sie sind weder ein Screening noch validiert und berechnen keine Diagnose oder Wahrscheinlichkeit. Bei Belastung kann eine Fachperson auch bei wenigen Einträgen helfen.</div>
+<section class="card" id="kurz">
+<h2>Ein leichter Einstieg: 10 Fragen</h2>
+<div class="media"><figure><img src="./assets/aufmerksamkeit.svg" alt="Person am Arbeitsplatz zwischen Aufgabe und Ablenkungen"><figcaption>Alltagsbeispiele helfen beim Beschreiben, beweisen aber keine Diagnose.</figcaption></figure><div><p>Die Fragen betrachten zehn unterschiedliche Alltagsthemen. Sie sind <strong>keine Kurzversion eines validierten Verfahrens</strong> und kein Ersatz für die 41 oder 100 Fragen.</p><p>Wähle für jede Frage eine Antwort oder lass sie offen. Es gibt keine richtige Antwort und keine Punktzahl.</p><a href="./visualisieren.html#aufmerksamkeit">Aufmerksamkeit als interaktive Szene ansehen</a></div></div>
+<p id="shortProgress" role="status">0 von 10 beantwortet</p><progress id="shortBar" max="10" value="0" aria-label="Fortschritt bei den zehn Fragen"></progress>
+<div id="shortQuestions"></div>
+<label for="shortNote">Optional: Welche Situation möchtest du im Gespräch genauer beschreiben?</label><textarea id="shortNote" maxlength="2000" rows="3"></textarea>
+<p>Wenn du ein standardisiertes Screening möchtest: <a href="./index.html#asrs">ASRS-6 öffnen</a>. Die Ergebnisse bleiben getrennt.</p>
+</section>
+<section class="card" id="tagebuch">
+<h2>Optionales Alltagstagebuch: bis zu 14 Tage</h2>
+<div class="media"><figure><img src="./assets/planung.svg" alt="Plan mit einzelnen Schritten zum Beginnen, Dranbleiben und Abschließen" loading="lazy"><figcaption>Einzelne Beobachtungen können ein Gespräch vorbereiten.</figcaption></figure><div><p>Notiere für ein bis zwei Wochen nur, was du möchtest: Situation, Schlaf, Aufmerksamkeit, Reize, Termine, Impulse, Stimmung oder Belastung. Auch gute Tage und hilfreiche Bedingungen sind wichtig.</p><p>Die Tagesfelder sind nicht an ein festes Startdatum gebunden. Du kannst Tage auslassen und später ergänzen; es gibt keine Bewertung und keinen Vergleichswert.</p></div></div>
+<label for="daySelect">Tag zum Bearbeiten</label><select id="daySelect"></select>
+<div class="form-grid">
+<div><label for="dayDate">Datum (freiwillig)</label><input id="dayDate" type="date"></div>
+<div><label for="daySleep">Schlaf</label><textarea id="daySleep" maxlength="500" rows="2" placeholder="Zum Beispiel: lange wach gelegen"></textarea></div>
+<div><label for="dayFocus">Konzentration und Aufgaben</label><textarea id="dayFocus" maxlength="500" rows="2" placeholder="Was war leicht oder schwierig?"></textarea></div>
+<div><label for="daySensory">Reize und Erholung</label><textarea id="daySensory" maxlength="500" rows="2" placeholder="Zum Beispiel: Geräusche oder Ruhepausen"></textarea></div>
+<div><label for="dayAppointments">Termine und Organisation</label><textarea id="dayAppointments" maxlength="500" rows="2" placeholder="Was hat funktioniert oder gefehlt?"></textarea></div>
+<div><label for="dayImpulse">Impulse und innere Unruhe</label><textarea id="dayImpulse" maxlength="500" rows="2" placeholder="Freiwilliges Beispiel"></textarea></div>
+<div><label for="dayMood">Stimmung und Belastung</label><textarea id="dayMood" maxlength="500" rows="2" placeholder="Wie ging es dir in der Situation?"></textarea></div>
+<div><label for="daySupport">Was hat geholfen oder gutgetan?</label><textarea id="daySupport" maxlength="500" rows="2" placeholder="Zum Beispiel: Pause, klare Absprachen"></textarea></div>
+</div>
+<p id="diaryProgress" role="status">0 von 14 Tagen mit Notizen</p><progress id="diaryBar" max="14" value="0" aria-label="Tage mit Notizen"></progress>
+<p class="muted">Der Balken zählt Tage mit mindestens einer Notiz, nicht Symptome, deren Stärke oder eine Erkrankungswahrscheinlichkeit. Ein Datum allein wird nicht mitgezählt.</p>
+<div class="actions"><button type="button" id="previousDay">← Vorheriger Tag</button><button type="button" id="nextDay">Nächster Tag →</button></div>
+</section>
+<section class="card" id="storage">
+<h2>Fortschritt und Datenschutz</h2>
+<p>Ohne Speicherung gehen die Angaben beim Neuladen verloren. Mit deiner Zustimmung werden sie unverschlüsselt im <strong>lokalen Browser-Speicher</strong> dieses Geräts abgelegt. Andere Browser und Geräte übernehmen sie nicht; gelöschte Website-Daten können sie entfernen.</p>
+<div class="actions"><button type="button" id="saveToggle" aria-pressed="false">Antworten nur in diesem Browser speichern</button><button type="button" id="deleteSaved">Lokale Kopie löschen</button><button type="button" id="clearAll">Alle Angaben dieser Seite löschen</button></div>
+<p id="storageStatus" role="status">Lokale Speicherung ist ausgeschaltet.</p>
+<label for="importFile">Zuvor heruntergeladene JSON-Sicherung wiederherstellen (maximal 256 KB)</label><input id="importFile" type="file" accept=".json,application/json"><p id="importStatus" role="status">Beim Import werden die aktuellen Angaben dieser Seite ersetzt.</p>
+</section>
+<section class="card" id="ursachen">
+<h2>Warum ähnliche Schwierigkeiten entstehen können</h2>
+<div class="media"><figure><img src="./assets/reizverarbeitung.svg" alt="Person mit Kopfhörern und symbolischen Licht- und Geräuschreizen" loading="lazy"><figcaption>Ähnliche Alltagserfahrungen können unterschiedliche Ursachen haben.</figcaption></figure><div><p>Konzentrationsprobleme oder Reizüberlastung können verschiedene Gründe haben – auch mehrere gleichzeitig. Der Zeitpunkt des Beginns, die Entwicklung und das Umfeld helfen Fachpersonen bei der Einordnung.</p><a href="./visualisieren.html#sensorik">Reize mit einer interaktiven Darstellung erkunden</a></div></div>
+<figure class="causes-diagram"><img src="./assets/mehrere-ursachen.svg" alt="Vier mögliche Einflussbereiche stehen um ähnliche Alltagsschwierigkeiten: Entwicklung, Schlaf und Stress, psychische und körperliche Faktoren sowie Umgebung und Alltag." loading="lazy"><figcaption>Das Schaubild zeigt mögliche Gesprächsbereiche, keine vollständige Ursachenliste und keine Diagnose. Mehrere Einflüsse können gleichzeitig vorkommen.</figcaption></figure>
+<div class="cards">
+<article><h3>ADHS und Autismus</h3><p>Beide werden anhand unterschiedlicher Merkmale und der Entwicklung getrennt untersucht. Sie können gemeinsam vorkommen; AuDHS ist keine eigene offizielle Diagnosekategorie.</p></article>
+<article><h3>Depression, Angst und Trauma</h3><p>Niedergeschlagenheit, Sorgen oder Folgen belastender Erfahrungen können Aufmerksamkeit, Schlaf und soziale Situationen beeinflussen – auch zusätzlich zu ADHS oder Autismus.</p></article>
+<article><h3>Schlaf und Stress</h3><p>Zu wenig oder gestörter Schlaf, Schichtarbeit und anhaltender Stress können Konzentration und Gedächtnis erschweren. Beobachte, wann sich Beschwerden verändern.</p></article>
+<article><h3>Substanzen und körperliche Ursachen</h3><p>Alkohol, andere Substanzen, Medikamente, Schmerzen oder beispielsweise Schilddrüsenerkrankungen können eine Rolle spielen. Medikamente nicht eigenständig ändern: ärztlich besprechen.</p></article>
+</div>
+<p>Diese Beispiele sind nicht vollständig. Eine fachliche Abklärung prüft auch andere Ursachen und mögliche Begleiterkrankungen. <a href="https://www.nice.org.uk/guidance/ng87/chapter/recommendations">NICE-Leitlinie zu ADHS</a> · <a href="https://www.nice.org.uk/guidance/cg142/chapter/recommendations">NICE-Leitlinie zu Autismus</a>.</p>
+</section>
+<section class="card" id="glossar">
+<h2>Glossar: Begriffe einfach erklärt</h2>
+<dl>
+<dt>Exekutive Funktionen</dt><dd>Geistige Fähigkeiten, mit denen wir beispielsweise planen, beginnen, flexibel umschalten und Handlungen steuern. Schwierigkeiten können viele Ursachen haben.</dd>
+<dt>Rejection Sensitivity</dt><dd>Eine ausgeprägte Empfindlichkeit gegenüber tatsächlicher oder befürchteter Zurückweisung. Der Begriff ist keine eigenständige Diagnose und kein Beweis für ADHS.</dd>
+<dt>Masking oder Camouflaging</dt><dd>Bewusstes oder unbewusstes Anpassen oder Verdecken eigener Verhaltensweisen. Das kann Kraft kosten; es ist für sich allein kein Nachweis für Autismus oder ADHS.</dd>
+<dt>Interessenfokus und Hyperfokus</dt><dd>Starke Beschäftigung mit einem Thema beziehungsweise zeitweise sehr intensive Konzentration. Beides kann auch bei Menschen ohne ADHS vorkommen.</dd>
+<dt>Reizüberflutung</dt><dd>Das subjektive Gefühl, dass gleichzeitig eintreffende Reize zu viel werden. Auslöser und hilfreiche Bedingungen sind individuell verschieden.</dd>
+<dt>Differenzialdiagnose</dt><dd>Die fachliche Prüfung, welche unterschiedlichen Ursachen Beschwerden erklären könnten – und welche zusätzlich bestehen.</dd>
+<dt>Screening</dt><dd>Ein kurzer Hinweisgeber für eine mögliche weitere Abklärung; weder ein auffälliges noch ein unauffälliges Ergebnis stellt allein eine Diagnose.</dd>
+</dl>
+<p><a href="./visualisieren.html#planung">Exekutive Funktionen als Schrittgrafik ansehen</a> · <a href="./visualisieren.html#audhs">ADHS und Autismus visuell vergleichen</a></p>
+</section>
+<section class="card" id="ergebnisse">
+<h2>Was bedeutet mein Ergebnis?</h2>
+<p>Die nachfolgende Schrittgrafik ist ein Lernmodell. Wähle einen Schritt: Die Erklärung erscheint auch als Text, unabhängig von Bewegung oder Farbe.</p>
+<div class="steps" role="group" aria-label="Schritte zum Verständnis eines Ergebnisses"><button type="button" data-step="0" aria-pressed="true">1 · Was wurde gezählt?</button><button type="button" data-step="1" aria-pressed="false">2 · Was bedeutet es?</button><button type="button" data-step="2" aria-pressed="false">3 · Was nun?</button></div>
+<div class="explanation" id="stepExplanation" aria-live="polite"></div>
+<div class="cards">
+<article><h3>ASRS-6</h3><p>Sechs Fragen zum Erwachsenenalltag werden nach festen Regeln ausgewertet. Ab vier entsprechend gewerteten Antworten kann eine fachliche ADHS-Abklärung sinnvoll sein. Das Ergebnis ist keine Diagnose; ein niedriger Wert schließt ADHS nicht aus.</p><a href="./index.html#asrs">ASRS-6 öffnen</a></article>
+<article><h3>AQ-10</h3><p>Ein separat ermittelter Originalwert ab 6/10 kann laut NICE Anlass für eine umfassende Autismusabklärung sein. Auch ein niedriger Wert schließt Autismus nicht aus. Die eigenen zwölf Lernfragen sind kein AQ-10.</p><a href="./index.html#autism">AQ-10-Einordnung öffnen</a></article>
+<article><h3>41 und 100 Fragen</h3><p>Die selbst formulierten Bögen zählen Antworten oder fassen Beispiele zusammen. Sie sind nicht validiert und ergeben weder Grenzwerte noch eine Diagnosewahrscheinlichkeit.</p><a href="./uebungstest.html">41 Fragen</a> · <a href="./vertiefung.html">100 Fragen</a></article>
+</div>
+<p><strong>Nächster Schritt:</strong> Sammle bei anhaltender Belastung konkrete Beispiele aus dem jetzigen Alltag und der Kindheit. Besprich sie mit Hausarztpraxis, Psychotherapie, Psychiatrie oder einer spezialisierten Sprechstunde.</p>
+</section>
+<section class="card" id="bericht">
+<h2>Bericht für das Gespräch</h2><p>Die Vorschau enthält deine beantworteten Kurzfragen und Tagebuchnotizen. Nutze sie als Gesprächsgrundlage, nicht als Diagnose. Downloads und Ausdrucke können sensible Gesundheitsdaten enthalten.</p>
+<div class="actions"><button type="button" id="printReport">Drucken / als PDF speichern</button><button type="button" id="downloadReport">JSON-Sicherung herunterladen</button><a href="./arztgespraech.html">Arztgespräch vorbereiten</a></div>
+<p id="reportStatus" role="status"></p><div id="reportContent"></div>
+</section>
+<footer><p>Eigene Lerninhalte, keine medizinische Beratung. Bei unmittelbarer Gefahr in Deutschland: <strong>112</strong>; für dringende, nicht lebensbedrohliche medizinische Anliegen: <a href="https://www.116117.de/">116117</a>.</p><p>Verfahrensversionen und Quellen: <a href="./index.html#tools">Testverfahren und Quellen</a>. Ein unabhängiges fachliches Prüfdatum liegt für diese Lernseite nicht vor.</p></footer>
+</main>
+</body>
+</html>
