@@ -31,8 +31,8 @@ function wheelExtras(){
   by('zoomWheel').onclick=()=>{
     const dlg=document.createElement('dialog');dlg.className='zoom-wheel';
     dlg.innerHTML='<button autofocus>Schließen</button><h2>Farbkreis mit Farbnamen</h2><div class="zoom-scroll"></div>';
-    const svg=stage.querySelector('.wheel').cloneNode(true);svg.removeAttribute('tabindex');svg.setAttribute('role','img');svg.setAttribute('aria-label','Farbkreis mit zwölf Farbnamen');svg.setAttribute('viewBox','-52 -30 464 420');svg.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-    if(!namesOn)names.forEach((name,i)=>{const [x,y]=point(179,-90+30*i).split(' ');svg.insertAdjacentHTML('beforeend','<text x="'+x+'" y="'+y+'" fill="white" text-anchor="middle" font-size="11">'+name+'</text>')});
+    const svg=stage.querySelector('.wheel').cloneNode(true);svg.removeAttribute('tabindex');svg.setAttribute('role','img');svg.setAttribute('aria-label','Farbkreis mit zwölf Farbnamen');svg.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    labelLearningWheel(svg);
     dlg.querySelector('.zoom-scroll').append(svg);document.body.append(dlg);dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>{dlg.remove();by('zoomWheel')?.focus()};dlg.showModal();
   };
 }

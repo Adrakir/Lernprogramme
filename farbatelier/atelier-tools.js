@@ -18,6 +18,25 @@ function attachReaders(){
   });
 }
 let lineOn=false,namesOn=read('ringNames')==='1',quiet=read('quiet')==='1';
+
+/* Beschriftungen liegen im Ring: gleicher Bildausschnitt mit und ohne Namen. */
+function ringNameLabel(name,i,radius=138){
+ const [x,y]=point(radius,-90+30*i).split(' ').map(Number);
+ const parts=name.includes('-')?name.split('-'): [name];
+ if(parts.length===2)parts[0]+='-';
+ const width=52,height=parts.length===2?31:19;
+ return '<g data-ring-label="'+name+'" pointer-events="none" transform="translate('+x+' '+y+')"><title>'+name+'</title><rect x="'+(-width/2)+'" y="'+(-height/2)+'" width="'+width+'" height="'+height+'" rx="5" fill="#fff" stroke="#202039" stroke-width=".7"/><text text-anchor="middle" fill="#202039" font-size="12.5" font-weight="700">'+parts.map((part,j)=>'<tspan x="0" y="'+(parts.length===1?4:j===0?-3:10)+'">'+part+'</tspan>').join('')+'</text></g>';
+}
+function labelLearningWheel(svg){
+ if(svg.querySelector('[data-ring-label]'))return;
+ svg.querySelectorAll('path[data-color]').forEach(path=>{
+  const i=Number(path.dataset.color),a=-90+i*30;
+  const [x,y]=point(100,a).split(' ').map(Number),[ox,oy]=point(126,a).split(' ').map(Number);
+  path.nextElementSibling?.setAttribute('transform','translate('+(x-ox)+' '+(y-oy)+')');
+ });
+ svg.insertAdjacentHTML('beforeend','<g pointer-events="none">'+names.map((name,i)=>ringNameLabel(name,i)).join('')+'</g>');
+}
+
 function enhanceWheel(){
   const svg=stage.querySelector('.wheel');
   svg.setAttribute('tabindex','0');svg.setAttribute('role','slider');
@@ -34,13 +53,7 @@ function enhanceWheel(){
     by('oppositeLayer').insertAdjacentHTML('beforeend',
       '<g pointer-events="none"><line x1="'+endpoints[0][0]+'" y1="'+endpoints[0][1]+'" x2="'+endpoints[1][0]+'" y2="'+endpoints[1][1]+'" stroke="white" stroke-width="4" stroke-dasharray="6 4"/><rect x="103" y="153" width="154" height="65" rx="18" fill="#151c45"/></g>');
   }
-  if(namesOn){
-    svg.setAttribute('viewBox','-52 -30 464 420');
-    names.forEach((name,i)=>{
-      const [x,y]=point(179,-90+30*i).split(' ');
-      svg.insertAdjacentHTML('beforeend','<text x="'+x+'" y="'+y+'" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="11" font-weight="650">'+name+'</text>');
-    });
-  }
+  if(namesOn)labelLearningWheel(svg);
   by('pick').insertAdjacentHTML('afterend','<div class="wheel-legend"><button id="toggleLine" aria-pressed="'+lineOn+'">Gegenfarbe zeigen</button><button id="toggleNames" aria-pressed="'+namesOn+'">Farbnamen am Ring</button><button id="toggleQuiet" aria-pressed="'+quiet+'">Ruhige Ansicht</button></div>');
   for(const [id,change] of [
     ['toggleLine',()=>{lineOn=!lineOn}],['toggleNames',()=>{namesOn=!namesOn;save('ringNames',namesOn?'1':'0')}],

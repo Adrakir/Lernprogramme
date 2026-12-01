@@ -28,12 +28,10 @@ function kreisStudio() {
    const visible = order(i)<=layers;
    const a=-105+30*i, b=a+30;
    const d='M '+point(153,a)+' A 153 153 0 0 1 '+point(153,b)+' L '+point(85,b)+' A 85 85 0 0 0 '+point(85,a)+' Z';
-   const [x,y]=pointOn(i,122).split(' ');
+   const [x,y]=pointOn(i,namesVisible?99:122).split(' ');
    const label = letters ? String.fromCharCode(65+i) : order(i);
    if(namesVisible && visible){
-    const [lx,ly]=pointOn(i,167).split(' ').map(Number);
-    const align=lx>191?'start':lx<169?'end':'middle';
-    nameLabels.push('<text x="'+lx+'" y="'+ly+'" dy=".35em" text-anchor="'+align+'" class="tafel-name">'+name+'</text>');
+    nameLabels.push(ringNameLabel(name,i,132));
    }
    const interaction = letters ? ' role="button" tabindex="'+(i===keyField?'0':'-1')+'" aria-label="Feld '+label+', '+name+'" aria-pressed="'+(i===chosen||i===end)+'"' : '';
    return '<g data-segment="'+i+'"'+interaction+'><path d="'+d+'" fill="'+(visible?hex[i]:'var(--tint)')+'" stroke="var(--card)" stroke-width="2"/>'+
@@ -43,7 +41,7 @@ function kreisStudio() {
   if(chosen!==null){
    if(end!==null)marks.push('<line x1="'+pointOn(chosen,87).split(' ')[0]+'" y1="'+pointOn(chosen,87).split(' ')[1]+'" x2="'+pointOn(end,87).split(' ')[0]+'" y2="'+pointOn(end,87).split(' ')[1]+'" stroke="currentColor" stroke-width="3" stroke-dasharray="5 3"/>');
    for(const index of new Set([chosen,end].filter(i=>i!==null))){
-    const [x,y]=pointOn(index,122).split(' ');
+    const [x,y]=pointOn(index,namesVisible?99:122).split(' ');
     marks.push('<circle cx="'+x+'" cy="'+y+'" r="15" stroke="#fff" stroke-width="6" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="15" stroke="#202039" stroke-width="2" fill="none"/>');
    }
    for(let j=1;j<=steps;j++){
@@ -52,7 +50,7 @@ function kreisStudio() {
    }
   }
   const desc = mode==='aufbau'?names.filter((_,i)=>order(i)<=layers).join(', '):mode==='paar'?'Zwölf Felder A bis L, ab Gelb im Uhrzeigersinn.':'Zwölf Farbfelder im Kreis'+(end!==null?' mit Gegenlinie.':'.');
-  return '<svg viewBox="'+(namesVisible?'-65 -8 490 380':'17 17 326 326')+'" class="tafel-kreis" role="'+(letters?'group':'img')+'" aria-label="'+desc+'">'+fields+'<g pointer-events="none">'+marks.join('')+nameLabels.join('')+'</g></svg>';
+  return '<svg viewBox="'+'17 17 326 326'+'" class="tafel-kreis" role="'+(letters?'group':'img')+'" aria-label="'+desc+'">'+fields+'<g pointer-events="none">'+marks.join('')+nameLabels.join('')+'</g></svg>';
  }
  function build(){
   const steps=[

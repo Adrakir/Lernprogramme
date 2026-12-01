@@ -204,6 +204,50 @@ def check_learning_regressions(page, base):
     page.get_by_role("button",name="Zum nächsten Schritt").click()
     expect(page.locator("#familyAction")).to_contain_text("reines Orange")
 
+
+def check_ring_names(page, base):
+    page.goto(base + "#farbkreis")
+    wheel = page.locator(".wheel")
+    toggle = page.locator("#toggleNames")
+    if toggle.get_attribute("aria-pressed") == "true":
+        toggle.click()
+    before = wheel.bounding_box()
+    view = wheel.get_attribute("viewBox")
+    toggle.click()
+    expect(wheel.locator("[data-ring-label]")).to_have_count(12)
+    assert wheel.get_attribute("viewBox") == view
+    assert abs(wheel.bounding_box()["width"] - before["width"]) <= 1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    assert wheel.evaluate("""svg=>Array.from(svg.querySelectorAll('[data-ring-label]')).every(g=>{
+        const r=g.getBoundingClientRect(),s=svg.getBoundingClientRect();return r.left>=s.left-1&&r.right<=s.right+1&&r.top>=s.top-1&&r.bottom<=s.bottom+1
+    })""")
+    page.locator("#toggleLine").click()
+    expect(wheel.locator("[data-ring-label]")).to_have_count(12)
+    toggle.click()
+    page.locator("#zoomWheel").click()
+    zoom = page.locator(".zoom-wheel .wheel")
+    expect(zoom.locator("[data-ring-label]")).to_have_count(12)
+    assert zoom.get_attribute("viewBox") == view
+    page.keyboard.press("Escape")
+    page.goto(base + "#kreisstudio")
+    board = page.locator(".tafel-kreis")
+    page.get_by_role("button", name="3. Tertiärfarben ergänzen").click()
+    before = board.bounding_box()
+    view = board.get_attribute("viewBox")
+    page.locator(".tafel-build-names").check()
+    expect(board.locator("[data-ring-label]")).to_have_count(12)
+    assert board.get_attribute("viewBox") == view
+    assert abs(board.bounding_box()["width"] - before["width"]) <= 1
+    page.get_by_role("button", name="Projizieren").click()
+    page.get_by_role("button", name="Große Projektion öffnen").click()
+    projection = page.locator(".tafel-projection .tafel-kreis")
+    view = projection.get_attribute("viewBox")
+    page.locator(".tafel-projection [data-names]").check()
+    expect(projection.locator("[data-ring-label]")).to_have_count(12)
+    assert projection.get_attribute("viewBox") == view
+    page.keyboard.press("Escape")
+
+
 def check(page, base):
     page.goto(base)
     expect(page.locator("#startHub")).to_be_visible()
@@ -328,6 +372,7 @@ if __name__=="__main__":
             check_tablet_export(browser,f"http://127.0.0.1:{server.server_port}/")
             for width,height in [(390,844),(820,1180),(1366,768)]:
                 context=browser.new_context(viewport={"width":width,"height":height})
+                check_ring_names(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 context.close()
         browser.close()
