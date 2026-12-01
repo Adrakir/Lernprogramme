@@ -11,6 +11,8 @@
 .praxis-root .praxis-arrows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .praxis-root .praxis-arrows button,.praxis-directions button{min-height:52px}
 .praxis-directions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.praxis-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.praxis-options button{min-height:56px;margin:0;white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.35}
 .praxis-root button.praxis-active{background:#125c79;color:#fff;border:3px solid #f2b84d}
 .praxis-register{background:var(--surface2,#eff5f7);padding:14px;border-radius:14px}
 .praxis-register-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -35,6 +37,7 @@
  .praxis-map figcaption{font-size:.82rem}
  .praxis-directions{gap:4px}
  .praxis-directions button{padding:6px;min-height:51px}
+ .praxis-options{grid-template-columns:1fr;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.praxis-solution{animation:none!important}}
 @media print{.praxis-root button{display:none!important}.praxis-map{break-inside:avoid}}
