@@ -121,7 +121,7 @@ function partnerExercise(area){
  start.onclick=()=>{
   const s=recordSamples().find(sample=>sample.id===select.value);if(!s)return;
   const dlg=document.createElement('dialog');dlg.className='partner-dialog';dlg.setAttribute('aria-label','Verdeckte Farbprobe');
-  dlg.innerHTML='<h2>Welche Farben stecken darin?</h2><div class="sample" role="img" aria-label="Unbeschriftete Mischprobe"></div><label>Unsere Vermutung (auch mündlich möglich)<input maxlength="180"></label><details><summary>Rezept aufdecken</summary><p></p></details><button>Rätsel schließen</button>';dlg.querySelector('.sample').style.background=s.color;dlg.querySelector('p').textContent=sampleText(s);document.body.append(dlg);dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>{dlg.remove();start.focus()};dlg.showModal();
+  dlg.innerHTML='<div class="dialog-closebar"><button type="button" autofocus>Schließen</button></div><h2>Welche Farben stecken darin?</h2><div class="sample" role="img" aria-label="Unbeschriftete Mischprobe"></div><label>Unsere Vermutung (auch mündlich möglich)<input maxlength="180"></label><details><summary>Rezept aufdecken</summary><p></p></details><button>Rätsel schließen</button>';dlg.querySelector('.sample').style.background=s.color;dlg.querySelector('p').textContent=sampleText(s);document.body.append(dlg);dlg.querySelectorAll('button').forEach(b=>b.onclick=()=>dlg.close());dlg.onclose=()=>{dlg.remove();start.focus()};dlg.showModal();
  };
 }
 function foxStudio(){

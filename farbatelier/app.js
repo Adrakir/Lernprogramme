@@ -34,7 +34,7 @@ function wheel(){
    e.preventDefault();
    const dlg=document.createElement('dialog');dlg.className='image-zoom';dlg.setAttribute('aria-label','Farbkreis-Schaubild vergrößert');
    const title=document.createElement('h2');title.textContent=link.getAttribute('href')==='kreis-im-kreis.svg'?'Kreis im Kreis':'Die drei Farbkreise';
-   const close=document.createElement('button');close.type='button';close.textContent='← Zurück zur Lernseite';close.autofocus=true;
+   const close=document.createElement('button');close.type='button';close.textContent='Schließen · zurück zur Lernseite';close.autofocus=true;close.className='dialog-close-button';
    const img=link.querySelector('img').cloneNode(true);img.removeAttribute('style');
    dlg.append(close,title,img);document.body.append(dlg);close.onclick=()=>dlg.close();
    dlg.addEventListener('close',()=>{dlg.remove();link.focus({preventScroll:true})},{once:true});dlg.showModal();

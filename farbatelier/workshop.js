@@ -30,7 +30,7 @@ function wheelExtras(){
   stage.querySelector('.wheelpanel').insertAdjacentHTML('afterend','<div class="tools"><button id="zoomWheel">Farbkreis vergrößern</button></div><details class="surface"><summary>Farbnamen, Gruppen und Gegenfarben als Liste</summary><ul>'+names.map((n,i)=>'<li><b>'+n+'</b> · '+group(i)+' · gegenüber: '+names[opposite(i)]+'</li>').join('')+'</ul></details>');
   by('zoomWheel').onclick=()=>{
     const dlg=document.createElement('dialog');dlg.className='zoom-wheel';
-    dlg.innerHTML='<button autofocus>Schließen</button><h2>Farbkreis mit Farbnamen</h2><div class="zoom-scroll"></div>';
+    dlg.innerHTML='<div class="dialog-closebar"><button autofocus type="button">Schließen</button></div><h2>Farbkreis mit Farbnamen</h2><div class="zoom-scroll"></div>';
     const svg=stage.querySelector('.wheel').cloneNode(true);svg.removeAttribute('tabindex');svg.setAttribute('role','img');svg.setAttribute('aria-label','Farbkreis mit zwölf Farbnamen');svg.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
     labelLearningWheel(svg);
     dlg.querySelector('.zoom-scroll').append(svg);document.body.append(dlg);dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>{dlg.remove();by('zoomWheel')?.focus()};dlg.showModal();

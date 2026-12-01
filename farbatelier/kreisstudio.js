@@ -120,8 +120,8 @@ function kreisStudio() {
   const trigger=body.querySelector('.tafel-open');
   trigger.onclick=()=>{
    const dlg=document.createElement('dialog');dlg.className='tafel-projection';dlg.setAttribute('aria-label','Farbkreis für die Klasse');
-   dlg.innerHTML='<div class="tools tafel-toolbar"><label>Ausgangsfarbe<select>'+options(names,teacherColor)+'</select></label><label><input type="checkbox" data-names> Farbnamen</label><label><input type="checkbox" data-line> Gegenlinie</label><button autofocus>Schließen</button></div><div class="tafel-display"></div>';
-   const [list,labels,line,close]=dlg.querySelectorAll('select,input,button');
+   dlg.innerHTML='<div class="dialog-closebar"><button type="button" autofocus>Schließen</button></div><div class="tools tafel-toolbar"><label>Ausgangsfarbe<select>'+options(names,teacherColor)+'</select></label><label><input type="checkbox" data-names> Farbnamen</label><label><input type="checkbox" data-line> Gegenlinie</label></div><div class="tafel-display"></div>';
+   const [list,labels,line]=dlg.querySelectorAll('select,input');const close=dlg.querySelector('.dialog-closebar button');
    labels.checked=showNames;line.checked=showLine;
    function paint(){dlg.querySelector('.tafel-display').innerHTML=ring({chosen:teacherColor,end:showLine?opposite(teacherColor):null,namesVisible:showNames})}
    list.onchange=()=>{teacherColor=+list.value;paint()};labels.onchange=()=>{showNames=labels.checked;paint()};line.onchange=()=>{showLine=line.checked;paint()};

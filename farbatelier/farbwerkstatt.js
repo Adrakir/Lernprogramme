@@ -7,13 +7,17 @@ function waldbild(farben){
 }
 function farbwerkstatt(){
  const wanted=new URLSearchParams(location.hash.split('?')[1]).get('thema');
- const nr=werkThemen[Number(wanted)]?Number(wanted):0;
- const daten=stored('werkstatt.'+nr,{});
+ const nr=wanted!==null&&/^\d+$/.test(wanted)&&Number(wanted)<werkThemen.length?Number(wanted):0;
+ const raw=stored('werkstatt.'+nr,{}),daten=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+ const validList=(value,max,limit)=>Array.isArray(value)?[...new Set(value.filter(n=>Number.isInteger(n)&&n>=0&&n<max))].slice(0,limit):[];
+ daten.markiert=validList(daten.markiert,4,2);daten.gelegt=validList(daten.gelegt,12,12);daten.palette=validList(daten.palette,12,3);
+ if(daten.freieFelder&&(!Array.isArray(daten.freieFelder)||daten.freieFelder.length!==12||daten.freieFelder.some(n=>n!==null&&(!Number.isInteger(n)||n<0||n>11))||new Set(daten.freieFelder.filter(n=>n!==null)).size!==daten.freieFelder.filter(n=>n!==null).length))delete daten.freieFelder;
+ for(let j=0;j<2;j++){const key='variante'+j;if(daten[key]&&(!Array.isArray(daten[key])||daten[key].length!==4||daten[key].some(n=>!Number.isInteger(n)||n<0||n>=10)))delete daten[key];for(let q=0;q<4;q++){const key='wald'+j+q;if(daten[key]!==undefined&&(!Number.isInteger(daten[key])||daten[key]<0||daten[key]>=10))delete daten[key]}}
  const merken=(k,v)=>{daten[k]=v;save('werkstatt.'+nr,JSON.stringify(daten));};
- stage.innerHTML='<article class="surface werkstatt"><h2>Farbwerkstatt</h2><label>Station wählen<select id="werkWahl"></select></label><h3 id="werkTitel"></h3><div id="werkInhalt"></div></article>';
+ stage.innerHTML='<article class="surface werkstatt"><h2>Farbwerkstatt</h2><label>Station wählen<select id="werkWahl"></select></label><p id="werkPosition" class="station-position"></p><h3 id="werkTitel" tabindex="-1"></h3><div id="werkInhalt"></div></article>';
  werkThemen.forEach((t,i)=>by('werkWahl').add(new Option(t,String(i))));by('werkWahl').value=String(nr);
  by('werkWahl').onchange=e=>{location.hash='farbwerkstatt?thema='+e.target.value;};
- by('werkTitel').textContent=werkThemen[nr];
+ by('werkTitel').textContent=werkThemen[nr];by('werkPosition').textContent='Station '+(nr+1)+' von '+werkThemen.length;
  const box=by('werkInhalt');
  function absatz(text){const p=document.createElement('p');p.textContent=text;box.append(p);return p;}
  function notiz(key,label){
@@ -95,10 +99,33 @@ function farbwerkstatt(){
  }else{
   neueWerkstation(nr,box,daten,merken,notiz);
  }
+ box.querySelectorAll('a[href="mischblatt.pdf"]').forEach(link=>{link.setAttribute('aria-haspopup','dialog');link.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();openMixSheet(nr,link)}});
  stationTeilen(box,nr);
  const nav=document.createElement('nav');nav.className='learning-bottom';nav.id='werkNavigation';nav.setAttribute('aria-label','Werkstattstationen am Seitenende');
  const prev=nr>0?'#farbwerkstatt?thema='+(nr-1):'#start';
  const next=nr<werkThemen.length-1?'#farbwerkstatt?thema='+(nr+1):'#lernpass';
  nav.innerHTML='<a href="'+prev+'">← Zurück: '+(nr>0?werkThemen[nr-1]:'Startseite')+'</a><span class="station-position">Station '+(nr+1)+' von '+werkThemen.length+'</span><a class="action-link" href="'+next+'">Weiter: '+(nr<werkThemen.length-1?werkThemen[nr+1]:'Lernpass')+' →</a>';
  box.after(nav);
+}
+
+/* Printable HTML fallback: no PDF viewer or new window is required. */
+function mixSheetMarkup(nr){
+ const deck=nr===6,light=nr===3;
+ const title=deck?'Wasser und Deckweiß':light?'Aufhellen und Trüben':'Meine Farb-Mischproben';
+ const rows=light?[['A · Orange mit Weiß','Reines Orange','Wenig Weiß','Mehr Weiß'],['B · Orange mit Blau','Reines Orange','Wenig Blau','Mehr Blau']]:deck?[['A · Mit Wasser verdünnt','Farbprobe A'],['B · Mit Deckweiß gemischt','Farbprobe B']]:[['A · Erste Mischung','Farbprobe A'],['B · Zweite Mischung','Farbprobe B']];
+ return '<div class="mixsheet-paper"><h2>'+title+'</h2><p>Name: _______________________ Datum: _____________</p><p>'+(deck?'Ziehe eine dunkle wasserfeste Linie durch beide Felder. Lass sie trocknen und male darüber.':light?'Male die Proben von links nach rechts. Verändere nur die Menge der Zugabe.':'Male die beiden Mischproben in die Felder und notiere deine Rezepte.')+'</p>'+rows.map(([label,...cells])=>'<section><h3>'+label+'</h3><div class="mixsheet-grid" style="--cells:'+cells.length+'">'+cells.map(x=>'<div><div class="mixsheet-cell"></div><p>'+x+'</p></div>').join('')+'</div><p>Rezept / Mengen: __________________________________________</p></section>').join('')+'<h3>Mein Vergleich</h3><p>Was hat sich verändert? Welche Probe passt zu meinem Ziel?</p><p class="mixsheet-line"></p><p class="mixsheet-line"></p><p class="mixsheet-line"></p></div>';
+}
+function openMixSheet(nr,trigger){
+ const dlg=document.createElement('dialog');dlg.className='mixsheet-dialog';dlg.setAttribute('aria-label','A4-Mischblatt');
+ dlg.innerHTML='<div class="dialog-closebar"><button type="button" autofocus>Schließen · zurück zur Station</button></div><div class="tools"><button id="mixsheetPrint" type="button">A4 drucken / als PDF speichern</button><a href="mischblatt.pdf" download="Mischblatt.pdf">Original-Mischblatt als PDF herunterladen</a></div><p>Die Vorschau lässt sich direkt aus der App drucken. Das Original-PDF bleibt zusätzlich verfügbar.</p>'+mixSheetMarkup(nr);
+ const close=()=>dlg.close();
+ dlg.querySelector('.dialog-closebar button').onclick=close;
+ dlg.onclose=()=>{dlg.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})};
+ dlg.querySelector('#mixsheetPrint').onclick=()=>{
+  document.querySelector('.print-sheet')?.remove();
+  const sheet=document.createElement('article');sheet.className='print-sheet mixsheet-print';sheet.innerHTML=mixSheetMarkup(nr);document.body.append(sheet);
+  // A modal dialog belongs to the top layer; close it before printing.
+  close();window.addEventListener('afterprint',()=>sheet.remove(),{once:true});window.print();
+ };
+ document.body.append(dlg);dlg.showModal();
 }

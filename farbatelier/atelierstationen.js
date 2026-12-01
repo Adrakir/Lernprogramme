@@ -68,6 +68,7 @@ function freieFelder(parent,daten,merken) {
    b.setAttribute('aria-label',(i||12)+' Uhr · '+(names[id]||'frei'));b.setAttribute('aria-pressed',String(von===i));
   });
  }
+ atelierKnopf(panel,'Freien Kreis leeren',()=>{belegt.fill(null);von=null;merken('freieFelder',[...belegt]);zeichne();status.textContent='Der freie Kreis ist leer.'});
  atelierKnopf(panel,'Meinen Kreis prüfen',()=>{
   const leer=belegt.filter(id=>id===null).length,falsch=belegt.findIndex((id,i)=>id!==null&&id!==i);
   if(falsch>=0){status.textContent='Schau bei '+(falsch||12)+' Uhr nach. Dort liegt '+names[belegt[falsch]]+'. Welche Farbe gehört zwischen '+names[(falsch+11)%12]+' und '+names[(falsch+1)%12]+'?'}
@@ -259,7 +260,7 @@ function plakatTest(box,daten,merken){
    if(folge.length===2){aktiv=false;merken('blickfolge',folge);ergebnis(folge)}
    else status.textContent='Tippe jetzt auf das, was dir als Zweites aufgefallen ist.';
   });
-  const ton=daten['farbe'+i]??i, groesse=daten['groesse'+i]??[2,1,0][i];
+  const ton=Number.isInteger(daten['farbe'+i])&&farben[daten['farbe'+i]]?daten['farbe'+i]:i, groesse=[0,1,2].includes(daten['groesse'+i])?daten['groesse'+i]:[2,1,0][i];
   function stelle(v){block.style.fontSize=['1rem','1.5rem','2.1rem'][v]}
   block.style.color=farben[ton][1];stelle(groesse);
   const feld=atelierElement(editor,'fieldset');atelierElement(feld,'legend',teile[i]);

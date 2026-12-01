@@ -206,6 +206,40 @@ def check_learning_regressions(page, base):
 
 
 
+def check_workshop_preview(page, base, engine):
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    pdf=page.request.get(base+"mischblatt.pdf")
+    assert pdf.ok and pdf.body().startswith(b"%PDF")
+    for nr in (3,6,8):
+        page.goto(base+"#farbwerkstatt?thema="+str(nr))
+        page.locator('#werkInhalt a[href="mischblatt.pdf"]').click()
+        dialog=page.locator(".mixsheet-dialog")
+        expect(dialog).to_be_visible()
+        expect(dialog.locator(".mixsheet-cell")).to_have_count(6 if nr==3 else 2)
+        expect(dialog.locator('a[download]')).to_have_attribute("href","mischblatt.pdf")
+        dialog.locator(".dialog-closebar button").click()
+        expect(dialog).to_have_count(0)
+        expect(page.locator("#werkWahl")).to_have_value(str(nr))
+        page.locator('#werkInhalt a[href="mischblatt.pdf"]').click()
+        page.evaluate("window.print=()=>{}")
+        page.locator("#mixsheetPrint").click()
+        expect(page.locator(".mixsheet-print .mixsheet-cell")).to_have_count(6 if nr==3 else 2)
+        if engine=="chromium":
+            doc=page.pdf(format="A4",margin={"top":"12mm","bottom":"12mm"})
+            assert len(re.findall(rb"/Type\s*/Page\b",doc))==1
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        expect(page.locator(".mixsheet-print")).to_have_count(0)
+    page.goto(base+"#farbwerkstatt?thema=2")
+    page.get_by_text("Frei legen und zwei Felder tauschen",exact=True).click()
+    page.get_by_role("button",name="Freien Kreis leeren").click()
+    expect(page.locator(".freier-kreis button")).to_have_count(12)
+    page.goto(base+"#farbkreis")
+    page.locator("#zoomWheel").click()
+    page.locator(".zoom-wheel .dialog-closebar button").click()
+    expect(page.locator(".zoom-wheel")).to_have_count(0)
+    assert not errors,errors
+
 def check_new_studio(page, base):
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -238,7 +272,8 @@ def check_new_studio(page, base):
     page.locator("#studioScene").select_option("1")
     expect(page.locator("#studioScenes")).to_contain_text("Getrübt")
     page.goto(base+"#kreistraining")
-    page.locator("#studioCirclePick").select_option("2")
+    page.locator("#studioCirclePick").select_option(label="3")
+    expect(page.locator("#studioCirclePick")).to_have_value("2")
     page.locator("#studioCircleCheck").click()
     expect(page.locator("#studioCircleFeedback")).to_contain_text("Richtig!")
     page.goto(base+"#malstudio")
@@ -529,6 +564,7 @@ if __name__=="__main__":
             print("Digitale Malaufträge: alle vier Wege auf drei Bildschirmgrößen geprüft.", flush=True)
             with browser.new_context(viewport={"width":390,"height":844}) as feedback_context:
                 check_student_feedback(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+                check_workshop_preview(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/",sys.argv[1])
                 check_new_studio(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
