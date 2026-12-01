@@ -126,7 +126,45 @@ function familyLessons() {
     + '<p class="family-next"><a href="#mischlabor">Mischrezepte im Mischlabor ausprobieren</a></p>';
 }
 
-const views={orangeprobe,farbwerkstatt,gruentafel:grueneTafel,gruenversuch:()=>gruenversuch(),beobachten:()=>beobachtungsbogen(),unterricht:()=>{unterricht();stage.insertAdjacentHTML('beforeend','<article class="surface"><h2>Farben im Unterricht vergleichen</h2><p><a href="#gruentafel">Zwei Grünrezepte an der Tafel</a></p><a href="#beobachten">Beobachtungsbogen öffnen</a></article>')},familie:()=>familie(),kreisstudio:()=>kreisStudio(),lernpass:()=>learningPass(),farbkreis:wheel,farbgruppen:()=>{stage.innerHTML=familyLessons()},mischlabor:()=>showPalette(0),komplementaerfarben:()=>showPalette(1),atelier:()=>{atelier();extendTasks()},quiz:()=>quiz(),lernweg:()=>guided(),praxis:()=>practice(),bildaufgabe:()=>picture()};
+
+/* Fehlerdetektiv: visuelle Diagnoseaufgaben, ohne Änderungen am Lernstand. */
+function farbDetektiv(){
+ const cases=[
+ {claim:'„Orange ist eine Grundfarbe.“',colors:[2],answers:['Orange ist eine Primärfarbe.','Orange ist eine Sekundärfarbe.','Orange ist eine Tertiärfarbe.'],correct:1,hint:'Welche zwei Grundfarben ergeben Orange?',why:'Gelb und Rot ergeben Orange. Deshalb gehört Orange zu den Sekundärfarben.',visual:[0,4,2]},
+ {claim:'„Gelb-Orange gehört zu den Sekundärfarben.“',colors:[1],answers:['Richtig, es ist eine Sekundärfarbe.','Es ist eine Grundfarbe.','Es ist eine Tertiärfarbe.'],correct:2,hint:'Gelb-Orange liegt zwischen Gelb und Orange.',why:'Eine Grundfarbe und ihre benachbarte Sekundärfarbe ergeben eine Tertiärfarbe.',visual:[0,2,1]},
+ {claim:'„Die Gegenfarbe von Orange ist Grün.“',colors:[2,10],answers:['Die Gegenfarbe ist Blau.','Die Gegenfarbe ist Grün.','Die Gegenfarbe ist Gelb.'],correct:0,hint:'Zähle im zwölfteiligen Farbkreis sechs Felder weiter.',why:'Orange und Blau liegen einander genau gegenüber. Grün ist die Gegenfarbe von Rot.',opposites:[2,8]},
+ {claim:'„Blau neben Orange wirkt genauso wie Blau in Orange.“',colors:[8,2],answers:['Beides ergibt eine neue Grundfarbe.','Nebeneinander entsteht Kontrast; gemischt wird Orange meist weniger bunt.','Orange wird in beiden Fällen heller.'],correct:1,hint:'Unterscheide zwei getrennte Farbflächen von einer Mischung auf der Palette.',why:'Nebeneinander bleiben beide Farben erhalten. Beim Mischen mit der Gegenfarbe kann die Buntheit abnehmen. Das Ergebnis hängt von den Pigmenten ab.',compare:true},
+ {claim:'„Weiß und Wasser hellen Malfarbe auf genau dieselbe Weise auf.“',colors:[8],answers:['Wasser verdünnt; Weiß verändert den Farbton und meist die Deckkraft.','Wasser ist eine weiße Grundfarbe.','Weiß und Wasser sind immer austauschbar.'],correct:0,hint:'Denke an lasierende Farbe auf weißem Papier und an Deckweiß.',why:'Verdünnte Farbe kann den hellen Papiergrund stärker durchscheinen lassen. Weißpigment verändert die Mischung selbst. Bei unterschiedlichen Malfarben kann die Wirkung variieren.',white:true},
+ {claim:'„Ein warmes und ein kaltes Blau sind unmöglich.“',colors:[7,9],answers:['Jedes Blau wirkt immer gleich warm.','Blau-Grün und Blau-Violett sind dieselbe Farbe.','Die Wirkung hängt auch von benachbarten Farben ab.'],correct:2,hint:'Vergleiche die Farbtöne und ihre Umgebung; Wärme ist keine gemessene Temperatur.',why:'Kalt und warm beschreiben die wahrgenommene Wirkung von Farben. Ein Blau kann neben einem anderen Blau vergleichsweise wärmer oder kühler wirken.',context:true}
+ ];
+ let n=0,first=0,wrong=false,solved=false;
+ stage.innerHTML='<article class="surface" id="fdPanel"><div class="eyebrow">VERSTEHEN STATT RATEN</div><h2>Farb-Fehlerdetektiv</h2><p>Sechs Aussagen aus dem Kunstunterricht. Entdecke den Denkfehler, prüfe deine Antwort und lies die Begründung.</p><div id="fdTask"></div><p id="fdFeedback" role="status" aria-live="polite"></p><div class="tools"><button type="button" id="fdHint">Tipp anzeigen</button><button type="button" id="fdNext" hidden>Weiter</button></div><p><a href="#farbgruppen">Farbgruppen nachlesen</a> · <a href="#farbkreis">Farbkreis öffnen</a> · <a href="#mischlabor">Im Mischlabor ausprobieren</a></p></article>';
+ const task=by('fdTask'), feedback=by('fdFeedback'), next=by('fdNext'), hint=by('fdHint');
+ function show(){
+  solved=false;wrong=false;feedback.textContent='';hint.hidden=false;next.hidden=true;
+  const c=cases[n];
+  task.innerHTML='<p><strong>Fall '+(n+1)+' von '+cases.length+'</strong></p><progress max="'+cases.length+'" value="'+n+'" aria-label="Gelöste Fälle"></progress><h3 id="fdClaim" tabindex="-1">'+c.claim+'</h3><div class="primaries">'+c.colors.map(dot).join('')+'</div><div class="tools" role="group" aria-labelledby="fdClaim" style="display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem">'+c.answers.map((a,i)=>'<button type="button" data-fd-answer="'+i+'" style="white-space:normal;text-align:left">'+a+'</button>').join('')+'</div><div id="fdVisual"></div>';
+  task.querySelectorAll('[data-fd-answer]').forEach(button=>button.onclick=()=>{
+   if(solved)return;
+   if(Number(button.dataset.fdAnswer)!==c.correct){wrong=true;button.disabled=true;feedback.textContent='Noch nicht richtig. '+c.hint;return;}
+   solved=true;if(!wrong)first++;feedback.textContent='Richtig! '+c.why;hint.hidden=true;next.hidden=false;next.textContent=n===cases.length-1?'Auswertung':'Nächster Fall';
+   task.querySelector('progress').value=n+1;
+   task.querySelectorAll('[data-fd-answer]').forEach(b=>b.disabled=true);
+   const v=by('fdVisual');
+   if(c.visual)v.innerHTML='<div class="primaries" aria-label="Mischrezept">'+dot(c.visual[0])+' + '+dot(c.visual[1])+' = '+dot(c.visual[2])+'</div>';
+   if(c.opposites){const slices=names.map((name,i)=>{const a=-105+30*i,b=a+30;return '<path fill="'+hex[i]+'" opacity="'+(c.opposites.includes(i)?1:.28)+'" stroke="var(--card)" stroke-width="3" d="M '+point(156,a)+' A 156 156 0 0 1 '+point(156,b)+' L '+point(85,b)+' A 85 85 0 0 0 '+point(85,a)+' Z"/>'}).join('');v.innerHTML='<svg viewBox="0 0 360 360" role="img" aria-label="Orange und Blau liegen sechs Felder auseinander" style="display:block;width:100%;max-width:16rem">'+slices+'<line x1="'+point(120,-30).split(' ')[0]+'" y1="'+point(120,-30).split(' ')[1]+'" x2="'+point(120,150).split(' ')[0]+'" y2="'+point(120,150).split(' ')[1]+'" stroke="var(--ink)" stroke-width="5"/></svg>';}
+   if(c.compare)v.innerHTML='<div class="swatch-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><figure><i style="background:linear-gradient(90deg,'+hex[8]+' 50%,'+hex[2]+' 50%)"></i><figcaption>Blau neben Orange</figcaption></figure><figure><i style="background:#a48469"></i><figcaption>Beispiel für einen getrübten Mischton</figcaption></figure></div>';
+   if(c.white)v.innerHTML='<p class="note">Papierexperiment: Male eine verdünnte blaue Fläche und daneben Blau mit Deckweiß. Vergleiche nach dem Trocknen.</p>';
+   if(c.context)v.innerHTML='<div class="star-pair">'+[hex[0],hex[6]].map(bg=>'<figure><svg viewBox="0 0 160 90" role="img" aria-label="Identisches Blau auf '+(bg===hex[0]?'gelbem':'violettem')+' Grund"><rect width="160" height="90" fill="'+bg+'"/><rect x="50" y="20" width="60" height="50" fill="'+hex[8]+'"/></svg><figcaption>Dasselbe Blau</figcaption></figure>').join('')+'</div>';
+   next.focus();
+  });
+ }
+ hint.onclick=()=>{wrong=true;feedback.textContent='Tipp: '+cases[n].hint;};
+ next.onclick=()=>{if(!solved)return;n++;if(n<cases.length){show();by('fdClaim').focus();return;}task.innerHTML='<h3 tabindex="-1" id="fdFinish">Alle sechs Denkfehler gelöst!</h3><p>Ohne Tipp und beim ersten Versuch: '+first+' von '+cases.length+'.</p><p>Erkläre einen Fall mit eigenen Worten oder probiere ihn mit dem Malkasten aus.</p><button type="button" id="fdRestart">Noch einmal üben</button>';feedback.textContent='';next.hidden=true;hint.hidden=true;by('fdRestart').onclick=farbDetektiv;by('fdFinish').focus();};
+ show();
+}
+
+const views={farbdetektiv:farbDetektiv,orangeprobe,farbwerkstatt,gruentafel:grueneTafel,gruenversuch:()=>gruenversuch(),beobachten:()=>beobachtungsbogen(),unterricht:()=>{unterricht();stage.insertAdjacentHTML('beforeend','<article class="surface"><h2>Farben im Unterricht vergleichen</h2><p><a href="#gruentafel">Zwei Grünrezepte an der Tafel</a></p><a href="#beobachten">Beobachtungsbogen öffnen</a></article>')},familie:()=>familie(),kreisstudio:()=>kreisStudio(),lernpass:()=>learningPass(),farbkreis:wheel,farbgruppen:()=>{stage.innerHTML=familyLessons()},mischlabor:()=>showPalette(0),komplementaerfarben:()=>showPalette(1),atelier:()=>{atelier();extendTasks()},quiz:()=>quiz(),lernweg:()=>guided(),praxis:()=>practice(),bildaufgabe:()=>picture()};
 function route(){const key=location.hash.slice(1).split("?")[0],selected=Object.hasOwn(views,key)?key:key==='start'||!key?'start':'farbkreis';
  const home=selected==='start';by('startHub').hidden=!home;by('backHome').hidden=home;by('areaMenu').open=false;stage.hidden=home;
 document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});document.body.classList.toggle('at-home',home||selected==='farbkreis');refreshResume();window.speechSynthesis?.cancel();if(home){stage.replaceChildren()}else{views[selected]();attachReaders();guideBanner()}}

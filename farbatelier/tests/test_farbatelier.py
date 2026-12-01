@@ -46,6 +46,21 @@ class FarbatelierTest(unittest.TestCase):
         self.visit("lernpass", "importSample")
         self.assertIn("75 % Orange + 25 % Blau · Mein Vergleich", self.el("reportSamples").text)
 
+    def test_farbdetektiv_feedback_and_restart(self):
+        self.visit("farbdetektiv", "fdClaim")
+        self.el("fdHint").click()
+        self.assertIn("Tipp:", self.el("fdFeedback").text)
+        self.browser.find_element(By.CSS_SELECTOR, '[data-fd-answer="0"]').click()
+        self.assertIn("Noch nicht richtig", self.el("fdFeedback").text)
+        for answer in [1, 2, 0, 1, 0, 2]:
+            self.browser.find_element(By.CSS_SELECTOR, '[data-fd-answer="%s"]' % answer).click()
+            self.assertIn("Richtig!", self.el("fdFeedback").text)
+            self.el("fdNext").click()
+        self.assertIn("5 von 6", self.el("fdTask").text)
+        self.el("fdRestart").click()
+        self.assertIn("Fall 1 von 6", self.el("fdTask").text)
+        self.assertFalse(self.el("fdNext").is_displayed())
+
     def test_guest_isolation(self):
         self.visit("lernpass", "plan")
         self.el("plan").send_keys("Persönliche Frage")
