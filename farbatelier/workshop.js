@@ -172,7 +172,7 @@ function practice(){
  by('pOverview').onclick=()=>{resumePractice=true;practiceHub()};
  by('verify').onclick=()=>{
   const selected=i===1?[]:run.values[i],hit=selected.filter(j=>targets.includes(j)),wrong=selected.filter(j=>!targets.includes(j));
-  if(i!==1&&!selected.length){by('verdict').textContent='Wähle zuerst eine Farbe im Kreis oder in der Liste. Danach kannst du deine Auswahl prüfen.';return}
+  if(i!==1&&!selected.length){exerciseFeedback(by('verdict'),'hint');by('verdict').textContent='Wähle zuerst eine Farbe im Kreis oder in der Liste. Danach kannst du deine Auswahl prüfen.';return}
   const correct=i===1?run.values[i]===v.ratio:hit.length===targets.length&&!wrong.length;
   let message='';
   if(correct)message=i===1?'Genau. Deine vier gleich großen Portionen ergeben '+v.ratio+' % '+names[b]+'.':'Richtig: '+targets.map(j=>names[j]).join(', ')+'.';
@@ -180,7 +180,7 @@ function practice(){
    message=(hit.length?'Schon gefunden: '+hit.map(j=>names[j]).join(', ')+'. ':'')+(wrong.length?'Überprüfe '+names[wrong[0]]+': Das ist eine '+group(wrong[0])+'. ':'');
    if(hit.length<targets.length){const missing=targets.find(j=>!hit.includes(j));message+=v.family===2?'Welche Farbe entsteht aus '+names[(missing+10)%12]+' und '+names[(missing+2)%12]+'?':'Suche auch die Grundfarbe zwischen '+names[(missing+11)%12]+' und '+names[(missing+1)%12]+'.'}
   }else message=i===1?'Überlege: Wie viel Prozent ist eine von vier Portionen? Nutze die Einzelschritte.':'Diese Auswahl passt noch nicht. Suche auf der anderen Kreishälfte oder öffne einen Hinweis.';
-  by('verdict').textContent=message;
+  exerciseFeedback(by('verdict'),correct?'correct':'wrong');by('verdict').textContent=message;
   if(!correct && i===1 && run.values[i]===100-v.ratio)by('verdict').textContent='Die beiden Mengen sind vertauscht. Der Regler gibt den Anteil '+names[b]+' an.';
   if(!correct){const answer=JSON.stringify(run.values[i]);if(answer!==lastError){run.errors[i]++;lastError=answer;keepRun()}return}
   run.done[i]=true;save('practical'+i,'1');keepRun();

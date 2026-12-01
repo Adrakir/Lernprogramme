@@ -2,6 +2,8 @@
 const by=id=>document.getElementById(id),stage=by('stage');
 const options=(values,i)=>values.map((name,j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+name+'</option>').join('');
 document.body.classList.toggle('dark',read('theme')==='dark');
+function exerciseFeedback(el,state){if(el)el.dataset.feedback=state;}
+function exerciseChoice(el,state){if(el)el.dataset.answerState=state;}
 function themeState(){by('theme').setAttribute('aria-pressed',String(document.body.classList.contains('dark')))}
 themeState();by('theme').onclick=()=>{document.body.classList.toggle('dark');themeState();save('theme',document.body.classList.contains('dark')?'dark':'light')};
 let chosen=2;
@@ -176,11 +178,11 @@ function farbDetektiv(){
  function show(){
   solved=false;wrong=false;feedback.textContent='';hint.hidden=false;next.hidden=true;
   const c=cases[n];
-  task.innerHTML='<p><strong>Fall '+(n+1)+' von '+cases.length+'</strong></p><progress max="'+cases.length+'" value="'+n+'" aria-label="Gelöste Fälle"></progress><h3 id="fdClaim" tabindex="-1">'+c.claim+'</h3><div class="primaries">'+c.colors.map(dot).join('')+'</div><div class="tools" role="group" aria-labelledby="fdClaim" style="display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem">'+c.answers.map((a,i)=>'<button type="button" data-fd-answer="'+i+'" style="white-space:normal;text-align:left">'+a+'</button>').join('')+'</div><div id="fdVisual"></div>';
+  task.innerHTML='<p><strong>Fall '+(n+1)+' von '+cases.length+'</strong></p><progress max="'+cases.length+'" value="'+n+'" aria-label="Gelöste Fälle"></progress><h3 id="fdClaim" tabindex="-1">'+c.claim+'</h3><div class="primaries">'+c.colors.map(dot).join('')+'</div><p class="answer-instruction">Wähle deine Antwort:</p><div class="tools exercise-answers" role="group" aria-labelledby="fdClaim" style="display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem">'+c.answers.map((a,i)=>'<button type="button" data-fd-answer="'+i+'" style="white-space:normal;text-align:left">'+a+'</button>').join('')+'</div><div id="fdVisual"></div>';
   task.querySelectorAll('[data-fd-answer]').forEach(button=>button.onclick=()=>{
    if(solved)return;
-   if(Number(button.dataset.fdAnswer)!==c.correct){wrong=true;button.disabled=true;feedback.textContent='Noch nicht richtig. '+c.hint;return;}
-   solved=true;if(!wrong)first++;feedback.textContent='Richtig! '+c.why;hint.hidden=true;next.hidden=false;next.textContent=n===cases.length-1?'Auswertung':'Nächster Fall';
+   if(Number(button.dataset.fdAnswer)!==c.correct){wrong=true;button.disabled=true;exerciseChoice(button,'wrong');exerciseFeedback(feedback,'wrong');feedback.textContent='Noch nicht richtig. '+c.hint;return;}
+   solved=true;if(!wrong)first++;exerciseChoice(button,'correct');exerciseFeedback(feedback,'correct');feedback.textContent='Richtig! '+c.why;hint.hidden=true;next.hidden=false;next.textContent=n===cases.length-1?'Auswertung':'Nächster Fall';
    task.querySelector('progress').value=n+1;
    task.querySelectorAll('[data-fd-answer]').forEach(b=>b.disabled=true);
    const v=by('fdVisual');
@@ -192,7 +194,7 @@ function farbDetektiv(){
    next.focus();
   });
  }
- hint.onclick=()=>{wrong=true;feedback.textContent='Tipp: '+cases[n].hint;};
+ hint.onclick=()=>{wrong=true;exerciseFeedback(feedback,'hint');feedback.textContent='Tipp: '+cases[n].hint;};
  next.onclick=()=>{if(!solved)return;n++;if(n<cases.length){show();by('fdClaim').focus();return;}task.innerHTML='<h3 tabindex="-1" id="fdFinish">Alle sechs Denkfehler gelöst!</h3><p>Ohne Tipp und beim ersten Versuch: '+first+' von '+cases.length+'.</p><p>Erkläre einen Fall mit eigenen Worten oder probiere ihn mit dem Malkasten aus.</p><button type="button" id="fdRestart">Noch einmal üben</button>';feedback.textContent='';next.hidden=true;hint.hidden=true;by('fdRestart').onclick=farbDetektiv;by('fdFinish').focus();};
  show();
 }

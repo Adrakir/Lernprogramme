@@ -129,3 +129,25 @@ body:not(.at-home) #resumeCard {display:none}
 .mixsheet-cell.sheet-water{background:linear-gradient(var(--sheet-tone),var(--sheet-tone)),linear-gradient(transparent 46%,#222 46%,#222 54%,transparent 54%);background-color:#fff}
 .mixsheet-print .mixsheet-cell{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 @media print{.mixsheet-print .sheet-printed-recipe{font-size:9pt;line-height:1.15}.mixsheet-print .sheet-printed-observation{white-space:pre-wrap;overflow-wrap:anywhere}.mixsheet-print:has(.sheet-printed-recipe) .mixsheet-cell{height:27mm}.mixsheet-print .mixsheet-paper{font-size:10pt}.mixsheet-print .mixsheet-paper p{margin:2mm 0}}
+
+/* Accessible answer cards and feedback, scoped to exercises. */
+body{--answer-bg:#eef2ff;--answer-border:#5b66a8;--answer-ink:#222b54;--answer-ok:#e4f5e9;--answer-ok-ink:#18552c;--answer-ok-border:#267743;--answer-wrong:#fff0eb;--answer-wrong-ink:#842b21;--answer-wrong-border:#b84836;--answer-hint:#fff4d9;--answer-hint-ink:#654500;--answer-hint-border:#9a6b0a}
+body.dark{--answer-bg:#303b59;--answer-border:#a4b7f4;--answer-ink:#f3f5ff;--answer-ok:#203e30;--answer-ok-ink:#b8f5c6;--answer-ok-border:#86d99a;--answer-wrong:#462b2c;--answer-wrong-ink:#ffd4cd;--answer-wrong-border:#f4a69a;--answer-hint:#44391e;--answer-hint-ink:#ffebaf;--answer-hint-border:#e5c46c}
+.answer-instruction{font-weight:750;margin:1.1rem 0 .4rem;color:var(--ink)}
+.exercise-answers{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;margin:.5rem 0 1rem}
+.exercise-answers button{display:block;width:100%;min-height:52px;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:.8rem 1rem;font-weight:650;font-size:1.02em;line-height:1.45;background:var(--answer-bg);color:var(--answer-ink);border:2px solid var(--answer-border);border-radius:11px}
+.exercise-answers button:disabled{opacity:1;cursor:default}
+.exercise-answers button[data-answer-state=neutral]:disabled{background:var(--card);color:var(--sub);border-color:var(--line)}
+.exercise-answers button[data-answer-state=correct],.exercise-review[data-feedback=correct]{background:var(--answer-ok);color:var(--answer-ok-ink);border-color:var(--answer-ok-border)}
+.exercise-answers button[data-answer-state=wrong],.exercise-review[data-feedback=wrong]{background:var(--answer-wrong);color:var(--answer-wrong-ink);border-color:var(--answer-wrong-border)}
+.exercise-answers button[data-answer-state=selected]{background:var(--answer-bg);color:var(--answer-ink);border:3px solid var(--answer-border)}
+.exercise-answers button[data-answer-state=correct]::after{content:" ✓";font-weight:800}
+.exercise-answers button[data-answer-state=wrong]::after{content:" ×";font-weight:800}
+#feedback[data-feedback]:not(:empty),#verdict[data-feedback]:not(:empty),#fdFeedback[data-feedback]:not(:empty),#studioFeedback[data-feedback]:not(:empty),#studioCircleFeedback[data-feedback]:not(:empty),.exercise-review{margin:1rem 0;padding:.85rem 1rem;border:1px solid var(--answer-border);border-inline-start-width:5px;border-radius:10px;background:var(--answer-bg);color:var(--answer-ink);font-weight:600;overflow-wrap:anywhere}
+:is(#feedback,#verdict,#fdFeedback,#studioFeedback,#studioCircleFeedback,.exercise-review)[data-feedback=correct]:not(:empty){background:var(--answer-ok);color:var(--answer-ok-ink);border-color:var(--answer-ok-border)}
+:is(#feedback,#verdict,#fdFeedback,#studioFeedback,#studioCircleFeedback,.exercise-review)[data-feedback=wrong]:not(:empty){background:var(--answer-wrong);color:var(--answer-wrong-ink);border-color:var(--answer-wrong-border)}
+:is(#feedback,#verdict,#fdFeedback,#studioFeedback,#studioCircleFeedback)[data-feedback=hint]:not(:empty){background:var(--answer-hint);color:var(--answer-hint-ink);border-color:var(--answer-hint-border)}
+#feedback .note{background:transparent;color:inherit;padding:0;margin:0 0 .5rem}
+#feedback .read-tools{margin-inline-end:.5rem}
+.pick-grid label{border:2px solid var(--answer-border);background:var(--answer-bg);color:var(--answer-ink);min-height:44px;display:flex;align-items:center;gap:.45rem;font-weight:650}
+.pick-grid label:has(input:checked){outline:2px solid var(--answer-border);outline-offset:1px}

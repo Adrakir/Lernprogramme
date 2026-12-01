@@ -275,6 +275,35 @@ def check_workshop_preview(page, base, engine):
     expect(page.locator(".zoom-wheel")).to_have_count(0)
     assert not errors,errors
 
+def check_answer_design(page, base):
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base+"#lerntraining?thema=1")
+    page.locator("#studioStart").click()
+    choice=page.locator('[data-studio-answer="0"]')
+    expect(choice).to_have_css("border-top-width","2px")
+    page.locator("#studioHint").click()
+    expect(page.locator("#studioFeedback")).to_have_attribute("data-feedback","hint")
+    choice.click()
+    expect(page.locator("#studioFeedback")).to_have_attribute("data-feedback","wrong")
+    expect(page.locator('[data-studio-answer="1"]')).to_have_attribute("data-answer-state","correct")
+    expect(choice).to_have_attribute("data-answer-state","wrong")
+    page.locator("#theme").click()
+    expect(choice).to_have_css("background-color","rgb(70, 43, 44)")
+    page.locator("#theme").click()
+    page.goto(base+"#probekunst")
+    page.locator("#studioStart").click()
+    page.locator('[data-studio-answer="0"]').click()
+    expect(page.locator("#studioFeedback")).to_have_attribute("data-feedback","selected")
+    expect(page.locator('[data-answer-state="correct"]')).to_have_count(0)
+    page.goto(base+"#farbdetektiv")
+    page.locator('[data-fd-answer="0"]').click()
+    expect(page.locator("#fdFeedback")).to_have_attribute("data-feedback","wrong")
+    page.locator('[data-fd-answer="1"]').click()
+    expect(page.locator("#fdFeedback")).to_have_attribute("data-feedback","correct")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    assert not errors,errors
+
 def check_new_studio(page, base):
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -602,6 +631,7 @@ if __name__=="__main__":
                 check_workshop_preview(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/",sys.argv[1])
                 check_interactive_sheet(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/",sys.argv[1])
                 check_new_studio(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+                check_answer_design(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
             for width in (390,1366):

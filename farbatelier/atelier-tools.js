@@ -256,14 +256,17 @@ function quiz(){
  by('again').onclick=newQuiz;attachReaders();return;
  }
  const [q,choices,ok,why]=questions[i],done=attempt.final[i]!==undefined;
- stage.innerHTML='<article class="surface"><p class="eyebrow">WISSENSCHECK · FRAGE '+(i+1)+' VON 10</p><h2>'+q+'</h2>'+reader(q+' '+choices.join('. '))+'<div class="choices">'+choices.map((s,n)=>'<button data-choice="'+n+'" '+(done?'disabled':'')+'>'+s+'</button>').join('')+'</div><div role="status" id="feedback"></div><p><a href="#praxis">Praktische Aufgaben am Farbkreis und Mischregler</a></p></article>';
+ stage.innerHTML='<article class="surface"><p class="eyebrow">WISSENSCHECK · FRAGE '+(i+1)+' VON 10</p><h2>'+q+'</h2>'+reader(q+' '+choices.join('. '))+'<p class="answer-instruction">Wähle deine Antwort:</p><div class="choices exercise-answers">'+choices.map((s,n)=>'<button data-choice="'+n+'" '+(done?'disabled':'')+'>'+s+'</button>').join('')+'</div><div role="status" id="feedback"></div><p><a href="#praxis">Praktische Aufgaben am Farbkreis und Mischregler</a></p></article>';
  function solved(){
- stage.querySelectorAll('[data-choice]').forEach(el=>el.disabled=true);
+ stage.querySelectorAll('[data-choice]').forEach(el=>{el.disabled=true;const n=+el.dataset.choice;exerciseChoice(el,n===ok?'correct':n===attempt.final[i]?'wrong':'neutral')});
+ exerciseFeedback(by('feedback'),attempt.final[i]===ok?'correct':'wrong');
  const result=(attempt.final[i]===ok?'Richtig! ':'Richtig ist: '+choices[ok]+'. ')+why;
  by('feedback').innerHTML='<p class="note">'+result+'</p>'+reader(result)+'<button class="primary" id="next">'+(i===9?'Auswertung ansehen':'Nächste Frage')+'</button>';
  by('next').onclick=()=>{attempt.index++;attempt.retry=null;persist();quiz();stage.querySelector('h2').setAttribute('tabindex','-1');stage.querySelector('h2').focus()};
  }
  function hint(){
+ exerciseFeedback(by('feedback'),'hint');
+ stage.querySelectorAll('[data-choice]').forEach(el=>exerciseChoice(el,+el.dataset.choice===attempt.first[i]?'wrong':'neutral'));
  by('feedback').innerHTML='<p class="note">Versuche es noch einmal. '+hints[i]+'</p>'+reader(hints[i])+'<button id="solution">Lösung ansehen</button>';
  by('solution').onclick=()=>{attempt.final[i]=attempt.first[i];attempt.retry=null;persist();solved();by('next').focus()};
  }

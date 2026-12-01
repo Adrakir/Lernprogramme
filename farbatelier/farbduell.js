@@ -35,7 +35,7 @@ function question(){
  const item=deck[round],ready=votes.length===teams.length;
  const answers=item.a.map((a,i)=>'<button data-i="'+i+'" aria-label="'+letters[i]+' · '+a+'"><b style="--c:'+colors[i]+'">'+letters[i]+'</b>'+(item.pairs?duellMotiv(item.motif,item.pairs[i]):a)+'</button>').join('');
  show('<section class="panel"><div class="row"><span class="k">'+(training?'Übungsfrage ':'Frage ')+(round+1)+' von '+deck.length+'</span><button class="plain" id="leave">Runde beenden</button></div><progress aria-label="Beantwortete Fragen" value="'+round+'" max="'+deck.length+'"></progress><h2>'+item.q+'</h2>'+
- (ready?'<p>Alle Teams haben gewählt.</p><button class="go" id="reveal">Lösung aufdecken</button>':'<p class="muted">'+(solo?'Wähle deine Antwort.':teams[votes.length]+' · Antwort eintragen')+'</p><div class="answers">'+answers+'</div>'+
+ (ready?'<p>Alle Teams haben gewählt.</p><button class="go" id="reveal">Lösung aufdecken</button>':'<p class="muted">'+(solo?'Wähle deine Antwort.':teams[votes.length]+' · Antwort eintragen')+'</p><p class="answer-instruction">Antwortmöglichkeiten</p><div class="answers">'+answers+'</div>'+
  (item.pairs?'<details><summary>Bildbeschreibungen</summary><ol type="A">'+item.a.map(a=>'<li>'+a+'</li>').join('')+'</ol></details>':''))+
  (!solo&&votes.length?'<button class="plain" id="revise">Eingabe von '+teams[votes.length-1]+' berichtigen</button>':'')+'</section>');
  button('leave',()=>{if(confirm('Runde beenden und zur Spielauswahl zurückkehren?'))home()});
@@ -60,7 +60,7 @@ function transfer(){
 }
 function finish(){
  const max=Math.max(...scores),winners=teams.filter((_,i)=>scores[i]===max),extra=transfer();
- show('<section class="hero"><span class="k">'+(training?'Übungsrunde':'Rundenergebnis')+'</span><h2>'+(solo?scores[0]+' von '+deck.length+' richtig':winners.length>1?'Gleichstand!':winners[0]+' gewinnt!')+'</h2></section><section class="panel">'+(solo?'':teams.map((name,i)=>'<p><strong>'+name+'</strong> · '+scores[i]+' von '+deck.length+' Punkten</p>').join(''))+(missed.length?'<details><summary>Diese '+missed.length+' Fragen noch einmal ansehen</summary><ol class="review">'+missed.map(item=>'<li>'+item.q+'<span><strong>'+item.a[item.k]+'</strong></span>'+item.why+'</li>').join('')+'</ol></details>':'<p>Alle Fragen richtig beantwortet!</p>')+(extra.length?'<button class="go" id="practice">Ähnliche Aufgaben üben ('+extra.length+')</button> ':'')+'<button id="again">Neue Runde</button></section>');
+ show('<section class="hero"><span class="k">'+(training?'Übungsrunde':'Rundenergebnis')+'</span><h2>'+(solo?scores[0]+' von '+deck.length+' richtig':winners.length>1?'Gleichstand!':winners[0]+' gewinnt!')+'</h2></section><section class="panel">'+(solo?'':teams.map((name,i)=>'<p><strong>'+name+'</strong> · '+scores[i]+' von '+deck.length+' Punkten</p>').join(''))+(missed.length?'<details><summary>Diese '+missed.length+' Fragen noch einmal ansehen</summary><ol class="review">'+missed.map(item=>'<li class="duell-review">'+item.q+'<span><strong>'+item.a[item.k]+'</strong></span>'+item.why+'</li>').join('')+'</ol></details>':'<p>Alle Fragen richtig beantwortet!</p>')+(extra.length?'<button class="go" id="practice">Ähnliche Aufgaben üben ('+extra.length+')</button> ':'')+'<button id="again">Neue Runde</button></section>');
  if(extra.length)button('practice',()=>start(teams.length,extra,true));button('again',home);
 }
 home();
