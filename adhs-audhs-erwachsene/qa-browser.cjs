@@ -154,6 +154,46 @@ async function main(){
    assert.deepEqual(x.errors,[]);
   }finally{await close(x)}
  });
+ await run("Zusammenführung: beide Fragebögen setzen an gespeicherter Stelle fort",async()=>{
+  const x=await open(browser,"uebungstest.html");const p=x.page;try{
+   await p.locator("#next").click();
+   await p.locator("#next").click();
+   await p.locator("#pauseHere").click();
+   assert.match(await p.locator("#pauseNote").innerText(),/Gesichert/);
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("neurokompass.exercise.v1")).data.index),2);
+   assert.equal(await p.evaluate(()=>Number.isFinite(JSON.parse(localStorage.getItem("neurokompass.exercise.v1")).updatedAt)),true);
+   await p.reload();
+   assert.match(await p.locator("#qLabel").innerText(),/3 VON 18/);
+   await p.goto(url("vertiefung.html"));
+   await p.locator("#start").click();
+   await p.locator("#next").click();
+   await p.locator("#pauseHere").click();
+   assert.match(await p.locator("#question-status").innerText(),/Frage 2 von 100 gesichert/);
+   assert.equal(await p.evaluate(()=>Number.isFinite(JSON.parse(localStorage.getItem("neurokompass.vertiefung100.v1")).updatedAt)),true);
+   await p.reload();
+   assert.match(await p.locator("#progress-number").innerText(),/Frage 2 von 100/);
+   assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
+ await run("Zusammenführung: ausgewählte Angaben in Gesprächshilfe übernehmen",async()=>{
+  const x=await open(browser,"index.html");const p=x.page;try{
+   await p.locator('.nav[data-view="asrs"]').click();
+   for(let i=0;i<6;i++)await p.locator('label[for="asrs_'+i+'_4"]').click();
+   await p.locator('.nav[data-view="results"]').click();
+   assert.equal(await p.locator("#shortResult li").count(),3);
+   await p.locator("#results details").first().locator("summary").click();
+   await p.locator("#takeScore").check();
+   await p.locator("#visitExample").fill("Termine werden oft vergessen.");
+   await p.locator("#takeQuestion").fill("Welche Abklärung ist sinnvoll?");
+   await p.locator("#toVisit").click();
+   await p.waitForURL("**/arztgespraech.html#auswahl");
+   assert.match(await p.locator("#adhd").inputValue(),/ASRS v1\.1: 6 von 6/);
+   assert.match(await p.locator("#daily").inputValue(),/Termine werden oft vergessen/);
+   assert.match(await p.locator("#request").inputValue(),/Welche Abklärung ist sinnvoll/);
+   assert.equal(await p.locator("#memorySelf").count(),1);
+   assert.deepEqual(x.errors,[]);
+  }finally{await close(x)}
+ });
  await run("Alltag: Kurzfragen, Tagebuch und freiwilliges Speichern",async()=>{
   const x=await open(browser,"alltag.html");const p=x.page;try{
    assert.equal(await p.locator("#shortQuestions select").count(),10);

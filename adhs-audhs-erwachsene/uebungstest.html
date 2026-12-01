@@ -77,7 +77,7 @@ html[data-calm="true"] .media-feature,html[data-calm="true"] .visual-preview,htm
 <div class="row"><span class="smallcaps" id="qLabel">Alltagsthema 1/18</span><strong id="progressNumber">0 von 41 beantwortet</strong></div>
 <div class="meter" aria-label="Fortschritt"><div id="progressBar" style="width:0"></div></div>
 <div id="question" aria-live="polite"></div>
-<div class="buttons"><button id="prev" class="btn secondary" type="button">← Zurück</button><button id="next" class="btn" type="button">Weiter →</button><button id="review" class="btn secondary" type="button">Auswertung ansehen</button></div>
+<div class="buttons"><button id="prev" class="btn secondary" type="button">← Zurück</button><button id="next" class="btn" type="button">Weiter →</button><button id="pauseHere" class="btn secondary" type="button">Pause · auf diesem Gerät sichern</button><span id="pauseNote" role="status"></span><button id="review" class="btn secondary" type="button">Auswertung ansehen</button></div>
 </section>
 <section class="card"><h2>Weitere Fragen für eine ausführliche Anamnese</h2><p>Dieser 41-Fragen-Übungstest bleibt für sich auswertbar. Wer detailliertere Angaben zu autistischen Merkmalen, Kindheit, familiärer Vorgeschichte, Masking, Reizen, Alltagsfolgen oder möglichen anderen Ursachen machen möchte, kann den <a href="./vertiefung.html">100-Fragen-Vertiefungsbogen</a> verwenden. Die Werte beider Bögen werden nicht zusammengerechnet.</p><a class="btn" href="./vertiefung.html">Zum Vertiefungsbogen →</a> <a class="btn secondary" href="./arztgespraech.html">Arztgespräch vorbereiten →</a></section>
 <section id="results" class="card" aria-live="polite">
@@ -138,8 +138,8 @@ const SAVE_KEY="neurokompass.exercise.v1";
 let saveEnabled=false;
 function validAnswers(values,length,max){return Array.isArray(values)&&values.length===length&&values.every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=max));}
 function validExercise(obj){return !!obj&&typeof obj==="object"&&validAnswers(obj.heute,18,8)&&validAnswers(obj.kindheit,18,8)&&validAnswers(obj.lebensbereiche,5,7)&&Array.isArray(obj.notizen)&&obj.notizen.length===18&&obj.notizen.every(v=>typeof v==="string"&&v.length<=2000);}
-function applyExercise(obj){if(!validExercise(obj))throw Error("Ungültiges Format für den 41-Antworten-Übungstest");model.adult=obj.heute.slice();model.child=obj.kindheit.slice();model.impact=obj.lebensbereiche.slice();model.notes=obj.notizen.slice();model.stage=0;model.index=0;model.demo=obj.fiktiverFall===true;render();}
-function exerciseData(){return {typ:"NeuroKompass selbst formulierter ADHS-Übungstest",stand:"2026-11-10",hinweis:"kein diagnostischer Test",fiktiverFall:model.demo,heute:model.adult,kindheit:model.child,lebensbereiche:model.impact,notizen:model.notes};}
+function applyExercise(obj){if(!validExercise(obj))throw Error("Ungültiges Format für den 41-Antworten-Übungstest");model.adult=obj.heute.slice();model.child=obj.kindheit.slice();model.impact=obj.lebensbereiche.slice();model.notes=obj.notizen.slice();model.stage=obj.stage===1?1:0;model.index=Number.isInteger(obj.index)?Math.max(0,Math.min(model.stage?4:17,obj.index)):0;model.demo=obj.fiktiverFall===true;render();}
+function exerciseData(){return {typ:"NeuroKompass selbst formulierter ADHS-Übungstest",stand:"2026-11-10",hinweis:"kein diagnostischer Test",stage:model.stage,index:model.index,fiktiverFall:model.demo,heute:model.adult,kindheit:model.child,lebensbereiche:model.impact,notizen:model.notes};}
 function exerciseSave(){if(!saveEnabled)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify({active:true,updatedAt:Date.now(),data:exerciseData()}));$("saveStatus").textContent="Lokale Sicherung aktiv: Antworten werden nur auf diesem Gerät gespeichert.";}catch(e){saveEnabled=false;$("saveToggle").setAttribute("aria-pressed","false");$("saveToggle").textContent="Lokale Sicherung aktivieren";$("saveStatus").textContent="Speichern nicht möglich (Browser-Speicher blockiert oder voll).";}}
 function exerciseRestore(){try{const stored=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(stored&&stored.active===true&&validExercise(stored.data)){applyExercise(stored.data);saveEnabled=true;$("saveToggle").setAttribute("aria-pressed","true");$("saveToggle").textContent="Lokale Sicherung deaktivieren";$("saveStatus").textContent="Vorherigen Bearbeitungsstand aus diesem Browser wiederhergestellt.";}}catch(e){$("saveStatus").textContent="Vorhandene lokale Sicherung konnte nicht gelesen werden. Bitte gegebenenfalls Daten entfernen."}}
 
@@ -166,7 +166,7 @@ if(model.stage){
  $("question").innerHTML=topicVisual(true,i)+'<span class="smallcaps">Auswirkungen</span><h2>'+safe(o[0])+'</h2><div class="qbox"><h3>'+safe(o[1])+'</h3>'+choice("impact",i,EFFECT,model.impact[i])+'</div>';
 }else{
  const o=ITEMS[i];
- $("question").innerHTML=topicVisual(false,i)+'<span class="smallcaps">'+safe(o[0])+'</span><h2>'+safe(o[1])+'</h2><div class="two"><div class="qbox"><h3>Heute · Erwachsenenalter</h3><p>'+safe(o[2])+'</p>'+choice("adult",i,FREQ,model.adult[i])+'</div><div class="qbox"><h3>Kindheit · vor dem 12. Geburtstag</h3><p>'+safe(o[3])+'</p>'+choice("child",i,FREQ,model.child[i])+'</div></div><div style="margin-top:15px"><label for="note" class="muted">Konkrete Situation oder Beleg (freiwillig)</label><textarea id="note" maxlength="2000" placeholder="Was könnte man in einem Fallbeispiel dazu berichten?"></textarea></div>';
+ $("question").innerHTML=topicVisual(false,i)+'<span class="smallcaps">'+safe(o[0])+'</span><h2>'+safe(o[1])+'</h2><div class="two"><div class="qbox"><h3>Heute · Erwachsenenalter</h3><p>'+safe(o[2])+'</p>'+choice("adult",i,FREQ,model.adult[i])+'</div><div class="qbox"><h3>Kindheit · vor dem 12. Geburtstag</h3><p>'+safe(o[3])+'</p>'+choice("child",i,FREQ,model.child[i])+'</div></div><div style="margin-top:15px"><label for="note" class="muted">Konkrete Situation oder Beleg (freiwillig)</label><textarea id="note" maxlength="2000" placeholder="Was erinnerst du selbst? Was berichtet jemand anderes? Was steht in einem Zeugnis?"></textarea></div>';
  $("note").value=model.notes[i]||"";
 }
 $("prev").disabled=!model.stage&&i===0;$("next").textContent=model.stage&&i===4?"Zur Auswertung →":"Weiter →";
@@ -301,7 +301,8 @@ $("saveToggle").addEventListener("click",()=>{if(saveEnabled){saveEnabled=false;
 $("deleteSaved").addEventListener("click",()=>{if(!confirm("Nur die lokal gespeicherte Kopie des Übungstests entfernen? Aktuelle Antworten bleiben geöffnet."))return;try{localStorage.removeItem(SAVE_KEY)}catch(e){}saveEnabled=false;$("saveToggle").textContent="Lokale Sicherung aktivieren";$("saveToggle").setAttribute("aria-pressed","false");$("saveStatus").textContent="Gespeicherte Kopie entfernt; kein automatisches Speichern.";});
 $("importAnswers").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>262144)throw Error("Datei zu groß (maximal 256 KB).");const data=JSON.parse(await file.text());applyExercise(data);$("importStatus").textContent="41-Felder-Bogen importiert. Bitte Antworten kontrollieren.";exerciseSave();}catch(err){$("importStatus").textContent="Import abgelehnt: "+err.message;}finally{e.target.value="";}});
 
-render();exerciseRestore();
+$("pauseHere").onclick=()=>{if(!saveEnabled)$("saveToggle").click();else exerciseSave();$("pauseNote").textContent=saveEnabled?"Gesichert: "+$("qLabel").textContent+". Hier geht es beim nächsten Öffnen weiter.":$("saveStatus").textContent;};
+render();exerciseRestore();if(saveEnabled)$("questionCard").scrollIntoView({block:"start"});
 })();
 
 const CALM_PREF_KEY="neurokompass.preferences.v1";

@@ -220,6 +220,11 @@ html[data-calm="true"] .media-feature,html[data-calm="true"] .visual-preview,htm
 <div class="note">Wie liest man eine Auswertungsgrafik richtig? <a href="./visualisieren.html#auswertung">Ein animiertes Vergleichsbeispiel erklärt den Unterschied zwischen Antwortmuster und Diagnose.</a></div>
 <div class="note"><a href="./alltag.html#ergebnisse">Ergebnisse der einzelnen Verfahren Schritt für Schritt verstehen</a> · <a href="./alltag.html#tagebuch">Alltagsbeispiele für das Gespräch sammeln</a>.</div>
 <div class="eyebrow">Einfach erklärt · Erwachsene</div><h1 class="h1">Was sagen meine Ergebnisse aus?</h1><p class="note">Für vertiefte Beschwerden, konkrete Beispiele aus Kindheit und Erwachsenenalter sowie einen ausdruckbaren Bericht: <a href="./vertiefung.html">100-Fragen-Vertiefungsbogen öffnen</a>. Für das Gespräch mit Hausarzt oder Fachärztin: <a href="./arztgespraech.html">Arztgesprächshilfe</a>. Diese Bögen werden nicht mit ASRS zu einem Gesamtscore addiert.</p><p class="intro">Jedes Ergebnis wird in vier Schritten erklärt: <strong>Was wurde gezählt?</strong> · <strong>Was bedeutet das?</strong> · <strong>Was bedeutet es nicht?</strong> · <strong>Was kann man als Nächstes tun?</strong></p>
+<article class="card" aria-live="polite"><h2>Deine Auswertung in Kürze</h2><ol id="shortResult"></ol></article><details class="card"><summary>Für meinen Termin übernehmen</summary>
+<label><input type="checkbox" id="takeScore"> <span id="scoreLabel">ASRS-Ergebnis</span></label>
+<p><label>Alltagsbeispiel auswählen <select id="takeExample"></select></label></p><p><label>Oder ein eigenes Alltagsbeispiel formulieren<br><textarea id="visitExample" maxlength="1600"></textarea></label></p>
+<p><label>Eigene Frage für die Praxis (optional)<br><textarea id="takeQuestion" maxlength="800"></textarea></label></p>
+<button class="btn" id="toVisit">Auswahl in der Gesprächsnotiz bearbeiten</button><p id="transferStatus" role="status"></p></details>
 <div class="result-visuals" role="group" aria-label="Bildbeispiele für mögliche Alltagsthemen, keine Diagnosemerkmale">
 <figure><img src="./assets/aufmerksamkeit.svg" alt="Erwachsene Person am Arbeitsplatz zwischen einer Aufgabe, Kalender und Ablenkungen" loading="lazy"><figcaption>Aufmerksamkeit und Ablenkung<span>Beispiele wie Termine vergessen oder bei einer Aufgabe den Faden verlieren.</span></figcaption></figure>
 <figure><img src="./assets/planung.svg" alt="Drei Planungsschritte: beginnen, dranbleiben und abschließen" loading="lazy"><figcaption>Planen und Aufgaben<span>Zum Beispiel Rechnungen ordnen, anfangen und Vorhaben zu Ende bringen.</span></figcaption></figure>
@@ -396,7 +401,7 @@ function renderAsrsResult(){
  content+='<p class="result-fine">Auswertung: Fragen 1–3 gelten ab „Manchmal“ als Hinweis, Fragen 4–6 erst ab „Oft“. Ab vier Antworten, die diese Regeln erfüllen, ist der ASRS-Richtwert für weitere Abklärung erreicht. Ein niedrigerer Wert schließt ADHS nicht aus.</p><p><strong>Beispiel:</strong> „4 von 6“ bedeutet vier Antworten erfüllen die Auswertungsregeln, nicht „67 % ADHS“.</p>';
  $("asrsResult").innerHTML=content;
 }
-function renderCrit(){const i=state.critIndex,c=CRITERIA[i];$("critPosition").textContent="Kriterium "+(i+1)+" von 18";const count=state.critA.filter(v=>v!==null).length+state.critC.filter(v=>v!==null).length;$("critProgressText").textContent=count+"/36 Antworten";$("critBar").style.width=(100*count/36)+"%";$("critCurrent").innerHTML='<div class="divider"></div><span class="tag">'+(c[0]==="U"?"Unaufmerksamkeit":"Hyperaktivität / Impulsivität")+' · '+c[1]+'</span><h2 style="margin-top:6px">'+escapes(c[2])+'</h2><div class="level"><div><h3>Erwachsenenalter</h3><small>Beispiel: '+escapes(c[3])+'</small><div style="margin-top:12px">'+radios("critA",i,yn,state.critA[i])+'</div></div><div><h3>Kindheit (vor 12)</h3><small>Beispiel: '+escapes(c[4])+'</small><div style="margin-top:12px">'+radios("critC",i,yn,state.critC[i])+'</div></div></div><div style="margin-top:15px"><label class="caption" for="critNote">Optionales Fallbeispiel / Beleg (kein Original-DIVA-Inhalt)</label><textarea id="critNote" placeholder="Eigene Formulierung für das Lernbeispiel"></textarea></div>';$("critNote").value=state.notes[i]||"";$("critPrev").disabled=i===0;$("critNext").textContent=i===17?"Zur Auswertung →":"Weiter →";}
+function renderCrit(){const i=state.critIndex,c=CRITERIA[i];$("critPosition").textContent="Kriterium "+(i+1)+" von 18";const count=state.critA.filter(v=>v!==null).length+state.critC.filter(v=>v!==null).length;$("critProgressText").textContent=count+"/36 Antworten";$("critBar").style.width=(100*count/36)+"%";$("critCurrent").innerHTML='<div class="divider"></div><span class="tag">'+(c[0]==="U"?"Unaufmerksamkeit":"Hyperaktivität / Impulsivität")+' · '+c[1]+'</span><h2 style="margin-top:6px">'+escapes(c[2])+'</h2><div class="level"><div><h3>Erwachsenenalter</h3><small>Beispiel: '+escapes(c[3])+'</small><div style="margin-top:12px">'+radios("critA",i,yn,state.critA[i])+'</div></div><div><h3>Kindheit (vor 12)</h3><small>Beispiel: '+escapes(c[4])+'</small><div style="margin-top:12px">'+radios("critC",i,yn,state.critC[i])+'</div></div></div><div style="margin-top:15px"><label class="caption" for="critNote">Optionales Fallbeispiel / Beleg (kein Original-DIVA-Inhalt)</label><textarea id="critNote" placeholder="Kindheit unklar? Eigene Erinnerung, Bericht einer Bezugsperson oder Zeugnis als Quelle nennen."></textarea></div>';$("critNote").value=state.notes[i]||"";$("critPrev").disabled=i===0;$("critNext").textContent=i===17?"Zur Auswertung →":"Weiter →";}
 
 const AUT_EXAMPLES=[
 "Beispiel: Du führst ein Gespräch und denkst bewusst darüber nach, wann du eine Frage stellen oder antworten kannst.",
@@ -517,7 +522,31 @@ function clinicalOrientationText(){
 function nextStepsGuide(){
  return '<div class="next-step-guide"><h3>Ein möglicher nächster Weg</h3><p>Wenn du dich in den Beispielen wiedererkennst, können diese Schritte beim Einordnen helfen:</p><ol class="next-step-list"><li><strong>Screening und Fragen</strong><p>Bearbeite das ASRS-6-Screening. Vertiefende Fragen sind freiwillig; sie stellen keine Diagnose.</p></li><li><strong>Beispiele notieren</strong><p>Halte konkrete Situationen aus Kindheit und Alltag fest: Termine, Rechnungen, Ablenkung, Impulskäufe, Aufgaben beginnen oder beenden, innere Unruhe.</p></li><li><strong>Unterstützung suchen</strong><p>Bei deutlichem Leidensdruck oder Alltagsbeeinträchtigung vereinbare einen Termin bei Hausärztin oder Hausarzt, Psychotherapie, Psychiatrie oder einer ADHS-Sprechstunde.</p></li><li><strong>Ergebnisse mitnehmen</strong><p>Nutze sie als Gesprächsgrundlage – nicht als Beweis oder Diagnose.</p></li></ol><p class="next-step-caveat">Auch ein nicht erreichter Screening-Richtwert schließt ADHS nicht sicher aus. Eine fachliche Abklärung betrachtet Entwicklung, Lebensalltag und andere mögliche Ursachen.</p></div>';
 }
+function updateVisitChoices(){
+ const score=asrsStatus(),box=$("takeScore");
+ box.disabled=!score.complete;
+ $("scoreLabel").textContent=score.complete?"ASRS-Kurzscreening: "+score.positive+" von 6 positiv gewerteten Antworten":"ASRS-Ergebnis erst nach sechs Antworten verfügbar";
+ const select=$("takeExample"),previous=select.value;
+ select.replaceChildren(new Option("Kein Beispiel übernehmen",""));
+ for(const note of new Set(state.notes.map(s=>s.trim()).filter(Boolean)))select.add(new Option(note,note));
+ select.value=previous;
+}
+$("toVisit").onclick=()=>{
+ const score=asrsStatus();
+ const values={};
+ if(score.complete&&$("takeScore").checked)values.adhd="ASRS v1.1: "+score.positive+" von 6 positiv gewerteten Antworten (Kurzscreening).";
+ const example=$("visitExample").value.trim()||$("takeExample").value;
+ if(example)values.daily=example;
+ if($("takeQuestion").value.trim())values.request=$("takeQuestion").value.trim();
+ if(!Object.keys(values).length){$("transferStatus").textContent="Bitte Ergebnis oder Beispiel auswählen oder eine eigene Frage eintragen.";return;}
+ try{sessionStorage.setItem("neurokompass.visitTransfer",JSON.stringify(values));location.assign("./arztgespraech.html#auswahl");}
+ catch(e){$("transferStatus").textContent="Der Browser erlaubt keine Übergabe. Bitte die Angaben in die Gesprächsnotiz kopieren.";}
+};
 function renderResults(){
+ updateVisitChoices();
+ const screen=asrsStatus(), otherCount=[...state.aut,...state.critA,...state.critC].filter(v=>v!==null).length;
+ const summary=screen.complete?[screen.positive+' von 6 Antworten erreichen die jeweilige ASRS-Schwelle.',screen.positive>=4?'Der Screening-Richtwert ist erreicht. Eine fachliche Abklärung kann sinnvoll sein.':'Der Screening-Richtwert wurde nicht erreicht. Anhaltende Beschwerden können Sie trotzdem ansprechen.','Für den Termin ein konkretes Beispiel auswählen.']:['ASRS: '+screen.answered+' von 6 Fragen beantwortet.',otherCount?otherCount+' Antworten in den Kriterien- und Autismus-Lernfragen beschreiben persönliche Erfahrungen.':'Für eine ASRS-Einordnung sind alle sechs Antworten erforderlich.',screen.answered?'Die offenen Fragen ergänzen oder die Gesprächsnotiz vorbereiten.':'Die bearbeiteten Bereiche unten ansehen oder direkt den Termin vorbereiten.'];
+ $("shortResult").replaceChildren(...summary.map(line=>{const li=document.createElement("li");li.textContent=line;return li;}));
  const a=asrsStatus(),ad=counts(state.critA,0,9),hy=counts(state.critA,9,18),childA=counts(state.critC,0,9),childH=counts(state.critC,9,18),aq=getAQ(),aut=autStats();
  const critDone=ad.done+hy.done,childDone=childA.done+childH.done;
  const unknownAdult=state.critA.filter(v=>v===2).length,unknownChild=state.critC.filter(v=>v===2).length;
