@@ -214,7 +214,7 @@ def check_digital_painting(page, base):
         panel=page.locator("#malauftrag-"+str(i))
         expect(panel).to_have_attribute("open","")
         panel.get_by_role("link",name="Digital ausprobieren").click()
-        assert "#"+target+"?" in page.url
+        expect(page).to_have_url(re.compile(r"#"+target+r"\?"))
         if i==2:
             expect(page.locator("#digitalHimmel")).to_be_focused()
             page.locator("#sky0").select_option("4")
@@ -224,7 +224,7 @@ def check_digital_painting(page, base):
             if i==3:
                 page.get_by_role("link",name="Weiter: Blau zu Orange mischen").click()
                 expect(page.locator("#ratio")).to_be_visible()
-                assert "#komplementaerfarben?" in page.url
+                expect(page).to_have_url(re.compile(r"#komplementaerfarben\?"))
         page.get_by_role("link",name="Zurück zum Malauftrag").click()
         expect(panel).to_have_attribute("open","")
     assert not errors, errors
@@ -236,7 +236,7 @@ def check_bottom_navigation(page, base):
     page.locator("#toggleNames").click()
     expect(footer).to_have_count(1)
     footer.get_by_role("link",name="Weiter: Farbgruppen").click()
-    expect(page.locator("#stage h2")).to_have_text("Die drei Farbgruppen nach Itten")
+    expect(page.get_by_role("heading",name="Die drei Farbgruppen nach Itten",exact=True)).to_be_visible()
     page.locator("#learningFooter a").first.click()
     expect(page.locator(".wheel")).to_be_visible()
     page.goto(base+"#lernweg")
@@ -412,7 +412,12 @@ if __name__=="__main__":
         browser=getattr(p,sys.argv[1]).launch()
         if "live" in sys.argv:
             live(browser.new_page(),"https://adrakir.github.io/Lernprogramme/farbatelier/")
+            check_digital_painting(browser.new_page(),"https://adrakir.github.io/Lernprogramme/farbatelier/")
         else:
+            for width,height in [(390,844),(820,1180),(1366,768)]:
+                with browser.new_context(viewport={"width":width,"height":height}) as digital_context:
+                    check_digital_painting(digital_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+            print("Digitale Malaufträge: alle vier Wege auf drei Bildschirmgrößen geprüft.", flush=True)
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
             for width in (390,1366):
@@ -428,7 +433,6 @@ if __name__=="__main__":
                 context=browser.new_context(viewport={"width":width,"height":height})
                 with browser.new_context(viewport={"width":width,"height":height}) as nav_context:
                     check_bottom_navigation(nav_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
-                    check_digital_painting(nav_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check_ring_names(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check(context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 context.close()
