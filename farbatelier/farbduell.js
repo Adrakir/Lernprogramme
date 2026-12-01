@@ -15,16 +15,19 @@ function shuffled(items){
  return copy;
 }
 function home(){
- show('<section class="hero"><span class="k">Quiz aus dem Mischlabor</span><h1>Farbduell</h1><p>Erkenne Gegenfarben, löse Mischrätsel und sammle Punkte im Atelier.</p></section><section class="panel"><h2>Deine Spielrunde</h2><div class="opts"><label>Spielmodus<select id="mode"><option value="1">Allein spielen</option><option value="2">2 Teams</option><option value="3">3 Teams</option><option value="4">4 Teams</option></select></label><label>Thema<select id="topic"><option>Gemischt</option><option>Farbkreis</option><option>Mischen</option><option>Bildwirkung</option></select></label><label>Rundenlänge<select id="size"></select></label></div><p class="muted" id="hint"></p><button class="go" id="start">Runde starten</button></section>');
+ show('<section class="hero"><span class="k">Quiz aus dem Mischlabor</span><h1>Farbduell</h1><p>Erkenne Gegenfarben, löse Mischrätsel und sammle Punkte im Atelier.</p></section><section class="panel"><h2>Deine Spielrunde</h2><div class="opts"><label>Spielmodus<select id="mode"><option value="1">Allein spielen</option><option value="2">2 Teams</option><option value="3">3 Teams</option><option value="4">4 Teams</option></select></label><label>Thema<select id="topic"><option>Gemischt</option><option>Farbkreis</option><option>Mischen</option><option>Bildwirkung</option></select></label><label>Schwierigkeit<select id="difficulty"><option value="easy">Leicht</option><option value="normal" selected>Normal</option><option value="hard">Knifflig</option><option value="all">Alle Fragen (bisheriger Modus)</option></select></label><label>Rundenlänge<select id="size"></select></label></div><p class="muted" id="hint"></p><button class="go" id="start">Runde starten</button></section>');
  const mode=document.querySelector('#mode'),topic=document.querySelector('#topic'),size=document.querySelector('#size');
- const pool=()=>fragen.filter(f=>topic.value==='Gemischt'||f.topic===topic.value);
+ const difficulty=document.querySelector('#difficulty');const saved=read('duellDifficulty');if([...difficulty.options].some(o=>o.value===saved))difficulty.value=saved;
+ const pool=()=>fragen.filter((f,j)=>(topic.value==='Gemischt'||f.topic===topic.value)&&(difficulty.value==='all'||duellDifficulty(f,j)===difficulty.value));
+ function levelNote(){document.querySelector('#hint').textContent=(mode.value==='1'?'Spiele in deinem Tempo. Jede richtige Antwort zählt einen Punkt.':'Spielt an einem Bildschirm. Antworten können vor der Auflösung berichtigt werden.')+' '+({easy:'Leicht: Grundlagen und einfache Rezepte.',normal:'Normal: Zusammenhänge und Anwendung.',hard:'Knifflig: Transfer, Versuchsplanung und Begründung.',all:'Alle Schwierigkeitsstufen.'}[difficulty.value]);}
  function sizes(){const total=pool().length,prev=Number(size.value)||10;const choices=[5,10,20,40].filter(n=>n<=total);
   if(total<40&&!choices.includes(total))choices.push(total);
-  size.replaceChildren(...choices.map(n=>new Option(n+' Fragen',n)));size.value=choices.includes(prev)?prev:choices[0];}
+  size.replaceChildren(...choices.filter(n=>n>0).map(n=>new Option(n+' Fragen',n)));size.value=choices.includes(prev)?prev:choices[0];document.querySelector('#start').disabled=!total;if(!total)size.add(new Option('Keine Aufgaben für diese Auswahl','0'));}
  function hint(){document.querySelector('#hint').textContent=mode.value==='1'?'Spiele in deinem Tempo. Jede richtige Antwort zählt einen Punkt.':'Spielt an einem Bildschirm. Legt euch auf A, B, C oder D fest. Die Spielleitung kann Eingaben bis zur Auflösung berichtigen.'}
- topic.onchange=sizes;mode.onchange=hint;sizes();hint();
+ topic.onchange=()=>{sizes();levelNote()};difficulty.onchange=()=>{save('duellDifficulty',difficulty.value);sizes();levelNote()};mode.onchange=levelNote;sizes();levelNote();
  button('start',()=>start(+mode.value,shuffled(pool()).slice(0,+size.value),false));
 }
+function duellDifficulty(f,j){if([0,1,2,3,4,5,8,10,20,23,25,30].includes(j))return 'easy';if([15,17,18,26,28,31,32,33,34,35,38,39,45].includes(j))return 'hard';return 'normal'}
 function start(count,items,practice){
  deck=items;training=practice;solo=count===1;teams=Array.from({length:count},(_,i)=>solo?'Du':'Team '+(i+1));
  scores=teams.map(()=>0);missed=[];round=0;newQuestion();
@@ -59,7 +62,7 @@ function transfer(){
  return result;
 }
 function finish(){
- const max=Math.max(...scores),winners=teams.filter((_,i)=>scores[i]===max),extra=transfer();
+ if(solo){const best=stored('duellBestByLevel',{}),key=read('duellDifficulty')||'normal';best[key]=Math.max(Number(best[key])||0,Math.round(scores[0]/deck.length*100));save('duellBestByLevel',JSON.stringify(best))}const max=Math.max(...scores),winners=teams.filter((_,i)=>scores[i]===max),extra=transfer();
  show('<section class="hero"><span class="k">'+(training?'Übungsrunde':'Rundenergebnis')+'</span><h2>'+(solo?scores[0]+' von '+deck.length+' richtig':winners.length>1?'Gleichstand!':winners[0]+' gewinnt!')+'</h2></section><section class="panel">'+(solo?'':teams.map((name,i)=>'<p><strong>'+name+'</strong> · '+scores[i]+' von '+deck.length+' Punkten</p>').join(''))+(missed.length?'<details><summary>Diese '+missed.length+' Fragen noch einmal ansehen</summary><ol class="review">'+missed.map(item=>'<li class="duell-review">'+item.q+'<span><strong>'+item.a[item.k]+'</strong></span>'+item.why+'</li>').join('')+'</ol></details>':'<p>Alle Fragen richtig beantwortet!</p>')+(extra.length?'<button class="go" id="practice">Ähnliche Aufgaben üben ('+extra.length+')</button> ':'')+'<button id="again">Neue Runde</button></section>');
  if(extra.length)button('practice',()=>start(teams.length,extra,true));button('again',home);
 }

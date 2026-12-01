@@ -275,6 +275,60 @@ def check_workshop_preview(page, base, engine):
     expect(page.locator(".zoom-wheel")).to_have_count(0)
     assert not errors,errors
 
+def check_feedback_round(page, base):
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base+"#mischlabor")
+    page.locator("#pair").select_option("0")
+    page.locator('[data-mix-target="25"]').click()
+    expect(page.locator("#ratio")).to_have_value("25")
+    expect(page.locator("#mixExplanation")).to_contain_text("Mehr Gelb")
+    page.locator('[data-mix-target="75"]').click()
+    expect(page.locator("#mixExplanation")).to_contain_text("Mehr Rot")
+    page.locator("#mixToPaint").click()
+    page.locator("#studioCanvas").focus()
+    page.keyboard.press("Space")
+    page.locator("#qualityPictureTitle").fill("Wieder öffnen")
+    page.locator("#qualityGallerySave").click()
+    page.goto(base+"#portfolio")
+    page.on("dialog",lambda dlg:dlg.accept())
+    page.get_by_role("button",name="Weiterbearbeiten").click()
+    expect(page.locator("#qualityPictureTitle")).to_have_value("Wieder öffnen")
+    assert page.evaluate("JSON.parse(read('studioDrawingV1')).length") == 1
+    page.goto(base+"#lernstudio")
+    with page.expect_download() as download:
+        page.locator("#qualityReportExport").click()
+    report=download.value.path().read_bytes()
+    page.goto(base+"#klassenauswertung")
+    page.locator("#qualityClassFiles").set_input_files({"name":"report.json","mimeType":"application/json","buffer":report})
+    expect(page.locator("#qualityClassResults")).to_contain_text("1 unterschiedliche Lernberichte")
+    page.goto(base+"farbduell.html")
+    for level in ("easy","normal","hard","all"):
+        page.locator("#difficulty").select_option(level)
+        page.locator("#topic").select_option("Gemischt")
+        expect(page.locator("#start")).to_be_enabled()
+    page.locator("#difficulty").select_option("hard")
+    page.reload()
+    expect(page.locator("#difficulty")).to_have_value("hard")
+    assert not errors,errors
+
+def check_offline(page, base):
+    page.goto(base)
+    page.locator(".offline-info summary").click()
+    page.locator("#offlinePrepare").click()
+    expect(page.locator("#offlineStatus")).to_contain_text("Offline-Inhalte gespeichert",timeout=60000)
+    page.context.set_offline(True)
+    try:
+        page.reload()
+        expect(page.locator("#startHub")).to_be_visible()
+        page.goto(base+"#mischlabor")
+        page.locator('[data-mix-target="25"]').click()
+        expect(page.locator("#mixExplanation")).to_be_visible()
+        page.goto(base+"farbduell.html")
+        expect(page.locator("#difficulty")).to_be_visible()
+    finally:
+        page.context.set_offline(False)
+
 def check_quality_paths(page, base):
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -697,6 +751,10 @@ if __name__=="__main__":
                 check_separate_runs(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context(viewport={"width":390,"height":844}) as quality_context:
                 check_quality_paths(quality_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+            with browser.new_context(viewport={"width":390,"height":844}) as feedback_round:
+                check_feedback_round(feedback_round.new_page(),f"http://127.0.0.1:{server.server_port}/")
+            with browser.new_context() as offline_context:
+                check_offline(offline_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
             for width in (390,1366):
