@@ -114,3 +114,18 @@ body:not(.at-home) #resumeCard {display:none}
 .mixsheet-dialog{width:min(94vw,850px);max-width:94vw;max-height:92dvh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:clamp(.65rem,2vw,1.3rem)}
 .mixsheet-dialog::backdrop{background:#121420d9}.mixsheet-paper{background:#fff;color:#111;padding:clamp(.6rem,2vw,1.3rem);font:11pt/1.35 system-ui,sans-serif;overflow-wrap:anywhere}.mixsheet-paper h2{font-size:19pt;margin:0 0 .65rem}.mixsheet-paper h3{font-size:13pt;margin:.65rem 0 .3rem}.mixsheet-paper p{margin:.4rem 0}.mixsheet-grid{display:grid;grid-template-columns:repeat(var(--cells),minmax(0,1fr));gap:.5rem}.mixsheet-cell{height:clamp(70px,14vw,135px);border:1px solid #222}.mixsheet-grid p{font-size:.85em}.mixsheet-line{height:1.6em;border-bottom:1px solid #777}
 @media print{.mixsheet-print{white-space:normal!important}.mixsheet-print .mixsheet-paper{padding:0}.mixsheet-print .mixsheet-cell{height:35mm}.mixsheet-print section{break-inside:avoid}.mixsheet-print .mixsheet-grid{gap:4mm}.mixsheet-print .mixsheet-line{height:7mm}}
+
+/* Digital A4 worksheet: the interactive controls never appear on the printout. */
+#mixsheetEditor .mixsheet-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem}
+#mixsheetEditor .mixsheet-cell{cursor:pointer;min-height:90px}
+#mixsheetEditor .mixsheet-cell:focus-visible{outline:3px solid #403388;outline-offset:3px}
+#mixsheetEditor label{display:grid;gap:.3rem;margin:.5rem 0;color:#171923}
+#mixsheetEditor :is(input,textarea,select,button){max-width:100%;min-width:0;color:#171923;background:#fff;border:1px solid #92929c;border-radius:6px;padding:.45rem}
+#mixsheetEditor button{min-height:44px;margin:.2rem .2rem .2rem 0}
+#mixsheetEditor button:disabled{opacity:.5}
+.sheet-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.6rem}
+.sheet-cell-controls{font-size:.875rem;border:1px solid #ccc;padding:.4rem;border-radius:6px;margin:.25rem 0}
+.sheet-ratio{height:16px;display:flex;overflow:hidden;border:1px solid #777;border-radius:3px}.sheet-ratio i{flex:none}
+.mixsheet-cell.sheet-water{background:linear-gradient(var(--sheet-tone),var(--sheet-tone)),linear-gradient(transparent 46%,#222 46%,#222 54%,transparent 54%);background-color:#fff}
+.mixsheet-print .mixsheet-cell{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media print{.mixsheet-print .sheet-printed-recipe{font-size:9pt;line-height:1.15}.mixsheet-print .sheet-printed-observation{white-space:pre-wrap;overflow-wrap:anywhere}.mixsheet-print:has(.sheet-printed-recipe) .mixsheet-cell{height:27mm}.mixsheet-print .mixsheet-paper{font-size:10pt}.mixsheet-print .mixsheet-paper p{margin:2mm 0}}

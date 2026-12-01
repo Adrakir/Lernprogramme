@@ -206,6 +206,41 @@ def check_learning_regressions(page, base):
 
 
 
+def check_interactive_sheet(page, base, engine):
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    for nr in (3,6,8):
+        page.goto(base+"#farbwerkstatt?thema="+str(nr))
+        trigger=page.locator('#werkInhalt a[href="mischblatt.pdf"]')
+        trigger.click()
+        page.locator("#mixsheetEdit").click()
+        editor=page.locator("#mixsheetEditor")
+        expect(editor).to_be_visible()
+        page.locator("#sheetName").fill("Testkind")
+        page.locator("#sheetObservation").fill("Meine zweite Probe wirkt heller.")
+        editor.get_by_label("Mischverhältnis Feld 1",exact=True).press("End")
+        editor.locator('[data-sheet-fill="0"]').click()
+        if nr==3:
+            expect(editor.locator(".mixsheet-cell").first).to_have_css("background-color","rgb(255, 255, 255)")
+        page.locator(".mixsheet-dialog .dialog-closebar button").click()
+        page.reload()
+        trigger.click()
+        page.locator("#mixsheetEdit").click()
+        expect(page.locator("#sheetName")).to_have_value("Testkind")
+        expect(page.locator("#sheetObservation")).to_have_value("Meine zweite Probe wirkt heller.")
+        expect(editor.locator('[data-sheet-clear="0"]')).to_be_enabled()
+        page.evaluate("window.print=()=>{}")
+        page.locator("#mixsheetFilledPrint").click()
+        expect(page.locator(".mixsheet-print")).to_contain_text("Testkind")
+        expect(page.locator(".mixsheet-print")).to_contain_text("Meine zweite Probe wirkt heller.")
+        expect(page.locator(".mixsheet-print .sheet-printed-recipe").first).to_contain_text("100 %")
+        if engine=="chromium":
+            doc=page.pdf(format="A4",margin={"top":"12mm","bottom":"12mm"},print_background=True)
+            assert len(re.findall(rb"/Type\s*/Page\b",doc))==1
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        expect(page.locator(".mixsheet-print")).to_have_count(0)
+    assert not errors,errors
+
 def check_workshop_preview(page, base, engine):
     errors=[]
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -565,6 +600,7 @@ if __name__=="__main__":
             with browser.new_context(viewport={"width":390,"height":844}) as feedback_context:
                 check_student_feedback(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
                 check_workshop_preview(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/",sys.argv[1])
+                check_interactive_sheet(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/",sys.argv[1])
                 check_new_studio(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")

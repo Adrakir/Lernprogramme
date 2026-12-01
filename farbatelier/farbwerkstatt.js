@@ -95,7 +95,7 @@ function farbwerkstatt(){
   bildkommentar(box,daten,merken);
   notiz('stelle','1. Beschreiben: An welcher Bildstelle siehst du welche Farben?');notiz('wirkung','2. Wirkung: Wohin wandert dein Blick? Was löst das aus?');notiz('frage','3. Nachfragen: Was möchtest du das Kind zu seiner Farbentscheidung fragen?');notiz('antwort','Antwort des Kindes, das gemalt hat');
  }else if(nr===8){
-  absatz('Zwei große Felder zum Malen, Platz für die Rezepte und eine Vergleichsfrage. Drucke das Blatt in Schwarz-Weiß auf A4.');box.insertAdjacentHTML('beforeend','<a href="mischblatt.pdf">Mischblatt als PDF öffnen</a>');
+  absatz('Zwei große Felder zum Malen, Platz für die Rezepte und eine Vergleichsfrage. Fülle das Blatt digital aus oder drucke es in Schwarz-Weiß auf A4.');box.insertAdjacentHTML('beforeend','<a href="mischblatt.pdf">Mischblatt als PDF öffnen</a>');
  }else{
   neueWerkstation(nr,box,daten,merken,notiz);
  }
@@ -117,15 +117,106 @@ function mixSheetMarkup(nr){
 }
 function openMixSheet(nr,trigger){
  const dlg=document.createElement('dialog');dlg.className='mixsheet-dialog';dlg.setAttribute('aria-label','A4-Mischblatt');
- dlg.innerHTML='<div class="dialog-closebar"><button type="button" autofocus>Schließen · zurück zur Station</button></div><div class="tools"><button id="mixsheetPrint" type="button">A4 drucken / als PDF speichern</button><a href="mischblatt.pdf" download="Mischblatt.pdf">Original-Mischblatt als PDF herunterladen</a></div><p>Die Vorschau lässt sich direkt aus der App drucken. Das Original-PDF bleibt zusätzlich verfügbar.</p>'+mixSheetMarkup(nr);
+ dlg.innerHTML='<div class="dialog-closebar"><button type="button" autofocus>Schließen · zurück zur Station</button></div><div class="tools"><button id="mixsheetPrint" type="button">A4 drucken / als PDF speichern</button><a href="mischblatt.pdf" download="Mischblatt.pdf">Original-Mischblatt als PDF herunterladen</a></div><p>Fülle das Mischblatt digital aus oder nutze die leere Druckvorlage. Das Original-PDF bleibt zusätzlich verfügbar.</p><div class="tools"><button id="mixsheetEdit" type="button" aria-expanded="false">Interaktiv ausfüllen</button><button id="mixsheetFilledPrint" type="button" hidden>Ausgefülltes Blatt drucken / als PDF speichern</button></div><div id="mixsheetBlank">'+mixSheetMarkup(nr)+'</div><div id="mixsheetEditor" hidden></div>';
  const close=()=>dlg.close();
  dlg.querySelector('.dialog-closebar button').onclick=close;
  dlg.onclose=()=>{dlg.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})};
- dlg.querySelector('#mixsheetPrint').onclick=()=>{
+ const editor=dlg.querySelector('#mixsheetEditor'),edit=dlg.querySelector('#mixsheetEdit'),filled=dlg.querySelector('#mixsheetFilledPrint');
+ edit.onclick=()=>{const open=editor.hidden;editor.hidden=!open;dlg.querySelector('#mixsheetBlank').hidden=open;filled.hidden=!open;edit.setAttribute('aria-expanded',String(open));edit.textContent=open?'Leere Vorlage anzeigen':'Interaktiv ausfüllen';if(open&&!editor.firstChild)mountInteractiveMixSheet(nr,editor);if(open)editor.querySelector('input')?.focus({preventScroll:true})};
+ function printSheet(markup){
   document.querySelector('.print-sheet')?.remove();
-  const sheet=document.createElement('article');sheet.className='print-sheet mixsheet-print';sheet.innerHTML=mixSheetMarkup(nr);document.body.append(sheet);
+  const sheet=document.createElement('article');sheet.className='print-sheet mixsheet-print';if(typeof markup==='string')sheet.innerHTML=markup;else sheet.append(markup);document.body.append(sheet);
   // A modal dialog belongs to the top layer; close it before printing.
   close();window.addEventListener('afterprint',()=>sheet.remove(),{once:true});window.print();
  };
+ dlg.querySelector('#mixsheetPrint').onclick=()=>printSheet(mixSheetMarkup(nr));
+ filled.onclick=()=>printSheet(filledMixSheet(nr));
  document.body.append(dlg);dlg.showModal();
+}
+
+/* Editable worksheets use a separate storage key for each station and guest mode. */
+function mixSheetData(nr){
+ const raw=stored('mixsheet.edit.v1.'+nr,{});
+ const s=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+ const count=nr===3?6:2,valid=n=>Number.isInteger(n)&&n>=0&&n<14;
+ const text=(x,max)=>typeof x==='string'?x.slice(0,max):'';
+ return {name:text(s.name,60),date:text(s.date,20),observation:text(s.observation,360),
+ recipes:[0,1].map(j=>text(s.recipes?.[j],100)),
+ cells:Array.from({length:count},(_,j)=>{
+  const p=s.cells?.[j]||{},fixed=nr===3;
+  return {a:fixed?2:valid(p.a)&&p.a<12?p.a:0,b:fixed?(j<3?12:8):nr===6?(j===0?14:12):valid(p.b)?p.b:4,n:Number.isFinite(p.n)?Math.min(100,Math.max(0,Math.round(p.n))):fixed?[0,15,30,0,10,25][j]:nr===6?30:50,used:p.used===true};
+ })};
+}
+function mixSheetColor(p){
+ const palette=[...hex,'#ffffff','#161616'];
+ if(p.b===14)return interp(palette[p.a],'#ffffff',p.n/100);
+ if(p.a===p.b)return palette[p.a];
+ const forward=bases.find(([a,b])=>a===p.a&&b===p.b),reverse=bases.find(([a,b])=>a===p.b&&b===p.a);
+ if(forward)return grundMischton(p.a,p.n);
+ if(reverse)return grundMischton(p.b,100-p.n);
+ if(p.b===12||p.b===13)return interp(palette[p.a],palette[p.b],p.n/100);
+ return pigmentPreview(palette[p.a],palette[p.b],p.n/100);
+}
+function mixSheetRecipe(p){
+ const labels=[...names,'Weiß','Schwarz','Wasser'];
+ return (100-p.n)+' % '+labels[p.a]+' + '+p.n+' % '+labels[p.b];
+}
+function mixSheetPaint(cell,p,nr){
+ cell.style.background='';cell.style.backgroundImage='';cell.style.removeProperty('--sheet-tone');
+ cell.classList.toggle('sheet-water',nr===6&&p.used);
+ if(!p.used)return;
+ const tone=mixSheetColor(p);
+ if(nr===6){
+  const rgb=hex[p.a].match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));
+  // Water reveals the dark line underneath; added white is modelled as opaque paint.
+  const alpha=(100-p.n)/100;
+  cell.style.setProperty('--sheet-tone',p.b===14?'rgba('+rgb.join(',')+','+alpha+')':tone);
+ }else cell.style.background=tone;
+}
+function mountInteractiveMixSheet(nr,root){
+ let data=mixSheetData(nr);
+ const persist=()=>save('mixsheet.edit.v1.'+nr,JSON.stringify(data));
+ const labels=[...names,'Weiß','Schwarz'];
+ root.innerHTML=mixSheetMarkup(nr);
+ const paper=root.querySelector('.mixsheet-paper');
+ paper.querySelectorAll('p')[0].remove();
+ const meta=document.createElement('div');meta.className='sheet-meta';
+ meta.innerHTML='<label>Name<input id="sheetName" maxlength="60" autocomplete="off"></label><label>Datum<input id="sheetDate" type="date"></label>';
+ paper.querySelector('h2').after(meta);
+ function bind(el,key){el.value=data[key];el.oninput=()=>{data[key]=el.value;persist()}}
+ bind(meta.querySelector('#sheetName'),'name');bind(meta.querySelector('#sheetDate'),'date');
+ const cells=[...paper.querySelectorAll('.mixsheet-cell')];
+ const controls=[];
+ cells.forEach((cell,j)=>{
+  const p=data.cells[j],group=document.createElement('div');group.className='sheet-cell-controls';
+  group.innerHTML=(nr!==3?'<label>Ausgangsfarbe<select aria-label="Ausgangsfarbe Feld '+(j+1)+'">'+options(names,p.a)+'</select></label>':'')+(nr===8?'<label>Zweite Farbe<select aria-label="Zweite Farbe Feld '+(j+1)+'">'+options(labels,p.b)+'</select></label>':'')+'<label>'+(nr===6&&j===0?'Wasseranteil':nr===6?'Weißanteil':'Anteil der Zugabe')+'<input type="range" min="0" max="100" step="5" aria-label="Mischverhältnis Feld '+(j+1)+'"></label><div class="sheet-ratio" aria-hidden="true"><i></i><i></i></div><p class="sheet-recipe" aria-live="polite"></p><button type="button" data-sheet-fill="'+j+'">Feld ausmalen</button><button type="button" data-sheet-clear="'+j+'">Feld leeren</button>';
+  cell.after(group);
+  const selects=group.querySelectorAll('select'),slider=group.querySelector('input'),recipe=group.querySelector('.sheet-recipe'),fill=group.querySelector('[data-sheet-fill]'),clear=group.querySelector('[data-sheet-clear]');
+  const draw=()=>{slider.value=p.n;recipe.textContent=mixSheetRecipe(p);const bars=group.querySelectorAll('.sheet-ratio i');bars[0].style.cssText='width:'+(100-p.n)+'%;background:'+hex[p.a];bars[1].style.cssText='width:'+p.n+'%;background:'+(p.b===14?'#e4f3fc':p.b===12?'#fff':p.b===13?'#161616':hex[p.b]);slider.setAttribute('aria-valuetext',recipe.textContent);mixSheetPaint(cell,p,nr);fill.textContent=p.used?'Farbe aktualisieren':'Feld ausmalen';clear.disabled=!p.used};
+  const change=()=>{if(selects[0])p.a=+selects[0].value;if(selects[1])p.b=+selects[1].value;p.n=+slider.value;persist();draw()};
+  selects.forEach(s=>s.onchange=change);slider.oninput=change;fill.onclick=()=>{p.used=true;persist();draw()};clear.onclick=()=>{p.used=false;persist();draw()};
+  // The actual field is also a large touch target.
+  cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-label','Farbprobe '+(j+1)+' ausmalen');cell.onclick=fill.onclick;cell.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();fill.onclick()}};
+  draw();controls.push(group);
+ });
+ paper.querySelectorAll('section').forEach((section,j)=>{
+  const old=section.lastElementChild,lab=document.createElement('label');
+  lab.textContent='Meine Rezepte und Mengen für Reihe '+('AB'[j]);const input=document.createElement('textarea');input.rows=2;input.maxLength=100;input.value=data.recipes[j];input.oninput=()=>{data.recipes[j]=input.value;persist()};lab.append(input);old.replaceWith(lab);
+ });
+ paper.querySelectorAll('.mixsheet-line').forEach(el=>el.remove());
+ const label=document.createElement('label');label.textContent='Meine Beobachtung und Erklärung';const obs=document.createElement('textarea');obs.id='sheetObservation';obs.rows=4;obs.maxLength=360;label.append(obs);paper.append(label);bind(obs,'observation');
+ const note=document.createElement('p');note.className='note';note.textContent='Die Farben sind ein Bildschirmmodell. Echte Pigmente, Wasser und Papier können anders wirken. Deine Eingaben werden automatisch auf diesem Gerät gespeichert.';paper.append(note);
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Alle Eingaben zurücksetzen';reset.onclick=()=>{if(confirm('Dieses digitale Mischblatt leeren? Andere Stationen bleiben erhalten.')){save('mixsheet.edit.v1.'+nr,'{}');mountInteractiveMixSheet(nr,root)}};paper.append(reset);
+}
+function filledMixSheet(nr){
+ const data=mixSheetData(nr),wrap=document.createElement('div');wrap.innerHTML=mixSheetMarkup(nr);
+ const paper=wrap.firstElementChild;
+ paper.querySelector('p').textContent='Name: '+(data.name||'________________')+' · Datum: '+(data.date||'____________');
+ paper.querySelectorAll('.mixsheet-cell').forEach((cell,j)=>{
+  const p=data.cells[j];mixSheetPaint(cell,p,nr);
+  const recipe=document.createElement('p');recipe.className='sheet-printed-recipe';recipe.textContent=p.used?mixSheetRecipe(p):'Noch nicht ausgemalt';cell.parentElement.append(recipe);
+ });
+ paper.querySelectorAll('section').forEach((row,j)=>row.lastElementChild.textContent='Meine Rezepte / Mengen: '+(data.recipes[j]||'________________________'));
+ const lines=[...paper.querySelectorAll('.mixsheet-line')];const obs=document.createElement('p');obs.className='sheet-printed-observation';obs.textContent=data.observation||'Noch keine Beobachtung eingetragen.';lines[0].replaceWith(obs);lines.slice(1).forEach(n=>n.remove());
+ return paper;
 }
