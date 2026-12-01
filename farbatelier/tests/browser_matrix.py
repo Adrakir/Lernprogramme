@@ -608,6 +608,9 @@ def check(page, base):
     with page.expect_download() as download:
         page.locator("#copyPass").press("Enter")
     assert download.value.suggested_filename == "2026-11-20_Grüne-Probe.txt"
+    with page.expect_download() as second:
+        page.locator("#copyPass").click()
+    assert second.value.suggested_filename == "2026-11-20_Grüne-Probe.txt"
     text=download.value.path().read_text(encoding="utf-8")
     for phrase in ["Mündlich besprochen","Referenzprobe","Grün üben","2026-11-20"]:
         assert phrase in text, phrase

@@ -56,6 +56,17 @@ function prepareTextDownload(link,rec){
  link.href='data:text/plain;charset=utf-8,%EF%BB%BF'+encodeURIComponent(recordText(rec));
  link.download=[rec.date,(rec.title||'Mein-Farbversuch').replace(/[^\p{L}\p{N}_-]+/gu,'-')].filter(Boolean).join('_')+'.txt';
 }
+/* Create the file inside the trusted click, independent of the anchor's old href. */
+function downloadRecord(event,link,rec){
+ event.preventDefault();
+ prepareTextDownload(link,rec);
+ const data=new Blob(['\uFEFF',recordText(rec)],{type:'text/plain;charset=utf-8'});
+ const uri=URL.createObjectURL(data),anchor=document.createElement('a');
+ anchor.href=uri;anchor.download=link.download;anchor.hidden=true;
+ document.body.append(anchor);
+ anchor.click();
+ setTimeout(()=>{anchor.remove();URL.revokeObjectURL(uri)},60000);
+}
 function printRecord(rec){
  document.querySelector('.print-sheet')?.remove();
  const sheet=document.createElement('article');sheet.className='print-sheet';sheet.textContent=recordText(rec,false);
@@ -88,11 +99,11 @@ function setupRecord(){
   grid.dispatchEvent(new Event('probenwechsel'));
  }
  by('importSample').onclick=()=>{const list=recordSamples();list.push({...samples[Number(select.value)],id:crypto.randomUUID()});setRecordSamples(list);draw();by('importStatus').textContent='Rezept und Beobachtung wurden in den Versuch kopiert.'};draw();
- by('copyPass').onclick=()=>{prepareTextDownload(by('copyPass'),currentRecord());by('passStatus').textContent='Der Textdownload wurde gestartet.'};by('printPass').onclick=()=>printRecord(currentRecord());
+ prepareTextDownload(by('copyPass'),currentRecord());by('copyPass').onclick=e=>{downloadRecord(e,by('copyPass'),currentRecord());by('passStatus').textContent='Der Textdownload wurde gestartet.'};by('printPass').onclick=()=>printRecord(currentRecord());
  const area=document.createElement('details');area.innerHTML='<summary>Folgeversuch und frühere Versuche</summary><p>Beim Start wird dein aktuelles Protokoll mit seinen Proben ins Archiv gelegt.</p><label><input type="checkbox" id="inherit"> Frage und gleichbleibende Bedingungen übernehmen</label><button id="follow">Folgeversuch beginnen</button><div id="archive"></div>';by('passStatus').after(area);
  const archive=validArchive();
  if(archive.length!==bookState().archive.length)by('archive').textContent='Ein beschädigter Archiveintrag konnte nicht angezeigt werden. Die übrigen Versuche sind verfügbar.';
- archive.forEach((rec,i)=>{const item=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('div');summary.textContent=[rec.title||'Versuch '+(i+1),rec.date].filter(Boolean).join(' · ');pre.className='record-preview';pre.textContent=recordText(rec);const print=document.createElement('button'),dl=document.createElement('a');print.textContent='Versuch drucken';dl.textContent='Text herunterladen';print.onclick=()=>printRecord(rec);prepareTextDownload(dl,rec);item.append(summary,pre,dl,print);by('archive').append(item)});
+ archive.forEach((rec,i)=>{const item=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('div');summary.textContent=[rec.title||'Versuch '+(i+1),rec.date].filter(Boolean).join(' · ');pre.className='record-preview';pre.textContent=recordText(rec);const print=document.createElement('button'),dl=document.createElement('a');print.textContent='Versuch drucken';dl.textContent='Text herunterladen';print.onclick=()=>printRecord(rec);prepareTextDownload(dl,rec);dl.onclick=e=>downloadRecord(e,dl,rec);item.append(summary,pre,dl,print);by('archive').append(item)});
  by('follow').onclick=()=>{
   const rec=currentRecord(),inherit=by('inherit').checked,active=crypto.randomUUID(),book=bookState();
   const draft={samples:'[]',plan:inherit?read('pass.plan')||'':'',same:inherit?read('pass.same')||'':''};
