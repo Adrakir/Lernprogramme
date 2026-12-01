@@ -206,6 +206,57 @@ def check_learning_regressions(page, base):
 
 
 
+def check_new_studio(page, base):
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base+"#lernstudio")
+    expect(page.locator("#studioGoals .studio-goal")).to_have_count(4)
+    page.goto(base+"#lerntraining?thema=1")
+    page.locator("#studioStart").click()
+    page.locator("#studioHint").click()
+    page.locator('[data-studio-answer="0"]').click()
+    expect(page.locator("#studioNext")).to_be_visible()
+    page.locator("#studioNext").click()
+    page.goto(base+"#lernstudio")
+    page.get_by_role("link",name="Letztes Training fortsetzen").click()
+    expect(page.locator("#studioQuestion")).to_be_visible()
+    page.goto(base+"#lerntraining?fehler=1")
+    expect(page.locator("#studioQuestion")).to_be_visible()
+    page.goto(base+"#probekunst")
+    page.locator("#studioVariant").select_option("2")
+    page.locator("#studioStart").click()
+    for _ in range(8):
+        page.locator('[data-studio-answer="0"]').click()
+        expect(page.locator("#studioFeedback")).to_contain_text("Antwort gespeichert")
+        page.locator("#studioNext").click()
+    expect(page.get_by_role("heading",name="Probeklassenarbeiten abgeschlossen")).to_be_visible()
+    page.goto(base+"#farbexperimente")
+    page.locator("#studioMixPlay").click()
+    for _ in range(6):
+        page.locator("#studioOppStep").click()
+    expect(page.locator("#studioOppStatus")).to_contain_text("Blau ist die Gegenfarbe von Orange")
+    page.locator("#studioScene").select_option("1")
+    expect(page.locator("#studioScenes")).to_contain_text("Getrübt")
+    page.goto(base+"#kreistraining")
+    page.locator("#studioCirclePick").select_option("2")
+    page.locator("#studioCircleCheck").click()
+    expect(page.locator("#studioCircleFeedback")).to_contain_text("Richtig!")
+    page.goto(base+"#malstudio")
+    canvas=page.locator("#studioCanvas")
+    canvas.focus()
+    page.keyboard.press("Space")
+    assert page.evaluate("JSON.parse(read('studioDrawingV1')).length") == 1
+    page.locator("#studioUndo").click()
+    assert page.evaluate("JSON.parse(read('studioDrawingV1')).length") == 0
+    page.locator("#studioRedo").click()
+    page.reload()
+    assert page.evaluate("JSON.parse(read('studioDrawingV1')).length") == 1
+    with page.expect_download() as download:
+        page.locator("#studioPng").click()
+    assert download.value.suggested_filename == "Mein-Farbatelier.png"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    assert not errors, errors
+
 def check_ratio_visual(page, base):
     page.goto(base+"#mischlabor")
     for mode in ("#mischlabor", "#komplementaerfarben"):
@@ -478,6 +529,7 @@ if __name__=="__main__":
             print("Digitale Malaufträge: alle vier Wege auf drei Bildschirmgrößen geprüft.", flush=True)
             with browser.new_context(viewport={"width":390,"height":844}) as feedback_context:
                 check_student_feedback(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
+                check_new_studio(feedback_context.new_page(),f"http://127.0.0.1:{server.server_port}/")
             with browser.new_context() as wege:
                 pruefe_lernwege(wege.new_page(),f"http://127.0.0.1:{server.server_port}/")
             for width in (390,1366):

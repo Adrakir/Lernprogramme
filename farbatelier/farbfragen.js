@@ -676,3 +676,10 @@ const transferfragen = [
  {skill:'Verhältnis',q:'Für eine Kulisse brauchst du dreimal so viel Mischung aus einem Teil Rot und zwei Teilen Gelb. Was füllst du ein?',a:['2 Rot, 3 Gelb','3 Rot, 2 Gelb','1 Rot, 6 Gelb','3 Rot, 6 Gelb'],k:3,why:'Verdreifache beide Zutaten. Drei rote und sechs gelbe Teile ergeben wieder das Verhältnis eins zu zwei.'},
  {skill:'Versuch',q:'Welche Reihe zeigt am besten die Wirkung von Weiß auf dasselbe Blau?',a:['Anderes Blau in jedem Feld','Gleiche Blaumenge, schrittweise mehr Weiß','Immer zugleich mehr Blau und Gelb','Drei verschiedene Papiere ohne Vergleichsprobe'],k:1,why:'Halte das Blau und die Bedingungen gleich. Dann kannst du Änderungen gezielt der Weißzugabe zuordnen.'}
 ];
+
+fragen.push(
+ {q:'Die Mengenleiste zeigt 30 % Gelb und 70 % Rot. Welches Rezept entspricht ihr?',a:['7 Gelb, 3 Rot','3 Gelb, 7 Rot','3 Gelb, 3 Rot','1 Gelb, 1 Rot'],k:1,topic:'Mischen',skill:'Verhältnis',why:'Kürze 30 : 70 durch zehn. Das Verhältnis ist exakt 3 : 7.'},
+ {q:'Welcher Fehler steckt in der Aussage: „Bei 25 : 75 sind beide Farbanteile gleich groß“?',a:['Beide Anteile ergeben nur 50 %','Die erste Farbe fehlt','75 % sind dreimal so viel wie 25 %','Die zweite Farbe ist eine Grundfarbe'],k:2,topic:'Mischen',skill:'Verhältnis',why:'Ein Viertel und drei Viertel entsprechen einer und drei gleich großen Portionen.'},
+ {q:'Eine Farbe liegt sechs Felder von Gelb entfernt. Welche ist es?',a:['Violett','Orange','Grün','Rot'],k:0,topic:'Farbkreis',skill:'Gegenfarben',axis:0,why:'Die Hälfte des zwölfteiligen Kreises sind sechs Schritte. Gegenüber von Gelb liegt Violett.'},
+ {q:'Ein Feld im Farbkreis zeigt Blau-Grün. Welche Aussage passt?',a:['Es ist eine Grundfarbe','Es ist die Gegenfarbe von Blau','Es besteht aus Weiß und Blau','Es liegt zwischen Blau und Grün'],k:3,topic:'Farbkreis',skill:'Nachbarn',why:'Blau-Grün ist eine Tertiärfarbe zwischen der Grundfarbe Blau und der Sekundärfarbe Grün.'}
+);
