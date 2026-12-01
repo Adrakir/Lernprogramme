@@ -186,6 +186,7 @@ function guided(){
  if(by('guideBack'))by('guideBack').onclick=()=>{guideStep--;guided();attachReaders()};
  if(by('advanceGuide'))by('advanceGuide').onclick=()=>{guideStep++;guided();attachReaders()};
  by('launchGuide').onclick=()=>{sessionStorageSafe('guiding',String(guideStep));if(guideStep===0)highlighted=0};
+ qualityWorkedExample(stage.firstElementChild,[0,1,2,0,2,3,3,1,0][guideStep]||0);
 }
 /* Keep navigation available after long exercises and after local redraws. */
 function learningFooter(){
