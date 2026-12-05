@@ -41,7 +41,8 @@ test('Start, Hören, Comics, Schrank, Baumhaus und Advent ohne horizontales Scro
        .filter(img=>img.complete&&img.currentSrc&&img.naturalWidth===0)
        .map(img=>({src:img.currentSrc,alt:img.alt}))};
    });
-   expect(result.scroll-result.client,key+' ragt horizontal aus dem Bildschirm').toBeLessThanOrEqual(2);
+   const overflowing=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+2).slice(0,20).map(e=>({tag:e.tagName,cls:e.getAttribute('class'),right:e.getBoundingClientRect().right})));
+   expect(result.scroll-result.client,key+' ragt horizontal aus dem Bildschirm: '+JSON.stringify(overflowing)).toBeLessThanOrEqual(2);
    expect(result.broken,key+' enthält defekte Bilder').toEqual([]);
    if(['comic','muetze','baumhaus','advent'].includes(key))await screenshot(page,info,key);
  }
@@ -204,11 +205,11 @@ test('Datensicherung: Export, abgebrochener Import, ungültige Datei und Wiederh
    await expect(target.locator('#plus-backup-status')).toContainText('Einlesen nicht möglich');
    expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('before');
    await upload(payload);
-   target.once('dialog',d=>d.dismiss());
-   await target.locator('#plus-restore').click();
+   const dismissed=target.waitForEvent('dialog').then(d=>d.dismiss());
+   await Promise.all([dismissed,target.locator('#plus-restore').click()]);
    expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('before');
-   target.once('dialog',d=>d.accept());
-   await Promise.all([target.waitForEvent('load'),target.locator('#plus-restore').click()]);
+   const accepted=target.waitForEvent('dialog').then(d=>d.accept());
+   await Promise.all([accepted,target.waitForEvent('load'),target.locator('#plus-restore').click()]);
    await expect(target.locator('#plus-export')).toBeVisible();
    expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('restored');
    // Check key presence after reload; domain normalization is tested separately.
