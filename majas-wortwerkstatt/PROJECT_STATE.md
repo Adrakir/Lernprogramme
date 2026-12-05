@@ -6,6 +6,8 @@
 
 ### QA-Härtung (06.12.2026)
 
+- Run 47582278326: Node und Chromium erfolgreich, Cross-Engine 79 bestanden/1 fehlgeschlagen (320px SVG-Überlauf). Referenzkatalog für 100 Prüfungsantworten (d9368de), vollständige Device-Spec-Auswahl (8107fa3), täglicher öffentlicher Smoke mit 40 Routen/Viewport-Kombinationen (8355b29), realistische Wiederherstellungsdaten für Sterne/Kauf/Kleidung/Prüfung (0ceaa1cf), Eltern-HTML für verbleibenden Überlauf (2e11e50). Neue Tests noch nicht abgenommen; Hörtexte nicht akustisch unabhängig geprüft. Offen: visuelle Prüfung, Spiele, pädagogische Gesamtprüfung, Deployment-Gate, reale Geräte.
+
 - Run 47581511194: 226 bestanden, 4 fehlgeschlagen, 30 übersprungen. Dialogtest erfolgreich; drei Offline-Tests erwarteten v18 statt v19; 320px-Überlauf SVG weiterhin 13px. Header/Navigation angepasst (bc0d367), Cache-Erwartung aus sw.js gelesen (4b15709), Import-Rollback bei Schreibfehler (d99b787), Cache v20 und CSS/JS-Versionen, Rollback-Test mit simulierter Quota-Ausnahme (a763452). Erneuter CI-Nachweis offen. Weitere Aufgaben: unabhängige Musterlösungen, reale Domänenfixtures, öffentliche Smoke-Prüfung, visuelle und physische Abnahme.
 
 - Run [47581013903](https://github.com/Adrakir/Lernprogramme/actions/runs/47581013903): 224 bestanden, 5 fehlgeschlagen, 31 übersprungen. Vier Import-Testfehler durch doppelt behandelten Dialog; ein 320px-WebKit-Startseitenüberlauf (13px). Dialogsequenz und Overflow-Diagnose korrigiert (9bf641b); schmale Kacheln mit flex min-width und Umbruch angepasst (cc69da0), CSS-Version und Cache v19 aktualisiert (64d97a5, 56f810e). Erneuter CI-Nachweis erforderlich; Ursache des Überlaufs noch nicht abschließend verifiziert.
