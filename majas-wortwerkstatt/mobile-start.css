@@ -354,3 +354,11 @@
 @media(max-width:360px){
  .prep-listen-toolbar select{font-size:.72rem;letter-spacing:-.025em;padding:8px 3px}
 }
+
+/* 320px: preserve the 3+4 grid; allow flex text to shrink and wrap without clipping. */
+@media(max-width:355px){
+ .maja-classic-home .maja-quick-option>span:not(.maja-option-icon){min-width:0;overflow-wrap:anywhere}
+ .maja-classic-home .maja-quick-option strong{overflow-wrap:anywhere}
+ .maja-classic-home .maja-quick-topic small{max-width:100%;overflow-wrap:anywhere}
+ .maja-classic-home .maja-quick-test>span,.maja-classic-home .maja-resume>span{min-width:0;overflow-wrap:anywhere}
+}
