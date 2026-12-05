@@ -7,7 +7,6 @@ const {test,expect}=require('@playwright/test');
 const fs=require('node:fs');
 const path=require('node:path');
 const route=hash=>'/majas-wortwerkstatt/#'+hash;
-const desktop=testInfo=>testInfo.project.name.includes('desktop');
 const mobile=testInfo=>testInfo.project.name.includes('mobile');
 const hearingTracks=['der-falsche-kuchen','rettung-fuer-eine-schnecke','der-koffer-mit-dem-loch','das-fenster-voller-sterne','die-letzte-kastanie'];
 
@@ -40,12 +39,10 @@ async function completeExam(page,topic,n){
   await expect(page.locator('#prep-result .prep-review li')).toHaveCount(questions.length);
 }
 for(let n=1;n<=5;n++){
-  test('Hörverständnistest '+n+' – fünf Fragen, ohne Textspoiler, korrekte Bewertung',async ({page},testInfo)=>{
-    test.skip(!desktop(testInfo),'alle vollständigen Testdurchläufe nur im Desktop-Projekt');
+  test('Hörverständnistest '+n+' – fünf Fragen, ohne Textspoiler, korrekte Bewertung',async ({page})=>{
     await completeExam(page,'hoeren',n);
   });
-  test('Rechtschreibtest '+n+' – 15 Aufgaben, richtige Erklärungen nach Abgabe',async ({page},testInfo)=>{
-    test.skip(!desktop(testInfo),'alle vollständigen Testdurchläufe nur im Desktop-Projekt');
+  test('Rechtschreibtest '+n+' – 15 Aufgaben, richtige Erklärungen nach Abgabe',async ({page})=>{
     await completeExam(page,'nomen',n);
   });
 }
