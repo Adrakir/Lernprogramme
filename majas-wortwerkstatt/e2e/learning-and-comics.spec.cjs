@@ -44,7 +44,7 @@ async function completeExam(page,topic,n){
     await expect(page.locator('#prep-result')).toBeHidden();
     await expect(page.locator('#prep-question .kicker')).toContainText('Aufgabe '+(index+1));
     if(q.type==='write')await page.locator('#prep-answer').fill(answer);
-    else await page.locator('[data-prep-option]').filter({hasText:new RegExp('^'+answer.replace(/[.*+?^${}()|[\]\\]/g,'\\filter({hasText:q.answer}).first().click()')+';
+    else await page.locator('[data-prep-option]').filter({hasText:answer}).first().click();
     await page.locator('#prep-check').click();
   }
   await expect(page.locator('#prep-result')).toBeVisible();
