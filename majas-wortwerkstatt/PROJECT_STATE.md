@@ -6,6 +6,8 @@
 
 ### QA-Härtung (06.12.2026)
 
+- Ergänzt: Browser-Backup-Transporttest mit Download, getrenntem Kontext, Ablehnung, Abbruch und Wiederherstellung (68b786b); alle zehn Prüfungen auf allen Chromium-Viewports und fünf Engine-Projekten aktiviert (ccdcbcb, 46568fe). Fachliche Wiederherstellung aller Domänen und unabhängige Antworten bleiben offen; neue CI-Ergebnisse ausstehend.
+
 - Audio-Regressionsprüfung für 1, 0.85 und 0.7 mit tatsächlichem Wiedergabefortschritt und pausiertem Audioelement nach Stopp ergänzt: Commit `4023e2ab3a30cbe612288bdf40f2fa28b4ae8314`.
 - CI verwendet die vorhandene Lockdatei mit npm ci, verlangt Screenshot-Artefakte und archiviert Testberichte auch bei Erfolg: Commit `66d5771e3c9ed6412bce7d98980daaf763196df7`.
 - Historischer Nachweis: Run [42725409667](https://github.com/Adrakir/Lernprogramme/actions/runs/42725409667), 126 bestanden, 49 übersprungen. Neuer Stand noch nicht durch einen erfolgreichen CI-Lauf bestätigt.
