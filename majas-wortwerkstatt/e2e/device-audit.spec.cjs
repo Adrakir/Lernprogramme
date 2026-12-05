@@ -211,6 +211,9 @@ test('Datensicherung: Export, abgebrochener Import, ungültige Datei und Wiederh
    await Promise.all([target.waitForEvent('load'),target.locator('#plus-restore').click()]);
    await expect(target.locator('#plus-export')).toBeVisible();
    expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('restored');
+   // Check key presence after reload; domain normalization is tested separately.
+   const restored=await target.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(fixture));
+   for(const k of Object.keys(fixture))expect(restored[k],k+' fehlt nach Import').not.toBeNull();
    expect(await target.evaluate(()=>localStorage.getItem('qa-unrelated'))).toBe('keep');
  }finally{await context.close();}
 });
