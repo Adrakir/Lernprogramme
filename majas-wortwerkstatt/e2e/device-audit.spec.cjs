@@ -172,6 +172,12 @@ test('Datensicherung: Export, abgebrochener Import, ungültige Datei und Wiederh
  await page.goto(url('einstellungen'));
  await expect(page.locator('#plus-export')).toBeVisible();
  const fixture=await page.evaluate(()=>{
+   const domain={
+     'majas-wortwerkstatt-sternenbeutel-v1':{version:1,rewards:{qa:{amount:4,day:'2026-11-14'}},purchases:{'item:muetze':{cost:2,day:'2026-11-14',label:'Blaue Bommelmütze'}},migrated:true},
+     'majas-wortwerkstatt-baerli-auswahl-v1':{huete:'muetze'},
+     'majas-wortwerkstatt-klassenarbeiten-nov2026-v1':{'nomen:test:1':{answers:[{id:'n1-s0',given:'die Zeichnung',correct:true}],done:false}}
+   };
+   for(const [k,v] of Object.entries(domain))localStorage.setItem(k,JSON.stringify(v));
    const values={};
    for(const suffix of ['sternenbeutel-v1','baerli-auswahl-v1','klasse3-v1','lernweg-v1','klassenarbeiten-nov2026-v1','baumhaus-v1','advent-v1']){
      const key='majas-wortwerkstatt-'+suffix;
@@ -231,6 +237,10 @@ test('Datensicherung: Export, abgebrochener Import, ungültige Datei und Wiederh
    // Check key presence after reload; domain normalization is tested separately.
    const restored=await target.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(fixture));
    for(const k of Object.keys(fixture))expect(restored[k],k+' fehlt nach Import').not.toBeNull();
+   for(const suffix of ['sternenbeutel-v1','baerli-auswahl-v1','klassenarbeiten-nov2026-v1']){
+     const k='majas-wortwerkstatt-'+suffix;
+     expect(JSON.parse(restored[k])).toMatchObject(JSON.parse(fixture[k]));
+   }
    expect(await target.evaluate(()=>localStorage.getItem('qa-unrelated'))).toBe('keep');
  }finally{await context.close();}
 });
