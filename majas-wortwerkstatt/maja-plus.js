@@ -227,7 +227,16 @@
         const entries=Object.entries(parsed.values);
         if(entries.length>200||entries.some(([k,v])=>!k.startsWith(SAFE_PREFIX)||typeof v!=="string"||v.length>1000000))throw Error("Unzulässige Datei-Inhalte.");
         if(!confirm("Bestehende Lernstände mit denselben Schlüsseln werden ersetzt. Sicherung wirklich einlesen?"))return;
-        for(const [k,v] of entries)localStorage.setItem(k,v);
+        const previous=entries.map(([k])=>[k,localStorage.getItem(k)]);
+        const applied=[];
+        try{
+          for(const [k,v] of entries){localStorage.setItem(k,v);applied.push(k);}
+        }catch(error){
+          // Remove changed values first to release quota, then restore originals.
+          for(const k of applied)localStorage.removeItem(k);
+          for(const [k,v] of previous)if(applied.includes(k)&&v!==null)localStorage.setItem(k,v);
+          throw error;
+        }
         status.textContent="Lernstände eingelesen. Seite wird neu geladen.";
         window.location.reload();
       }catch(e){status.textContent="Einlesen nicht möglich: "+(e.message||"ungültige Datei");}
