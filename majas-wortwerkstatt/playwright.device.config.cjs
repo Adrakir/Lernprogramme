@@ -8,7 +8,8 @@ const base=require('./playwright.config.cjs');
 const {defineConfig}=require('@playwright/test');
 module.exports=defineConfig({
  ...base,
- testMatch:'**/device-audit.spec.cjs',
+ testMatch:['**/device-audit.spec.cjs','**/learning-and-comics.spec.cjs'],
+ grep:/Datensicherung|Abschlusstest|Hörverständnistest|Rechtschreibtest [1-5]|Start, Hören|Hörtext:|Comic:|Schrank und Baumhaus|Basis-Barrierefreiheit/,
  timeout:45000,
  retries:process.env.CI?1:0,
  workers:process.env.CI?2:undefined,
