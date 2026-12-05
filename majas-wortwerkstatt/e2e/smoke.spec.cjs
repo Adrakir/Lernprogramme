@@ -1,5 +1,8 @@
 'use strict';
 const {test,expect}=require('@playwright/test');
+const fs=require('node:fs');
+const path=require('node:path');
+const currentCache=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8').match(/const CACHE='([^']+)'/)[1];
 const route=hash=>'/majas-wortwerkstatt/'+(hash?'#'+hash:'');
 async function load(page,hash){
   await page.goto(route(hash),{waitUntil:'domcontentloaded'});
@@ -143,7 +146,7 @@ test('Offline-Update erhält fremden Cache, Lernstand, Kauf und Prüfungsaufnahm
   });
   await load(page);
   await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller))).toBeTruthy();
-  expect(await page.evaluate(()=>caches.keys())).toEqual(expect.arrayContaining(['andere-lernapp','majas-wortwerkstatt-v18']));
+  expect(await page.evaluate(()=>caches.keys())).toEqual(expect.arrayContaining(['andere-lernapp',currentCache]));
   expect(await page.evaluate(()=>caches.keys())).not.toContain('majas-wortwerkstatt-v14');
   await context.setOffline(true);
   await load(page,'pruefung/hoeren/test/1');
