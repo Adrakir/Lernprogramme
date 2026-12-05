@@ -1,8 +1,15 @@
 # Projektstand – Majas Wortwerkstatt
 
-**Zuletzt aktualisiert:** 15.11.2026 · **Branch:** `main` · **Repository:** [Adrakir/Lernprogramme](https://github.com/Adrakir/Lernprogramme) · **App-Ordner:** `majas-wortwerkstatt/`
+**Zuletzt aktualisiert:** 06.12.2026 · **Branch:** `main` · **Repository:** [Adrakir/Lernprogramme](https://github.com/Adrakir/Lernprogramme) · **App-Ordner:** `majas-wortwerkstatt/`
 
 > **Wichtig:** Diese Datei ist die Übergabestelle zwischen ChatGPT, GitHub Copilot und anderen KI-Assistenten. Aussagen über "fertig" beziehen sich auf gespeicherten Code, **nicht automatisch** auf browsergetestete oder öffentlich ausgerollte Funktion. Ein neuer Bearbeiter überprüft immer den aktuellen HEAD.
+
+### QA-Härtung (06.12.2026)
+
+- Audio-Regressionsprüfung für 1, 0.85 und 0.7 mit tatsächlichem Wiedergabefortschritt und pausiertem Audioelement nach Stopp ergänzt: Commit `4023e2ab3a30cbe612288bdf40f2fa28b4ae8314`.
+- CI verwendet die vorhandene Lockdatei mit npm ci, verlangt Screenshot-Artefakte und archiviert Testberichte auch bei Erfolg: Commit `66d5771e3c9ed6412bce7d98980daaf763196df7`.
+- Historischer Nachweis: Run [42725409667](https://github.com/Adrakir/Lernprogramme/actions/runs/42725409667), 126 bestanden, 49 übersprungen. Neuer Stand noch nicht durch einen erfolgreichen CI-Lauf bestätigt.
+- Offen: Backup/Restore, unabhängige Musterlösungen, vollständige Prüfungsdurchläufe auf allen Engines, Produktions-Smoke-Test, echte Geräte und akustische Abnahme. Issue #22 bleibt offen. Keine App-Inhalte oder Speicherkennungen geändert.
 
 ### Vier bebilderte Geschichten mit Maja und Stern (15.11.2026)
 
