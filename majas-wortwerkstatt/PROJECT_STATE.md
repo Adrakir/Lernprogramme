@@ -6,6 +6,8 @@
 
 ### QA-Härtung (06.12.2026)
 
+- Axe-Audit auf neun Routen und alle fünf Engine-Projekte erweitert (aa909fd); Restore prüft zusätzlich Vorhandensein aller exportierten Domänenschlüssel nach Reload (caff5d8). Node-Job des vorherigen Runs 47581013903 erfolgreich; Browserjobs zum Prüfzeitpunkt noch laufend. Neue Änderungen nicht als abgenommen markieren.
+
 - Ergänzt: Browser-Backup-Transporttest mit Download, getrenntem Kontext, Ablehnung, Abbruch und Wiederherstellung (68b786b); alle zehn Prüfungen auf allen Chromium-Viewports und fünf Engine-Projekten aktiviert (ccdcbcb, 46568fe). Fachliche Wiederherstellung aller Domänen und unabhängige Antworten bleiben offen; neue CI-Ergebnisse ausstehend.
 
 - Audio-Regressionsprüfung für 1, 0.85 und 0.7 mit tatsächlichem Wiedergabefortschritt und pausiertem Audioelement nach Stopp ergänzt: Commit `4023e2ab3a30cbe612288bdf40f2fa28b4ae8314`.
