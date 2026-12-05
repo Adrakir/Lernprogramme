@@ -362,3 +362,11 @@
  .maja-classic-home .maja-quick-topic small{max-width:100%;overflow-wrap:anywhere}
  .maja-classic-home .maja-quick-test>span,.maja-classic-home .maja-resume>span{min-width:0;overflow-wrap:anywhere}
 }
+
+@media(max-width:355px){
+ .top-inner{gap:6px;flex-wrap:wrap;padding-block:6px}
+ .top-inner .brand{min-width:0;flex:1 1 145px}
+ .top-inner .brand>span:last-child{min-width:0;overflow-wrap:anywhere}
+ .top-inner .star-button{max-width:100%;white-space:normal}
+ .maja-classic-home .maja-quick-all{flex-wrap:wrap;overflow-wrap:anywhere}
+}
