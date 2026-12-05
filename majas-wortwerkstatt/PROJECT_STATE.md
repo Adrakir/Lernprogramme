@@ -6,6 +6,8 @@
 
 ### QA-Härtung (06.12.2026)
 
+- Run 47581511194: 226 bestanden, 4 fehlgeschlagen, 30 übersprungen. Dialogtest erfolgreich; drei Offline-Tests erwarteten v18 statt v19; 320px-Überlauf SVG weiterhin 13px. Header/Navigation angepasst (bc0d367), Cache-Erwartung aus sw.js gelesen (4b15709), Import-Rollback bei Schreibfehler (d99b787), Cache v20 und CSS/JS-Versionen, Rollback-Test mit simulierter Quota-Ausnahme (a763452). Erneuter CI-Nachweis offen. Weitere Aufgaben: unabhängige Musterlösungen, reale Domänenfixtures, öffentliche Smoke-Prüfung, visuelle und physische Abnahme.
+
 - Run [47581013903](https://github.com/Adrakir/Lernprogramme/actions/runs/47581013903): 224 bestanden, 5 fehlgeschlagen, 31 übersprungen. Vier Import-Testfehler durch doppelt behandelten Dialog; ein 320px-WebKit-Startseitenüberlauf (13px). Dialogsequenz und Overflow-Diagnose korrigiert (9bf641b); schmale Kacheln mit flex min-width und Umbruch angepasst (cc69da0), CSS-Version und Cache v19 aktualisiert (64d97a5, 56f810e). Erneuter CI-Nachweis erforderlich; Ursache des Überlaufs noch nicht abschließend verifiziert.
 
 - Axe-Audit auf neun Routen und alle fünf Engine-Projekte erweitert (aa909fd); Restore prüft zusätzlich Vorhandensein aller exportierten Domänenschlüssel nach Reload (caff5d8). Node-Job des vorherigen Runs 47581013903 erfolgreich; Browserjobs zum Prüfzeitpunkt noch laufend. Neue Änderungen nicht als abgenommen markieren.
