@@ -156,9 +156,9 @@ test('Schrank und Baumhaus: Anprobe ohne Käufe, Laptop-Shop bedienbar',async({p
  await screenshot(page,info,'baumhaus-shop');
 });
 
-test('Basis-Barrierefreiheit von neuen interaktiven Bereichen',async({page},info)=>{
- test.skip(info.project.name==='small-phone-webkit','nicht jedes schmale Display doppelt scannen');
- for(const hash of ['baumhaus','advent','baerli/schrank/saison']){
+test('Basis-Barrierefreiheit von neuen interaktiven Bereichen',async({page})=>{
+ test.setTimeout(120000);
+ for(const hash of ['','lernen','abenteuer','einstellungen','pruefung/hoeren/ueben/1','pruefung/hoeren/test/1','baumhaus','advent','baerli/schrank/saison']){
    await page.goto(url(hash),{waitUntil:'domcontentloaded'});
    const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();
    const serious=results.violations.filter(v=>['serious','critical'].includes(v.impact));
