@@ -41,7 +41,7 @@ test('Start, Hören, Comics, Schrank, Baumhaus und Advent ohne horizontales Scro
        .filter(img=>img.complete&&img.currentSrc&&img.naturalWidth===0)
        .map(img=>({src:img.currentSrc,alt:img.alt}))};
    });
-   const overflowing=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+2).slice(0,20).map(e=>({tag:e.tagName,cls:e.getAttribute('class'),right:e.getBoundingClientRect().right})));
+   const overflowing=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+2).slice(0,20).map(e=>({tag:e.tagName,cls:e.getAttribute('class'),parent:e.parentElement?.outerHTML.slice(0,600),right:e.getBoundingClientRect().right})));
    expect(result.scroll-result.client,key+' ragt horizontal aus dem Bildschirm: '+JSON.stringify(overflowing)).toBeLessThanOrEqual(2);
    expect(result.broken,key+' enthält defekte Bilder').toEqual([]);
    if(['comic','muetze','baumhaus','advent'].includes(key))await screenshot(page,info,key);
