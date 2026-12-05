@@ -46,7 +46,7 @@ jobs:
       - name: Install browser engines
         working-directory: majas-wortwerkstatt
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium webkit firefox
       - name: Verify audio, images and touch navigation across browsers
         working-directory: majas-wortwerkstatt
@@ -57,9 +57,9 @@ jobs:
         with:
           name: maja-browser-engine-device-audit
           path: majas-wortwerkstatt/qa-device-shots/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Upload cross-engine failure diagnostics
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maja-browser-engine-failures
@@ -81,7 +81,7 @@ jobs:
       - name: Install Playwright
         working-directory: majas-wortwerkstatt
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Lint JavaScript sources
         working-directory: majas-wortwerkstatt
@@ -95,44 +95,44 @@ jobs:
         with:
           name: maja-comic-visual-review
           path: majas-wortwerkstatt/qa-comic-shots/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Upload Bärli wardrobe screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maja-baerli-wardrobe-review
           path: majas-wortwerkstatt/qa-wardrobe-shots/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Upload aller 39 Regen-/Weihnachtsartikel und vier Outfit-Sets
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maja-alle-saison-outfits
           path: majas-wortwerkstatt/qa-all-season-outfits/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Upload Regen- und Weihnachts-Schrank-Bilder
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maja-saison-schrank-review
           path: majas-wortwerkstatt/qa-season-shots/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Upload Baumhaus and Bärli AG shop preview
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maja-baumhaus-shop-review
           path: majas-wortwerkstatt/qa-treehouse-shots/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Upload Adventskalender screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maja-advent-calendar-review
           path: majas-wortwerkstatt/qa-advent-shots/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
       - name: Upload failed-run browser diagnostics
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maja-playwright-report
