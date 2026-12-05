@@ -208,6 +208,22 @@ test('Datensicherung: Export, abgebrochener Import, ungültige Datei und Wiederh
    const dismissed=target.waitForEvent('dialog').then(d=>d.dismiss());
    await Promise.all([dismissed,target.locator('#plus-restore').click()]);
    expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('before');
+   // Simulate a quota failure after one successful write; existing values must survive.
+   await target.evaluate(k=>{
+     const original=Storage.prototype.setItem;
+     Storage.prototype.setItem=function(name,value){
+       if(name===k+'-fail')throw new DOMException('QA quota','QuotaExceededError');
+       return original.call(this,name,value);
+     };
+   },key);
+   await upload({...payload,values:{[key]:'temporary',[key+'-fail']:'failure'}});
+   const quotaDialog=target.waitForEvent('dialog').then(d=>d.accept());
+   await Promise.all([quotaDialog,target.locator('#plus-restore').click()]);
+   await expect(target.locator('#plus-backup-status')).toContainText('Einlesen nicht möglich');
+   expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('before');
+   await target.reload();
+   await expect(target.locator('#plus-restore')).toBeVisible();
+   await upload(payload);
    const accepted=target.waitForEvent('dialog').then(d=>d.accept());
    await Promise.all([accepted,target.waitForEvent('load'),target.locator('#plus-restore').click()]);
    await expect(target.locator('#plus-export')).toBeVisible();
