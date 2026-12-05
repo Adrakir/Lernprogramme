@@ -1,0 +1,21 @@
+name: Maja – public smoke checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 5 * * *'
+permissions:
+  contents: read
+jobs:
+  public-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: majas-wortwerkstatt
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node public-smoke.cjs
