@@ -166,3 +166,51 @@ test('Basis-Barrierefreiheit von neuen interaktiven Bereichen',async({page},info
      hash+' enthält schwere Barrieren').toEqual([]);
  }
 });
+
+test('Datensicherung: Export, abgebrochener Import, ungültige Datei und Wiederherstellung',async({page,browser})=>{
+ await page.goto(url('einstellungen'));
+ await expect(page.locator('#plus-export')).toBeVisible();
+ const fixture=await page.evaluate(()=>{
+   const values={};
+   for(const suffix of ['sternenbeutel-v1','baerli-auswahl-v1','klasse3-v1','lernweg-v1','klassenarbeiten-nov2026-v1','baumhaus-v1','advent-v1']){
+     const key='majas-wortwerkstatt-'+suffix;
+     // Synthetic storage payload; no personal data. Tests transport, not domain schema.
+     values[key]=localStorage.getItem(key)??JSON.stringify({});
+     localStorage.setItem(key,values[key]);
+   }
+   localStorage.setItem('qa-unrelated','keep');
+   return values;
+ });
+ const downloadPromise=page.waitForEvent('download');
+ await page.locator('#plus-export').click();
+ const download=await downloadPromise;
+ const bytes=fs.readFileSync(await download.path());
+ const exported=JSON.parse(bytes.toString('utf8'));
+ expect(exported.app).toBe('majas-wortwerkstatt');
+ expect(exported.version).toBe(1);
+ expect(exported.values).toMatchObject(fixture);
+ expect(exported.values).not.toHaveProperty('qa-unrelated');
+ const context=await browser.newContext();
+ try{
+   const target=await context.newPage();
+   await target.goto(new URL(url('einstellungen'),page.url()).href);
+   await expect(target.locator('#plus-restore')).toBeVisible();
+   const key='majas-wortwerkstatt-qa-transport';
+   await target.evaluate(k=>{localStorage.setItem(k,'before');localStorage.setItem('qa-unrelated','keep');},key);
+   const payload={...exported,values:{...exported.values,[key]:'restored'}};
+   const upload=async data=>target.locator('#plus-import').setInputFiles({name:'qa.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+   await upload({...payload,values:{[key]:'bad','qa-unrelated':'overwrite'}});
+   await target.locator('#plus-restore').click();
+   await expect(target.locator('#plus-backup-status')).toContainText('Einlesen nicht möglich');
+   expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('before');
+   await upload(payload);
+   target.once('dialog',d=>d.dismiss());
+   await target.locator('#plus-restore').click();
+   expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('before');
+   target.once('dialog',d=>d.accept());
+   await Promise.all([target.waitForEvent('load'),target.locator('#plus-restore').click()]);
+   await expect(target.locator('#plus-export')).toBeVisible();
+   expect(await target.evaluate(k=>localStorage.getItem(k),key)).toBe('restored');
+   expect(await target.evaluate(()=>localStorage.getItem('qa-unrelated'))).toBe('keep');
+ }finally{await context.close();}
+});
