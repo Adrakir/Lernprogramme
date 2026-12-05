@@ -70,12 +70,15 @@ test('Hörtext: fünf vorhandene MP3-Dateien und Aufnahmesteuerung mit drei Gesc
  const mode=page.locator('#prep-playback-mode'),rate=page.locator('#prep-playback-speed');
  await expect(mode).toBeVisible();
  await expect(rate).toBeVisible();
- await rate.selectOption('0.7');
- await page.locator('#prep-play').click();
- await expect.poll(()=>page.locator('#prep-audio').evaluate(a=>a.playbackRate)).toBe(0.7);
- await expect.poll(()=>page.locator('#prep-audio').evaluate(a=>a.currentTime)).toBeGreaterThan(0);
- await page.locator('#prep-stop').click();
- await expect(page.locator('#prep-audio-message')).toContainText('Gestoppt');
+ for(const speed of ['1','0.85','0.7']){
+   await rate.selectOption(speed);
+   await page.locator('#prep-play').click();
+   await expect.poll(()=>page.locator('#prep-audio').evaluate(a=>a.playbackRate)).toBe(Number(speed));
+   await expect.poll(()=>page.locator('#prep-audio').evaluate(a=>!a.paused&&a.currentTime>0)).toBeTruthy();
+   await page.locator('#prep-stop').click();
+   await expect.poll(()=>page.locator('#prep-audio').evaluate(a=>a.paused)).toBeTruthy();
+   await expect(page.locator('#prep-audio-message')).toContainText('Gestoppt');
+ }
  await page.locator('#prep-slow').click();
  await expect(rate).toHaveValue('1');
  await page.locator('#prep-slow').click();
