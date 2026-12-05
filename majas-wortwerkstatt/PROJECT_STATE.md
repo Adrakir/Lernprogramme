@@ -6,6 +6,8 @@
 
 ### QA-Härtung (06.12.2026)
 
+- Run [47581013903](https://github.com/Adrakir/Lernprogramme/actions/runs/47581013903): 224 bestanden, 5 fehlgeschlagen, 31 übersprungen. Vier Import-Testfehler durch doppelt behandelten Dialog; ein 320px-WebKit-Startseitenüberlauf (13px). Dialogsequenz und Overflow-Diagnose korrigiert (9bf641b); schmale Kacheln mit flex min-width und Umbruch angepasst (cc69da0), CSS-Version und Cache v19 aktualisiert (64d97a5, 56f810e). Erneuter CI-Nachweis erforderlich; Ursache des Überlaufs noch nicht abschließend verifiziert.
+
 - Axe-Audit auf neun Routen und alle fünf Engine-Projekte erweitert (aa909fd); Restore prüft zusätzlich Vorhandensein aller exportierten Domänenschlüssel nach Reload (caff5d8). Node-Job des vorherigen Runs 47581013903 erfolgreich; Browserjobs zum Prüfzeitpunkt noch laufend. Neue Änderungen nicht als abgenommen markieren.
 
 - Ergänzt: Browser-Backup-Transporttest mit Download, getrenntem Kontext, Ablehnung, Abbruch und Wiederherstellung (68b786b); alle zehn Prüfungen auf allen Chromium-Viewports und fünf Engine-Projekten aktiviert (ccdcbcb, 46568fe). Fachliche Wiederherstellung aller Domänen und unabhängige Antworten bleiben offen; neue CI-Ergebnisse ausstehend.
