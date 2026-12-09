@@ -218,8 +218,25 @@ function CubeNetModel({p}:{p:Problem}){
 
 const cubeNets:number[][][]=[[[0,0],[0,1],[1,1],[1,2],[1,3],[2,2]],[[0,1],[1,0],[1,1],[1,2],[1,3],[2,2]],[[0,0],[0,1],[1,1],[1,2],[1,3],[2,1]],[[0,0],[0,1],[1,1],[1,2],[2,1],[3,1]],[[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]],[[0,0],[0,1],[1,1],[2,1],[2,2],[3,1]],[[0,0],[0,1],[0,2],[1,1],[2,1],[3,1]],[[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]],[[0,0],[0,1],[1,1],[1,2],[1,3],[2,3]],[[0,0],[0,1],[0,2],[1,2],[1,3],[1,4]],[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]]];
 function CubeNetGallery(){
- const [selected,setSelected]=useState(0);
- return <section className="topic-lab"><h4>Alle elf Würfelnetze</h4><p>Drehungen und Spiegelungen zählen nicht als neue Netze.</p><div className="guided-actions">{cubeNets.map((_,i)=><button type="button" className="btn ghost" key={i} aria-pressed={selected===i} onClick={()=>setSelected(i)}>Netz {i+1}</button>)}</div><svg viewBox="0 0 300 210" role="img" aria-label={'Gültiges Würfelnetz '+(selected+1)+' von 11'}>{cubeNets[selected].map(([x,y],i)=><g key={i}><rect x={25+x*40} y={5+y*40} width="40" height="40" fill="#397fba" fillOpacity=".25" stroke="currentColor"/><text x={45+x*40} y={30+y*40} textAnchor="middle" fill="currentColor">{i+1}</text></g>)}</svg><p>Netz {selected+1} von 11: sechs Quadrate, die sich ohne Überdeckung zu einem Würfel falten lassen.</p></section>;
+ const [selected,setSelected]=useState(0),[angle,setAngle]=useState(0);
+ type V=[number,number,number];
+ const add=(a:V,b:V):V=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a:V,k:number):V=>[a[0]*k,a[1]*k,a[2]*k];
+ const cells=cubeNets[selected],t=angle*Math.PI/180,C=Math.cos(t),S=Math.sin(t);
+ type Face={o:V;u:V;v:V;n:V};
+ const placed=new Map<string,Face>(),root=cells[0],queue=[root];
+ placed.set(root.join(','),{o:[0,0,0],u:[1,0,0],v:[0,1,0],n:[0,0,1]});
+ while(queue.length){const [x,y]=queue.shift()!,f=placed.get(x+','+y)!;
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const next=[x+dx,y+dy],key=next.join(',');if(placed.has(key)||!cells.some(p=>p[0]===next[0]&&p[1]===next[1]))continue;
+ let g:Face;
+ if(dx===1){const u=add(mul(f.u,C),mul(f.n,S));g={o:add(f.o,f.u),u,v:f.v,n:add(mul(f.n,C),mul(f.u,-S))};}
+ else if(dx===-1){const u=add(mul(f.u,C),mul(f.n,-S));g={o:add(f.o,mul(u,-1)),u,v:f.v,n:add(mul(f.n,C),mul(f.u,S))};}
+ else if(dy===1){const v=add(mul(f.v,C),mul(f.n,S));g={o:add(f.o,f.v),u:f.u,v,n:add(mul(f.n,C),mul(f.v,-S))};}
+ else {const v=add(mul(f.v,C),mul(f.n,-S));g={o:add(f.o,mul(v,-1)),u:f.u,v,n:add(mul(f.n,C),mul(f.v,S))};}
+ placed.set(key,g);queue.push(next);
+ }}
+ const polygons=cells.map((p,i)=>{const f=placed.get(p.join(','))!;const points=[f.o,add(f.o,f.u),add(add(f.o,f.u),f.v),add(f.o,f.v)];return {i,points:points.map(([x,y,z])=>[x-.4*z,y-.6*z]),depth:points.reduce((s,p)=>s+p[2],0)/4};}).sort((a,b)=>a.depth-b.depth);
+ const xs=polygons.flatMap(p=>p.points.map(v=>v[0])),ys=polygons.flatMap(p=>p.points.map(v=>v[1])),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+ return <section className="topic-lab"><h4>Alle elf Würfelnetze falten</h4><p>Drehungen und Spiegelungen zählen nicht als neue Netze.</p><div className="guided-actions">{cubeNets.map((_,i)=><button type="button" className="btn ghost" key={i} aria-pressed={selected===i} onClick={()=>{setSelected(i);setAngle(0)}}>Netz {i+1}</button>)}</div><svg viewBox="0 0 300 230" role="img" aria-label={'Würfelnetz '+(selected+1)+', Faltwinkel '+angle+' Grad'}>{polygons.map(p=><polygon key={p.i} points={p.points.map(([x,y])=>[150+(x-cx)*32,115+(y-cy)*32].join(',')).join(' ')} fill={['#397fba','#168575','#b77928','#8664ad','#d38b46','#538bba'][p.i]} fillOpacity=".55" stroke="currentColor" strokeWidth="1.5"/>)}</svg><label>Faltwinkel: {angle}°<input type="range" min="0" max="90" value={angle} onChange={e=>setAngle(Number(e.target.value))}/></label><div className="guided-actions"><button type="button" className="btn ghost" onClick={()=>setAngle(0)}>Entfalten</button><button type="button" className="btn" onClick={()=>setAngle(90)}>Zusammenfalten</button></div><p>Netz {selected+1} von 11. {angle===90?'Die sechs Flächen bilden einen Würfel.':'Beobachte die Drehung um die gemeinsamen Kanten.'}</p></section>;
 }
 export function GuidedQuestion({p,assisted=false}:{p:Problem;assisted?:boolean}){
  const [answer,setAnswer]=useState(''),[message,setMessage]=useState(''),[hints,setHints]=useState(assisted?1:0),[shown,setShown]=useState(false),[done,setDone]=useState(false);
