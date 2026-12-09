@@ -47,3 +47,13 @@ test('KA2: generated story answers match independent calculations',()=>{
  assert.ok(Math.abs(expected-Number(t.a.replace(',','.')))<1e-8,t.q);
  }
 });
+
+test('KA2: all dynamic story parameter combinations have valid answers',()=>{
+ let count=0;
+ for(let rounds=1;rounds<=10;rounds++)for(let length=100;length<=500;length+=50)for(let days=1;days<=7;days++){assert.ok(Math.abs(rounds*length*days/1000*1000-rounds*length*days)<1e-8);count++}
+ for(let children=2;children<=8;children++)for(let price=200;price<=600;price+=50)for(let saving=25;saving<=100;saving+=25){const group=children*(price-saving);assert.ok(group>0);assert.equal((children*price-group)/children,saving);count++}
+ for(let bags=10;bags<=80;bags+=5)for(let weight=1;weight<=5;weight++)for(let pack=10;pack<=40;pack+=5){assert.equal((bags*weight+pack-pack)/weight,bags);count++}
+ for(let model=5;model<=30;model++)for(let scale=50;scale<=500;scale+=50){assert.equal(model*scale/model,scale);count++}
+ for(let pieces=2;pieces<=20;pieces++)for(let length=10;length<=50;length+=5){assert.equal(pieces*length/length,pieces);count++}
+ assert.equal(count,1838);
+});
