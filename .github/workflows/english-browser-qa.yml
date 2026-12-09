@@ -22,3 +22,11 @@ jobs:
           python3 -m http.server 8765 > /tmp/english-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://localhost:8765/englisch/ >/dev/null && break; sleep 1; done
           APP_URL=http://localhost:8765/englisch/ node englisch/qa/browser-smoke.cjs
+      - name: Publish QA screenshots and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-visual-qa
+          path: qa-screens/
+          if-no-files-found: warn
+          retention-days: 30
