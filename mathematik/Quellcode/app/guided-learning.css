@@ -5,3 +5,13 @@ body:has(.projector-on) [data-slot=sidebar],body:has(.projector-on) .topbar,body
 @media(max-width:600px){.guided-question,.topic-lab,.guided-discovery{padding:13px}.algorithm-table td,.algorithm-table th{padding:7px}.prime-grid span{font-size:.8rem}.cube-stage{height:360px}.lesson-phases button{min-width:95px;font-size:.8rem}}
 @media print{body:has(.guided-worksheet) *:not(:has(.guided-worksheet)):not(.guided-worksheet):not(.guided-worksheet *){display:none!important}body:has(.guided-worksheet) *:has(.guided-worksheet){display:block!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;max-width:none!important;border:0!important;box-shadow:none!important}body:has(.guided-worksheet) .guided-worksheet{width:100%;border:0;padding:8mm}body:has(.guided-worksheet) .no-print,body:has(.guided-worksheet) .no-print *{display:none!important}.guided-worksheet .math-shape svg{max-height:160px}.guided-worksheet textarea{display:none}.guided-worksheet .chart svg{max-height:160px}.guided-worksheet .written-work{display:none}.worksheet-solutions{break-before:page}}
 @media(prefers-reduced-motion:reduce){.topic-lab *{animation:none!important;transition:none!important}}
+
+
+/* Scoped animation: only the guided worked example, never independent practice. */
+.guided-question section[aria-label="Musteraufgabe Schritt für Schritt"]{margin:16px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--background);color:var(--foreground)}
+.guided-question section[aria-label="Musteraufgabe Schritt für Schritt"] progress{display:block;width:100%;height:12px;accent-color:var(--primary);margin:8px 0 16px}
+.guided-question section[aria-label="Musteraufgabe Schritt für Schritt"] ol{list-style:decimal;padding-inline-start:1.6rem}
+.guided-question section[aria-label="Musteraufgabe Schritt für Schritt"] li{padding:10px;margin:6px 0;border-inline-start:3px solid transparent;overflow-wrap:anywhere}
+.guided-question section[aria-label="Musteraufgabe Schritt für Schritt"] li[aria-current="step"]{border-inline-start-color:var(--primary);background:var(--secondary);border-radius:6px;font-weight:600;animation:mathe-guided-reveal .35s ease-out}
+@keyframes mathe-guided-reveal{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.guided-question section[aria-label="Musteraufgabe Schritt für Schritt"] li{animation:none!important}}
