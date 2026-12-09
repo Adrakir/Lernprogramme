@@ -28,3 +28,22 @@ test('KA2: rounding boundaries',()=>{
 test('KA2: five exam variants cover all nine stations',()=>{
  for(let variant=0;variant<5;variant++){const selected=groups.flatMap((g,gi)=>Array.from({length:3},(_,j)=>g.tasks[(variant*3+j+gi)%g.tasks.length]));assert.equal(selected.length,27);assert.ok(selected.every(Boolean))}
 });
+
+test('KA2: generated unit conversions and comparisons',()=>{
+ const factors:Record<string,number>={km:1000,m:1,dm:.1,cm:.01,mm:.001,kg:1000,g:1,mg:.001,t:1000000,h:60,min:1,ct:1,'€':100};
+ for(const t of groups[5].tasks){const m=t.q.match(/^(\d+(?:,\d+)?) (\S+) = \? (\S+)$/);if(m){assert.ok(Math.abs(Number(m[1].replace(',','.'))*factors[m[2]]/factors[m[3]]-Number(t.a.replace(',','.')))<1e-8,t.q)}}
+ for(const t of groups[6].tasks){const m=t.q.match(/^(\d+(?:,\d+)?) (\S+) … (\d+(?:,\d+)?) (\S+)/);if(m){const a=Number(m[1].replace(',','.'))*factors[m[2]],b=Number(m[3].replace(',','.'))*factors[m[4]];assert.equal(t.a,Math.abs(a-b)<1e-8?'=':a<b?'<':'>',t.q)}}
+});
+test('KA2: bracket exercises preserve operands and operators',()=>{
+ for(const t of groups[3].tasks){const original=t.q.split('—')[0].replace(/\s/g,'');assert.equal(t.a.replace(/[()\s]/g,''),original,t.q);assert.ok(Number.isFinite(calc(t.a)),t.q);assert.match(t.a,/^\([^()]+\)·\d+$|^\d+:\([^()]+\)$/)}
+});
+test('KA2: generated story answers match independent calculations',()=>{
+ for(const t of groups[8].tasks.slice(5)){const n=(t.q.match(/\d+/g)||[]).map(Number);let expected:number;
+ if(t.q.includes('Eintrittskarten'))expected=(4*n[0]-n[1])/4;
+ else if(t.q.includes('Teebeutel'))expected=(n[0]-n[1])/n[2];
+ else if(t.q.includes('Turm'))expected=n[0]*100/n[1];
+ else if(t.q.includes('Leiste'))expected=n[0]/n[1];
+ else expected=n[0]*n[1]/1000;
+ assert.ok(Math.abs(expected-Number(t.a.replace(',','.')))<1e-8,t.q);
+ }
+});
