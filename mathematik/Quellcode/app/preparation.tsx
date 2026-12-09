@@ -187,7 +187,7 @@ function Exam2Manipulatives(){
  useEffect(()=>{if(loaded)try{localStorage.setItem('mathe-kompass-ka2-model-progress-v1',JSON.stringify(record))}catch{}},[record,loaded]);
  const key=mode+'-'+difficulty,stats=record[key]||{attempts:0,solved:0};
  const [adaptive,setAdaptive]=useState(false);const recommended=stats.attempts>=5?(stats.solved/stats.attempts>=.8?Math.min(2,difficulty+1):stats.solved/stats.attempts<.5?Math.max(0,difficulty-1):difficulty):difficulty;
- const generate=(level=difficulty)=>{const ranges=[[ [1,6,15],[1,24,10],[1,71,10] ],[[1,10,100],[5,30,50],[10,80,50]],[[1,10,50],[2,40,5],[20,1200,1]],[[1,10,10],[1,20,5],[1,100,1]]];const [lo,hi,scale]=ranges[mode][level];setRandomTarget((lo+Math.floor(Math.random()*(hi-lo+1)))*scale);setCounted(false);setFeedback(false);setShow(false);setWeights([]);setCoins([])};
+ const generate=(level=difficulty)=>{const ranges=[[ [1,6,15],[1,24,5],[1,719,1] ],[[1,10,100],[5,30,50],[10,400,10]],[[1,10,50],[2,40,5],[20,1200,1]],[[1,10,10],[1,20,5],[1,100,1]]];const [lo,hi,scale]=ranges[mode][level];const candidate=(lo+Math.floor(Math.random()*(hi-lo+1)))*scale;setRandomTarget(candidate===randomTarget&&hi>lo?(candidate===hi*scale?lo*scale:candidate+scale):candidate);setCounted(false);setFeedback(false);setShow(false);setWeights([]);setCoins([])};
  const target=randomTarget??targets[mode][idx],actual=[h*60+min,sum(weights),sum(coins),cm][mode],unit=['min','g','ct','cm'][mode];
  const next=()=>{setRandomTarget(null);setCounted(false);setIdx(v=>(v+1)%4);setFeedback(false);setShow(false);setWeights([]);setCoins([])};
 
