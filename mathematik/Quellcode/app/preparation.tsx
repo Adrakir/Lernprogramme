@@ -68,9 +68,25 @@ const exam2Groups:{name:string,tasks:Exam2Task[]}[]=[
 {name:'Rundungsgrenzen',tasks:[{q:'Auf ganze Meter gerundet: 3 m. Kleinste mögliche Länge in ganzen cm?',a:'250',steps:['3 m = 300 cm','Halber Meter = 50 cm','300 − 50 = 250 cm'],hint:'Ab 250 cm wird auf 3 m aufgerundet.'},{q:'Auf ganze kg gerundet: 6 kg. Größtes mögliches Gewicht in ganzen g?',a:'6499',steps:['6 kg = 6000 g','6,5 kg = 6500 g würde auf 7 kg gerundet.','6500 − 1 = 6499 g'],hint:'Ein Gramm unter der oberen Rundungsgrenze.'}]},
 {name:'Sachaufgaben',tasks:[{q:'Lina läuft täglich 6 Runden zu je 400 m. Wie viele km läuft sie in 7 Tagen?',a:'16,8',steps:['6 · 400 = 2400 m pro Tag','7 · 2400 = 16800 m','16800 : 1000 = 16,8 km'],hint:'Berechne zuerst die Tagesstrecke.'},{q:'Vier Eintrittskarten kosten einzeln je 2,50 €. Eine Gruppenkarte kostet 9 €. Wie viel Euro spart jedes Kind?',a:'0,25',steps:['4 · 2,50 = 10 €','10 − 9 = 1 €','1 : 4 = 0,25 €'],hint:'Teile die gesamte Ersparnis durch vier.'},{q:'Ein 45 m hoher Turm ist im Modell 15 cm hoch. Maßstab 1 : ?',a:'300',steps:['45 m = 4500 cm','4500 : 15 = 300','Maßstab 1 : 300'],hint:'Beide Höhen in cm umrechnen.'},{q:'Eine 3,60 m lange Leiste wird in 40 cm lange Stücke geteilt. Wie viele Stücke?',a:'9',steps:['3,60 m = 360 cm','360 : 40 = 9'],hint:'Rechne in cm.'},{q:'Eine Packung wiegt 120 g, davon 12 g Verpackung. Ein Teebeutel enthält 1,5 g Tee. Wie viele Beutel?',a:'72',steps:['120 − 12 = 108 g Tee','108 : 1,5 = 72'],hint:'Ziehe zuerst das Verpackungsgewicht ab.'}]}
 ];
+
+const exam2Generated=exam2Groups.map((g,k)=>({...g,tasks:[...g.tasks,...Array.from({length:20-g.tasks.length},(_,i):Exam2Task=>{
+ const a=12+i,b=3+i%7,c=2+i%5,d=1+i%3,f=(n:number)=>n.toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:4});
+ switch(k){
+ case 0:return i%2?{q:`${a*b} : ${b} · ${c} : ${c}`,a:String(a),steps:[`${a*b} : ${b} = ${a}`,`${a} · ${c} = ${a*c}`,`${a*c} : ${c} = ${a}`],hint:'Gleichrangige Rechenarten von links nach rechts.'}:{q:`${a} − ${b} + ${c} − ${d}`,a:String(a-b+c-d),steps:[`${a} − ${b} = ${a-b}`,`${a-b} + ${c} = ${a-b+c}`,`${a-b+c} − ${d} = ${a-b+c-d}`],hint:'Beginne links.'};
+ case 1:return {q:`${a} + ${b} · ${c} − ${d}`,a:String(a+b*c-d),steps:[`${b} · ${c} = ${b*c}`,`${a} + ${b*c} = ${a+b*c}`,`${a+b*c} − ${d} = ${a+b*c-d}`],hint:'Zuerst multiplizieren.'};
+ case 2:return {q:`${a+30} − [${a} − (${b} + ${c})]`,a:String(30+b+c),steps:[`${b} + ${c} = ${b+c}`,`${a} − ${b+c} = ${a-b-c}`,`${a+30} − ${a-b-c} = ${30+b+c}`],hint:'Von innen nach außen.'};
+ case 3:return {q:`${a} + ${b} · ${c} — setze Klammern, sodass die Multiplikation zuletzt erfolgt.`,a:`(${a}+${b})·${c}`,steps:[ 'Addition zuerst ausführen.',`(${a} + ${b}) · ${c}`,`${a+b} · ${c} = ${(a+b)*c}`],hint:'Klammern um die Summe.'};
+ case 4:return {q:`Berechne (${a} + ${b}) · (${c+d} − ${d}).`,a:String((a+b)*c),tree:[String(a),String(b),String(c+d),String(d),'+','−',String(a+b),String(c),'·',String((a+b)*c)],steps:[`${a} + ${b} = ${a+b}`,`${c+d} − ${d} = ${c}`,`${a+b} · ${c} = ${(a+b)*c}`],hint:'Beide Äste getrennt berechnen.'};
+ case 5:{const units=[['km','m',1000],['kg','g',1000],['h','min',60],['€','ct',100]] as const;const [u,v,m]=units[i%4];return {q:`${a} ${u} = ? ${v}`,a:String(a*m),steps:[`1 ${u} = ${m} ${v}`,`${a} · ${m} = ${a*m} ${v}`],hint:'Multipliziere mit dem Umrechnungsfaktor.'};}
+ case 6:{const units=[['m','cm',100],['kg','g',1000],['h','min',60],['€','ct',100]] as const;const [u,v,m]=units[i%4],n=a*m+(i%3-1)*10,sign=a*m<n?'<':a*m>n?'>':'=';return {q:`${a} ${u} … ${n} ${v}`,a:sign,steps:[`${a} ${u} = ${a*m} ${v}`,`${a*m} ${sign} ${n}`],hint:'Erst gleiche Einheiten herstellen.'};}
+ case 7:{const mass=i%2===0,m=mass?1000:100,u=mass?'kg':'m',v=mass?'g':'cm',upper=i%4>=2,n=a*m+(upper?m/2-1:-m/2);return {q:`Auf ganze ${u} gerundet: ${a} ${u}. ${upper?'Größter':'Kleinster'} möglicher Wert in ganzen ${v}?`,a:String(n),steps:[`${a} ${u} = ${a*m} ${v}`,`Halbe Einheit = ${m/2} ${v}`,`${a*m} ${upper?'+ '+m/2+' − 1':'− '+m/2} = ${n} ${v}`],hint:'Die obere Grenze selbst wird bereits aufgerundet.'};}
+ default:return {q:`Ein Kind läuft ${b} Runden zu je ${a*100} m. Wie viele km sind das?`,a:f(a*b/10),steps:[`${b} · ${a*100} = ${a*b*100} m`,`${a*b*100} : 1000 = ${f(a*b/10)} km`],hint:'Zuerst Gesamtstrecke in Metern berechnen.'};
+ }
+})]}));
+
 function Exam2Training(){
  const [group,setGroup]=useState(0),[index,setIndex]=useState(0),[step,setStep]=useState(0),[play,setPlay]=useState(false),[answer,setAnswer]=useState(''),[hint,setHint]=useState(false),[checked,setChecked]=useState(false),[exam,setExam]=useState(false),[scores,setScores]=useState<boolean[]>([]);
- const all=exam2Groups.flatMap(g=>g.tasks),tasks=exam?all:exam2Groups[group].tasks,t=tasks[Math.min(index,tasks.length-1)],done=exam&&index===tasks.length;
+ const all=exam2Generated.flatMap(g=>g.tasks),tasks=exam?all:exam2Generated[group].tasks,t=tasks[Math.min(index,tasks.length-1)],done=exam&&index===tasks.length;
  useEffect(()=>{if(!play)return;const id=setInterval(()=>setStep(v=>Math.min(t.steps.length-1,v+1)),1600);return()=>clearInterval(id)},[play,t]);
  useEffect(()=>{if(step===t.steps.length-1)setPlay(false)},[step,t]);
  const reset=()=>{setStep(0);setPlay(false);setAnswer('');setHint(false);setChecked(false)};
