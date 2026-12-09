@@ -41,3 +41,6 @@ button{white-space:normal}
 }
 @media(max-width:360px){.brand small{display:none}.topbar{gap:.3rem}.header-actions button{padding:.5rem}.match-card{font-size:.95rem}}
 @media(hover:none){button:hover:not(:disabled){transform:none}}
+
+/* Accessible control boundaries and progress in both standard themes */
+body:not(.custom-colors) button:not(.primary),body:not(.custom-colors) input,body:not(.custom-colors) select{border-color:#8799bd}body.light:not(.custom-colors) button:not(.primary),body.light:not(.custom-colors) input,body.light:not(.custom-colors) select{border-color:#62728e}body.light progress::-webkit-progress-value{background:#395b06}body.light progress::-moz-progress-bar{background:#395b06}
