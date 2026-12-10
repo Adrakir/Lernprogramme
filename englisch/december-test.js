@@ -431,6 +431,30 @@ const menuButtons=Array.from(nav.querySelectorAll("button"));const menuGroups=[[
 nav.style.cssText="display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)";nav.setAttribute("aria-label","Lernbereiche");const search=el("input","",nav);search.type="search";search.placeholder="Lernbereich suchen …";search.setAttribute("aria-label","Lernbereich suchen");const count=el("p","",nav);count.setAttribute("role","status");const sections=menuGroups.map(([name])=>{const d=el("details","",nav);el("summary",name,d);const body=el("div","",d);body.style.cssText="display:flex;flex-wrap:wrap;gap:.25rem";return {d,body}});menuButtons.forEach(b=>{const i=menuGroups.findIndex(([,re])=>re.test(b.textContent));sections[i].body.append(b);b.addEventListener("click",()=>{if(innerWidth<700)work.scrollIntoView({block:"start",behavior:"auto"})})});sections[0].d.open=true;search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();let n=0;sections.forEach(({d,body},i)=>{let matches=0;Array.from(body.children).forEach(b=>{const yes=b.textContent.toLowerCase().includes(q);b.hidden=!yes;if(yes){matches++;n++}});d.hidden=!matches;d.open=q?matches>0:i===0});count.textContent=n+" Lernbereiche gefunden."});count.textContent=menuButtons.length+" Lernbereiche · nach Themen sortiert";const css=document.createElement("style");css.textContent="#dt-nav details{border:1px solid currentColor;border-radius:10px;padding:.65rem;min-width:0}#dt-nav summary{cursor:pointer;font-weight:700;padding:.35rem}#dt-nav button,#dt-work button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}#dt-nav input,#dt-work input:not([type=checkbox]){background:Canvas;color:CanvasText;border:1px solid currentColor;border-radius:6px;padding:.65rem;max-width:100%;box-sizing:border-box}#dt-nav [hidden]{display:none!important}#dt-nav :focus-visible,#dt-work :focus-visible{outline:3px solid currentColor;outline-offset:3px}#dt-work{overflow-wrap:anywhere;scroll-margin-top:5rem}#dt-work svg{max-width:100%;height:auto}";root.append(css);
 const ka2Routes={listening:()=>story(true),reading:()=>story(false),vocabulary:words,grammar:()=>grammar("be"),there:()=>grammar("There is / are"),possessives:()=>grammar("Possessives"),articles:()=>grammar("a / an"),can:()=>grammar("can / can't"),positions:spatialLab,home:homeExplorer,street:streetExplorer,address:addresses,writing:writingStudio,exam:practiceExams};
 function openKa2Route(){const key=new URLSearchParams(location.search).get("ka2");if(key&&Object.prototype.hasOwnProperty.call(ka2Routes,key)){ka2Routes[key]();work.scrollIntoView({block:"start"});}}
-openKa2Route();
+const mobileBack=el("button","← Lernbereiche",root);mobileBack.type="button";mobileBack.className="dt-mobile-back";root.insertBefore(mobileBack,work);const mobileQuery=matchMedia("(max-width: 700px)");let mobileActive=false;function mobileLayout(){root.classList.toggle("dt-mobile-active",mobileQuery.matches&&mobileActive)}function enterMobile(){mobileActive=true;mobileLayout();if(mobileQuery.matches)mobileBack.scrollIntoView({block:"start",behavior:"auto"})}mobileBack.addEventListener("click",()=>{mobileActive=false;mobileLayout();nav.scrollIntoView({block:"start",behavior:"auto"})});menuButtons.forEach(b=>b.addEventListener("click",enterMobile));mobileQuery.addEventListener("change",mobileLayout);const mobileCss=document.createElement("style");mobileCss.textContent=`
+.dt-mobile-back{display:none}
+@media(max-width:700px){
+#december-test{padding:.75rem!important;margin:.5rem 0 1rem!important;min-width:0}
+#december-test>h2{font-size:1.35rem;line-height:1.25;margin-bottom:.35rem}
+#december-test>p{font-size:.9rem;margin-bottom:.65rem}
+#dt-nav details{padding:.4rem!important;border-color:var(--line)!important;background:var(--panel2)}
+#dt-nav summary{min-height:48px;display:list-item;padding:.65rem!important}
+#dt-nav details>div{display:grid!important;grid-template-columns:minmax(0,1fr);gap:.4rem!important}
+#dt-nav button{width:100%;margin:0!important;text-align:left;min-height:48px;padding:.7rem .8rem}
+#dt-nav input{font-size:16px;min-height:48px;background:var(--panel)!important;color:var(--text)!important}
+#dt-nav>p{font-size:.85rem;margin:0;color:var(--muted)}
+#december-test.dt-mobile-active #dt-nav{display:none!important}
+#december-test.dt-mobile-active .dt-mobile-back{display:block;width:100%;min-height:48px;margin:.5rem 0;scroll-margin-top:12px}
+#dt-work{min-width:0;scroll-margin-top:12px!important}
+#dt-work button{min-height:48px;margin:.2rem!important;max-width:calc(100% - .4rem)}
+#dt-work input:not([type=checkbox]),#dt-work textarea,#dt-work select{font-size:16px;max-width:100%;min-width:0;min-height:48px;background:var(--panel)!important;color:var(--text)!important}
+#dt-work textarea{width:100%;padding:.75rem;border:1px solid var(--line);border-radius:10px;resize:vertical}
+#dt-work label{font-size:1rem;line-height:1.5;margin-bottom:.7rem}
+#dt-work img,#dt-work video,#dt-work canvas,#dt-work audio{max-width:100%}
+#dt-work table{display:block;max-width:100%;overflow-x:auto}
+#dt-work h3{font-size:1.2rem;line-height:1.35}
+}
+`;root.append(mobileCss);
+openKa2Route();if(new URLSearchParams(location.search).has("ka2")&&work.children.length)enterMobile();
 
 })();
