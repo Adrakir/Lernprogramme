@@ -1,0 +1,49 @@
+name: English responsive checks
+on:
+  push:
+    paths:
+      - 'englisch/**'
+      - '.github/workflows/english-responsive.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check englisch/december-test.js
+      - run: npm install --prefix /tmp/english-qa playwright
+      - run: /tmp/english-qa/node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}
+      - run: python3 -m http.server 8765 > /tmp/english-server.log 2>&1 &
+      - env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          node <<'JS'
+          const {chromium,webkit}=require('/tmp/english-qa/node_modules/playwright');
+          (async()=>{
+            const browser=await ({chromium,webkit}[process.env.BROWSER]).launch();
+            try {
+              for(const [width,height] of [[1440,900],[390,844],[320,640],[844,390],[768,1024]]){
+                const page=await browser.newPage({viewport:{width,height}});
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                await page.goto('http://localhost:8765/englisch/?ka2=extended');
+                await page.locator('#dt-work h3').filter({hasText:'Ausführliche Probeklassenarbeit'}).waitFor();
+                if(await page.locator('#dt-work input').count()!==40)throw Error('Expected 40 exam inputs');
+                if(width<=700){
+                  await page.locator('.dt-mobile-back').click();
+                  await page.locator('#dt-nav').waitFor({state:'visible'});
+                }
+                const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
+                if(overflow)throw Error('Horizontal overflow '+width);
+                if(errors.length)throw Error(errors.join('; '));
+                await page.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
