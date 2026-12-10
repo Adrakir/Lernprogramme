@@ -45,7 +45,19 @@ jobs:
                 await page.screenshot({path:'/tmp/english-'+process.env.BROWSER+'-'+width+'x'+height+'.png',fullPage:false});
                 await page.close();
               }
-            for(const route of ['listening','reading','vocabulary','grammar','there','possessives','articles','can','positions','home','street','address','writing','exam','extended','progress','everyday']){
+            const exam=await browser.newPage({viewport:{width:390,height:844}});
+              await exam.addInitScript(()=>{window.confirm=()=>true;});
+              await exam.goto('http://localhost:8765/englisch/?ka2=extended');
+              await exam.locator('#dt-work h3').waitFor();
+              const answers=['Bristol','32 Hill Road','four','under the chair','Saturday','York','seven','upstairs','next to her bed','behind the door','C','A','B','A','B','C','B','C','A','C','kitchen','bedroom','shelf','behind','in front of','flat','window','desk','friendly','address','are','is','is','am','are','an','his','have',"can't",'under'];
+              const inputs=exam.locator('#dt-work input');
+              for(let i=0;i<answers.length;i++)await inputs.nth(i).fill(answers[i]);
+              await exam.getByRole('button',{name:'Hörtext abspielen (2 verfügbar)',exact:true}).click();
+              await exam.getByRole('button',{name:'Arbeit abgeben',exact:true}).click();
+              await exam.getByText('Automatisch: 50 / 50 Punkte.',{exact:false}).waitFor();
+              if(await inputs.evaluateAll(xs=>xs.some(x=>!x.readOnly)))throw Error('Exam answers not locked');
+              await exam.close();
+              for(const route of ['listening','reading','vocabulary','grammar','there','possessives','articles','can','positions','home','street','address','writing','exam','extended','progress','everyday']){
                 const page=await browser.newPage({viewport:{width:390,height:844}});
                 const errors=[];page.on('pageerror',e=>errors.push(e.message));
                 await page.goto('http://localhost:8765/englisch/?ka2='+route);
