@@ -42,8 +42,23 @@ jobs:
                 const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
                 if(overflow)throw Error('Horizontal overflow '+width);
                 if(errors.length)throw Error(errors.join('; '));
+                await page.screenshot({path:'/tmp/english-'+process.env.BROWSER+'-'+width+'x'+height+'.png',fullPage:false});
+                await page.close();
+              }
+            for(const route of ['listening','reading','vocabulary','grammar','there','possessives','articles','can','positions','home','street','address','writing','exam','extended','progress','everyday']){
+                const page=await browser.newPage({viewport:{width:390,height:844}});
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                await page.goto('http://localhost:8765/englisch/?ka2='+route);
+                await page.locator('#dt-work').waitFor({state:'visible'});
+                if(!await page.locator('#dt-work').evaluate(e=>e.children.length>0))throw Error('Empty route '+route);
+                if(errors.length)throw Error(route+': '+errors.join('; '));
                 await page.close();
               }
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: english-screenshots-${{ matrix.browser }}
+          path: /tmp/english-*.png
