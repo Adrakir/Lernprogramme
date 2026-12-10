@@ -455,6 +455,15 @@ const mobileBack=el("button","← Lernbereiche",root);mobileBack.type="button";m
 #dt-work h3{font-size:1.2rem;line-height:1.35}
 }
 `;root.append(mobileCss);
+const dashboard=el("div","",root);dashboard.className="dt-dashboard";root.insertBefore(dashboard,nav);const tiles=[["🎧","Listening",()=>story(true)],["📖","Reading",()=>story(false)],["🔤","Vokabeln",words],["🧩","Grammatik",()=>grammar("be")],["🏠","My home",homeExplorer],["✍","Writing",writingStudio],["📍","Adressen",addresses],["📝","Probeklassenarbeiten",practiceExams]];tiles.forEach(([symbol,label,fn])=>{const b=btn(symbol+"  "+label,()=>{fn();enterMobile();work.scrollIntoView({block:"start"})},dashboard);b.className="dt-tile"});const quick=el("div","",root);quick.className="dt-quick";root.append(quick);btn("Start",()=>{mobileActive=false;mobileLayout();root.scrollIntoView({block:"start"})},quick);btn("Lernen",()=>{mobileActive=false;mobileLayout();nav.scrollIntoView({block:"start"})},quick);btn("Tests",()=>{practiceExams();enterMobile();work.scrollIntoView({block:"start"})},quick);btn("Ansicht",()=>{document.getElementById("audio-settings").click();document.getElementById("settings-panel").scrollIntoView({block:"start"})},quick);const extra=document.createElement("style");extra.textContent=`
+.dt-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:.8rem 0}
+.dt-dashboard .dt-tile{margin:0!important;min-height:76px;text-align:left;background:var(--panel2);border:1px solid var(--line);font-size:1rem}
+.dt-quick{display:none}
+#dt-work textarea{width:100%;font:inherit;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:.8rem}
+#dt-work img{max-width:100%;height:auto}
+@media(min-width:1000px){#december-test{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:1rem}#december-test>h2,#december-test>p,.dt-dashboard{grid-column:1/-1}#dt-nav{grid-column:1;align-self:start}#dt-work{grid-column:2;margin-top:0!important}}
+@media(max-width:700px){.dt-dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.dt-dashboard .dt-tile{min-height:64px;padding:.6rem}.dt-mobile-active .dt-dashboard{display:none}.dt-quick{display:flex;position:sticky;bottom:0;z-index:10;background:var(--panel);border-top:1px solid var(--line);padding:.35rem 0 max(.35rem,env(safe-area-inset-bottom));gap:.25rem}.dt-quick button{flex:1;min-width:0;margin:0!important;padding:.5rem .15rem;font-size:.85rem;min-height:48px}}
+`;root.append(extra);
 openKa2Route();if(new URLSearchParams(location.search).has("ka2")&&work.children.length)enterMobile();
 
 })();
