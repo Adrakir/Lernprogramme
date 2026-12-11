@@ -1,0 +1,29 @@
+name: MatheKompass Live-Erreichbarkeit
+on:
+  push:
+    paths:
+      - '.github/workflows/mathekompass-live-check.yml'
+      - 'mathematik/MatheKompass.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Öffentliche HTML-Datei abrufen und vergleichen
+        shell: bash
+        run: |
+          set -euo pipefail
+          url='https://adrakir.github.io/Lernprogramme/mathematik/MatheKompass.html'
+          for attempt in {1..18}; do
+            if curl --fail --location --silent --show-error --max-time 30 -H 'Cache-Control: no-cache' "$url?verify=${GITHUB_RUN_ID}-${attempt}" -o /tmp/live.html && cmp -s /tmp/live.html mathematik/MatheKompass.html; then
+              echo "Public HTML matches tested repository file"
+              sha256sum /tmp/live.html mathematik/MatheKompass.html
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Public HTML unavailable or differs from repository"
+          exit 1
