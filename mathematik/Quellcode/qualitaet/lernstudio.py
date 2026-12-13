@@ -68,6 +68,9 @@ with sync_playwright() as pw:
         width_check()
         if engine=='chromium':
             studio.get_by_label('Lösungsseite').check()
+            key=studio.locator('.lw-key')
+            expect(key).to_contain_text('Antwort')
+            assert '60 · 60' not in key.inner_text()
             assert page.pdf(format='A4').startswith(b'%PDF')
         assert not errors,errors
         page.close()

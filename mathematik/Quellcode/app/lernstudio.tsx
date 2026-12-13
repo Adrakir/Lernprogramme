@@ -109,7 +109,7 @@ function Practice({g,i,demo,assist,log,record,start,board}:{g:number;i:number;de
   </form>}
   {board&&<div className="lw-row"><button onClick={()=>{used(true);hint(tip===3?0:3)}}>{tip===3?'Weg verdecken':'Weg zeigen'}</button><button onClick={()=>start(g,next)}>Andere Aufgabe</button></div>}
   {tip>=1&&<p>{t.hint}</p>}{tip===2&&<p>{t.steps[0]}</p>}
-  {(tip===3||solved)&&<><Film lines={t.steps.map((line,j)=>['Rechenschritt '+(j+1),line,j===0?t.hint:j===t.steps.length-1?'Prüfe dein Ergebnis durch Rückwärtsrechnen oder einen Überschlag.':'Welches Zwischenergebnis verwendest du weiter?'])}/>{!board&&note&&<p><b>Dein Weg</b> · {note}</p>}</>}
+  {(tip===3||solved)&&<><Film lines={t.steps.map((line,j)=>['Rechenschritt '+(j+1),line,j===0?t.hint:j===t.steps.length-1?'Prüfe dein Ergebnis durch Rückwärtsrechnen oder einen Überschlag.':'Welches Zwischenergebnis verwendest du weiter?'])}/>{!board&&note&&<p><b>Dein Weg</b><br/>{note}</p>}</>}
   {!board&&!solved&&<>
     <details onToggle={e=>{if(e.currentTarget.open)used(true)}}><summary>Beispiel noch einmal ansehen</summary><p>{ex.term}</p><Film group={g} lines={ex.lines}/></details>
     <button onClick={()=>{offer(!showBase);used(true)}}>{showBase?'Zur Hauptaufgabe':'Grundlagen üben'}</button>
@@ -118,6 +118,15 @@ function Practice({g,i,demo,assist,log,record,start,board}:{g:number;i:number;de
  </div>
 }
 
+function answerUnit(q:string){
+ const unit=q.match(/=\s*\?\s*(\S+)$/)?.[1]??q.match(/in ganzen (cm|g)\?$/)?.[1];
+ if(unit)return ' '+unit;
+ if(q.includes('Runden'))return ' km';
+ if(q.includes('Eintrittskarten'))return ' € pro Kind';
+ if(q.includes('Beutel'))return ' Beutel';
+ if(q.includes('Leiste'))return ' Stücke';
+ return '';
+}
 function Teaching({initial,start}:{initial:number;start:Start}){
  const [g,choose]=useState(initial),[minutes,duration]=useState(45),[level,set]=useState(1);
  const [count,size]=useState(4),[offset,shift]=useState(0),[solutions,show]=useState(false);
@@ -130,7 +139,7 @@ function Teaching({initial,start}:{initial:number;start:Start}){
   <label>Dauer <select value={minutes} onChange={e=>duration(+e.target.value)}>{[15,30,45,90].map(n=><option key={n} value={n}>{n} Minuten</option>)}</select></label></div>
   <p>KC Niedersachsen · Gymnasium 5/6 · {ex.kc} · {['Rechenregeln anwenden','Reihenfolge begründen','Klammerstruktur erläutern','Terme darstellen','Darstellungen wechseln','Größen umrechnen','Größen ordnen','Grenzwerte prüfen','Sachsituationen übersetzen'][g]}</p>
   <a href="https://cuvo.nibis.de/cuvo.php?p=download&upload=411" target="_blank" rel="noreferrer">Kerncurriculum öffnen (PDF)</a>
-  <ol>{['Einstieg · '+ex.check[0],'Gemeinsam · '+ex.term+' – zuerst den nächsten Schritt vorhersagen.', 'Partnerarbeit · Ein Kind rechnet, das andere prüft. Nach jeder Aufgabe wechseln.', 'Abschluss · '+ex.reason].map((v,i)=><li key={i}><b>{phases[minutes][i]} min</b> · {v}</li>)}</ol>
+  <ol>{['Einstieg – '+ex.check[0],'Gemeinsam – '+ex.term+' – zuerst den nächsten Schritt vorhersagen.', 'Partnerarbeit · Ein Kind rechnet, das andere prüft. Nach jeder Aufgabe wechseln.', 'Abschluss · '+ex.reason].map((v,i)=><li key={i}><b>{phases[minutes][i]} min</b> · {v}</li>)}</ol>
   <button onClick={()=>start(g,0,true)}>Beispiel öffnen</button>
   <h3>Arbeitsblatt zusammenstellen</h3>
   <div className="lw-row"><label>Anforderung <select value={level} onChange={e=>set(+e.target.value)}><option value="1">I · ausführen</option><option value="2">II · verknüpfen</option><option value="3">III · begründen und beurteilen</option></select></label>
@@ -142,8 +151,8 @@ function Teaching({initial,start}:{initial:number;start:Start}){
  <div className="lw-box lw-sheet"><h2>{group.name}</h2><p>Name ____________________　 Datum __________</p>
  <p>{['','Löse die Aufgaben und notiere die Ergebnisse.','Markiere zunächst die entscheidende Stelle. Erkläre die Regel und prüfe dein Ergebnis.','Entwickle zwei Lösungswege oder Darstellungen. Beurteile, welcher Weg leichter zu prüfen ist. Begründe deine Wahl.'][level]}</p>
  {tasks.map((v,j)=><div key={j} className="lw-line"><b>{j+1}. </b>{v.q}<div style={{height:level*32+24}}/></div>)}
- {solutions&&<div className="lw-key"><h2>Lösungen · {group.name}</h2>{tasks.map((v,j)=><p key={j}>{j+1}. {v.steps.join(' → ')} · <b>{v.a}</b></p>)}
- {level>1&&<p>Bewertung · Achte auf die passende Regel, vollständige Zwischenwerte und eine nachvollziehbare Kontrolle.</p>}{level===3&&<p>Eine mögliche Strategie zum Vergleichen am Beispiel {ex.term} · {ex.alternative} {ex.compare}</p>}</div>}
+ {solutions&&<div className="lw-key"><h2>Lösungen · {group.name}</h2>{tasks.map((v,j)=><p key={j}>{j+1}. {v.steps.join(' → ')}<br/><b>Antwort</b> {v.a}{answerUnit(v.q)}</p>)}
+ {level>1&&<p>Bewertung · Achte auf die passende Regel, vollständige Zwischenwerte und eine nachvollziehbare Kontrolle.</p>}{level===3&&<p>Eine mögliche Strategie zum Vergleichen am Beispiel {ex.term}<br/>{ex.alternative} {ex.compare}</p>}</div>}
  </div></>
 }
 function loadLog(){
@@ -160,6 +169,7 @@ export function Lernstudio(){
  const [page,view]=useState<View>('Landkarte'),[mode,change]=useState('Normal');
  const [task,open]=useState({g:0,i:0,demo:true,assist:false,seq:0}),[minutes,duration]=useState(10);
  const title=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[]);
  const data=useMemo(()=>groups.map((_,g)=>summary(log,g)),[log]);
  const [old]=useState(oldProgress),[clock,refresh]=useState(Date.now);
  useEffect(()=>{const id=setInterval(()=>refresh(Date.now()),60000);return ()=>clearInterval(id)},[]);
@@ -207,7 +217,7 @@ export function Lernstudio(){
   {page==='Fehlerheft'&&!board&&<><h2>Dein Fehlerheft</h2><p>Hier findest du deine letzten Versuche aus dem Lernstudio. Nach einer Korrektur bleibt der frühere Weg zum Vergleichen erhalten.</p>
    {!errors.length&&<p>Noch keine Fehler eingetragen.</p>}
    {errors.map((e,j)=><article className="lw-box" key={j}><b>{groups[e.g].tasks[e.i].q}</b>
-    <p>Deine Antwort · {e.answer} {data[e.g].latest.get(e.i)?.ok?' · inzwischen gelöst':''}</p>
+    <p><b>Deine Antwort</b> {e.answer} {data[e.g].latest.get(e.i)?.ok?' · inzwischen gelöst':''}</p>
     {e.note&&<p>{e.note}</p>}<p>{e.tip}</p><div className="lw-row"><button onClick={()=>start(e.g,e.i)}>Erneut versuchen</button>
     <button onClick={()=>start(e.g,e.i,false,true)}>Mit Unterstützung</button></div></article>)}
   </>}
