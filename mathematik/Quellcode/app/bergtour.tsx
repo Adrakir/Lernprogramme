@@ -213,6 +213,6 @@ export function Bergtour(){
    </nav>
    <Exercise key={index} index={index} done={state.results[index]} save={result} next={()=>navigate(index+1)}/>
   </>}
-  <footer className="lw-row"><a href="#lernstudio">Zum Lernstudio</a><a href="#home">Zur Startseite</a></footer>
+  <footer className="lw-row"><a href="#alltag">Textaufgaben · Alltag</a><a href="#lernstudio">Zum Lernstudio</a><a href="#home">Zur Startseite</a></footer>
  </section>
 }
