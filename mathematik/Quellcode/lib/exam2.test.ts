@@ -1,14 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {stripTypeScriptTypes} from 'node:module';
+import {exam2Generated as groups} from './ka2.ts';
 
-const source=readFileSync(new URL('../app/preparation.tsx',import.meta.url),'utf8');
-const start=source.indexOf('type Exam2Task='),end=source.indexOf('function Exam2Training',start);
-assert.ok(start>=0&&end>start,'KA2 generator must exist');
-const js=stripTypeScriptTypes(source.slice(start,end)+'\nexam2Generated;');
-const groups=runInNewContext(js,Object.create(null),{timeout:1000}) as {name:string,tasks:{q:string,a:string,steps:string[],hint:string,tree?:string[]}[]}[];
 function calc(raw:string):number {
  const s=raw.replace(/\s/g,'').replace(/−/g,'-').replace(/·/g,'*').replace(/:/g,'/').replace(/\[/g,'(').replace(/\]/g,')').replace(/,/g,'.');
  assert.match(s,/^[0-9.+*/()\-]+$/);

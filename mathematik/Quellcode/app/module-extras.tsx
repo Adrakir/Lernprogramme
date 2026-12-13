@@ -1,3 +1,4 @@
+import {storage,validLog} from '../lib/lernwege';
 import {importVorschau} from '@/lib/werkstattstand';
 'use client';
 // Vertiefung, Modultest und Hilfen für die zwölf Lernmodule.
@@ -186,6 +187,7 @@ export function pruefeSicherung(x: unknown): Sicherung | null {
   const daten: Record<string, string> = {};
   for (const [k, v] of Object.entries(s.daten)) {
     if (!k.startsWith(PREFIX) || typeof v !== 'string' || k.length > 120) return null;
+    if(k===storage){try{if(!validLog(JSON.parse(v)))return null;}catch{return null;}}
     daten[k] = v;
   }
   return Object.keys(daten).length ? {app: 'MatheKompass', version: 1, datum: String(s.datum || ''), daten} : null;

@@ -27,9 +27,9 @@ jobs:
         working-directory: mathematik/Quellcode
     steps:
       - name: Repository abrufen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Node.js 22 bereitstellen
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -51,6 +51,7 @@ jobs:
           node --import tsx qualitaet/druckproben.ts "$RUNNER_TEMP/mathe-druck"
           python qualitaet/drucktest.py "$RUNNER_TEMP/mathe-druck"
           python qualitaet/browser.py
+          python qualitaet/lernstudio.py
           python qualitaet/atelier.py
           python qualitaet/erlebniswelt.py
           python qualitaet/themenkino.py
@@ -64,16 +65,28 @@ jobs:
             git commit -m "Build: MatheKompass nach erfolgreichen Tests aktualisieren"
             git push origin HEAD:main
           fi
-  webkit:
+  browsermatrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container: mcr.microsoft.com/playwright/python:v1.55.0-noble
     steps:
-      - uses: actions/checkout@v4
-      - name: Tafelmodelle und Fehlerkorrektur mit iPad-Profil prüfen
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Lernstudio und Unterrichtsmodelle prüfen
         working-directory: mathematik/Quellcode
         run: |
           python -m pip install playwright==1.55.0
-          MATHE_BROWSER=webkit python qualitaet/tafeltest.py
-          MATHE_BROWSER=webkit python qualitaet/atelier.py
-          MATHE_BROWSER=webkit python qualitaet/themenkino.py
+          npm ci
+          npm run build:offline
+          export MATHE_BROWSER=${{ matrix.browser }}
+          python qualitaet/lernstudio.py
+          if [ "$MATHE_BROWSER" = "firefox" ]; then exit 0; fi
+          python qualitaet/tafeltest.py
+          python qualitaet/atelier.py
+          python qualitaet/themenkino.py
