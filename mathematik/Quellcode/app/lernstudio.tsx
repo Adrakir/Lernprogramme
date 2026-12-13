@@ -10,6 +10,7 @@ function Film({lines,group=-1}:{lines:Lines;group?:number}){
  const [step,move]=useState(0),[auto,play]=useState(false),[detail,level]=useState(2);
  const [slow,pace]=useState(false),end=step===lines.length-1;
  const [part,result,why]=lines[step];
+ useEffect(()=>{if(end)play(false)},[end]);
  useEffect(()=>{
    if(!auto||end||document.hidden)return;
    const timer=setTimeout(()=>move(v=>Math.min(lines.length-1,v+1)),slow?9000:4800);
@@ -98,15 +99,15 @@ function Practice({g,i,demo,assist,log,record,start,board}:{g:number;i:number;de
   <h2 className="lw-task">{t.q}</h2>
   {!board&&<form onSubmit={e=>{e.preventDefault();submit()}}>
    <label>{g===3?'Term mit Klammern':g===6?'Vergleichszeichen':'Antwort als Zahl ohne Einheit'}
-   <input autoComplete="off" maxLength={100} disabled={solved} inputMode={g===3||g===6?'text':'decimal'} value={answer} onChange={e=>{set(e.target.value);mark(false);say('')}}/></label>
+   <input autoComplete="off" maxLength={100} disabled={solved} inputMode={g===3||g===6?'text':'decimal'} aria-invalid={checked&&!solved} aria-describedby="lw-feedback" value={answer} onChange={e=>{set(e.target.value);mark(false);say('')}}/></label>
    {(g===3||g===6)&&!solved&&<div className="lw-row">{(g===6?['<','=','>']:['(',')','·',':','Zurücksetzen']).map(v=><button type="button" key={v} onClick={()=>{set(g===6?v:v==='Zurücksetzen'?'':answer.slice(0,99)+v);mark(false);say('')}}>{v}</button>)}</div>}
    {!solved&&<details><summary>Meinen Weg begründen</summary><label>Welche Regel brauchst du hier? Notiere auch Zwischenschritte.<textarea maxLength={600} rows={3} value={note} onChange={e=>write(e.target.value)}/></label><small>Zum Vergleichen nach dem Prüfen. Dein Text wird nicht automatisch benotet.</small></details>}
    <div className="lw-row">{!solved&&<button className="lw-primary" disabled={checked||!answer.trim()}>Antwort prüfen</button>}
     {!solved&&tip<3&&<button type="button" onClick={()=>{hint(tip+1);used(true)}}>{['Tipp','Erster Schritt','Lösungsweg'][tip]}</button>}
-    <button type="button" className={solved?'lw-primary':''} onClick={()=>start(g,next,false,false)}>Nächste Übung</button></div>
-   <p role="status" className={feedback?'lw-feedback':''}>{feedback}</p>
+    <button type="button" className={solved?'lw-primary':''} onClick={()=>start(g,next,false,stats.weak&&!solved)}>Nächste Übung</button></div>
+   <p id="lw-feedback" role="status" className={feedback?'lw-feedback':''}>{feedback}</p>
   </form>}
-  {board&&<div className="lw-row"><button onClick={()=>hint(tip===3?0:3)}>{tip===3?'Weg verdecken':'Weg zeigen'}</button><button onClick={()=>start(g,next)}>Andere Aufgabe</button></div>}
+  {board&&<div className="lw-row"><button onClick={()=>{used(true);hint(tip===3?0:3)}}>{tip===3?'Weg verdecken':'Weg zeigen'}</button><button onClick={()=>start(g,next)}>Andere Aufgabe</button></div>}
   {tip>=1&&<p>{t.hint}</p>}{tip===2&&<p>{t.steps[0]}</p>}
   {(tip===3||solved)&&<><Film lines={t.steps.map((line,j)=>['Rechenschritt '+(j+1),line,j===0?t.hint:j===t.steps.length-1?'Prüfe dein Ergebnis durch Rückwärtsrechnen oder einen Überschlag.':'Welches Zwischenergebnis verwendest du weiter?'])}/>{!board&&note&&<p><b>Dein Weg</b> · {note}</p>}</>}
   {!board&&!solved&&<>
@@ -178,7 +179,7 @@ export function Lernstudio(){
  return <section className={'lw lw-studio '+(mode==='Normal'?'':'lw-focus ')+(board?'lw-board':'')} onKeyDown={e=>{if(e.key==='Escape')change('Normal')}}>
   <div className="lw-hide">
    <div className="lw-row lw-head"><h1 tabIndex={-1} ref={title}>Lernstudio · KA 2</h1>
-   <label>Ansicht <select value={mode} onChange={e=>{if(e.target.value!=='Normal'&&['Familie','Fehlerheft'].includes(page))go('Landkarte');change(e.target.value)}}>{['Normal','Fokus','Tafel'].map(v=><option key={v}>{v}</option>)}</select></label></div>
+   <label>Ansicht <select value={mode} onChange={e=>{if(e.target.value!=='Normal'&&(['Familie','Fehlerheft'].includes(page)||page==='Unterricht'&&e.target.value==='Fokus'))go('Landkarte');change(e.target.value)}}>{['Normal','Fokus','Tafel'].map(v=><option key={v}>{v}</option>)}</select></label></div>
    <nav className="lw-row" aria-label="Lernstudio">
     {(['Landkarte','Übung','Fehlerheft','Familie','Unterricht'] as View[]).filter(v=>!board||!['Fehlerheft','Familie'].includes(v)).filter(v=>mode!=='Fokus'||['Landkarte','Übung'].includes(v)).map(v=><button key={v} aria-current={v===page?'page':undefined} onClick={()=>go(v)}>{v}</button>)}
    </nav>
@@ -194,11 +195,11 @@ export function Lernstudio(){
     </div>}</div>
     <div className="lw-grid">{groups.map((group,g)=>{
      const s=data[g],idx=s.last?nextIndex(log,g,s.last.i):0;
-     return <article className="lw-box" key={g}>
-     <span className="lw-kicker">{String(g+1).padStart(2,'0')}　{['+ −','· :','( )','[ ]','⑂','↔','< >','≈','?'][g]}</span>
-     <h3>{group.name}</h3>
+     return <article className="lw-box" aria-labelledby={"lw-group-"+g} key={g}>
+     <span aria-hidden="true" className="lw-kicker">{String(g+1).padStart(2,'0')}　{['+ −','· :','( )','[ ]','⑂','↔','< >','≈','?'][g]}</span>
+     <h3 id={"lw-group-"+g}>{group.name}</h3>
      {!board&&<><progress max="20" value={s.independent} aria-label={group.name+' selbstständig'}/><small>{s.independent} von 20 selbstständig{old[g]?' · '+old[g]+' zuletzt richtig im Prüfungstraining':''}</small></>}
-     <div className="lw-row"><button className="lw-primary" onClick={()=>start(g,idx,true)}>Beispiel</button><button onClick={()=>start(g,idx,false,!board&&s.weak)}>Üben</button></div>
+     <div className="lw-row"><button aria-describedby={"lw-group-"+g} className="lw-primary" onClick={()=>start(g,idx,true)}>Beispiel</button><button aria-describedby={"lw-group-"+g} onClick={()=>start(g,idx,false,!board&&s.weak)}>Üben</button></div>
      </article>})}</div>
     <div className="lw-row"><a href="#preparation">Zum bisherigen Prüfungstraining und zu den Modellen</a><a href="#home">Startseite</a></div>
   </>}

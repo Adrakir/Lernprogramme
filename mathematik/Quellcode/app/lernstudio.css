@@ -1,4 +1,4 @@
-.lw,.lw-entry{--ink:#172e4b;--paper:#fff;--line:#8195aa;--sea:#006b62;--wash:#e7f6f1;--reverse:#fff;--blue:#234cb0;--soft:#f3f6fc;color:var(--ink);font-size:1rem;line-height:1.55;overflow-wrap:anywhere;min-width:0}
+.lw,.lw-entry{--ink:#172e4b;--paper:#fff;--line:#627990;--sea:#006b62;--wash:#e7f6f1;--reverse:#fff;--blue:#234cb0;--soft:#f3f6fc;color:var(--ink);font-size:1rem;line-height:1.55;overflow-wrap:anywhere;min-width:0}
 html[data-theme=dark] :is(.lw,.lw-entry){--ink:#f2f7ff;--paper:#172a43;--line:#96acc8;--sea:#80ead2;--wash:#123e40;--reverse:#10263b;--blue:#bed3ff;--soft:#233954}
 .lw-entry{background:var(--wash);border:1px solid var(--sea);border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;margin:12px 0;flex-wrap:wrap}
 .lw-entry b{color:var(--sea);font-size:1.15em}
@@ -10,7 +10,7 @@ html[data-theme=dark] :is(.lw,.lw-entry){--ink:#f2f7ff;--paper:#172a43;--line:#9
 .lw small{display:block;font-size:.92em}
 .lw :is(button,input,select,textarea,summary),.lw-entry a{font:inherit;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:9px 13px;max-width:100%;white-space:normal}
 .lw :is(input:not([type=checkbox]),textarea){display:block;width:100%;margin:5px 0 12px;font-size:1.12em}
-.lw input[type=checkbox]{vertical-align:middle;min-height:22px;width:22px;accent-color:var(--sea)}
+.lw input[type=checkbox]{vertical-align:middle;min-height:24px;width:24px;accent-color:var(--sea)}
 .lw :is(summary,button,select),.lw-entry a{cursor:pointer;font-weight:650}
 .lw :is(button,summary):hover{background:var(--wash);box-shadow:inset 0 0 0 1px var(--sea)}
 .lw button:disabled{opacity:.6;cursor:default}
@@ -62,3 +62,9 @@ html[data-contrast=strong] :is(.lw,.lw-entry){--line:currentColor}
 .lw-steps span{background:var(--paper);border:1px solid var(--line);border-radius:12px;flex:1 1 4.5em;text-align:center;padding:8px;font-weight:700}
 .lw-steps .lw-hot{background:var(--sea);color:var(--reverse);text-decoration:underline;text-underline-offset:4px}
 @media screen{.prep-course>section.panel:not(#klassenarbeit2){content-visibility:auto;contain-intrinsic-size:auto 540px}}
+.lw :is(button,input,textarea,select,summary){scroll-margin-block:90px}
+.lw :is(button,summary):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.lw :is(button,select,summary,textarea,input){touch-action:manipulation}
+.lw :is(.lw-box,.lw-film,details){scroll-margin-top:90px}
+.lw :is(p,article,li){hyphens:auto}
+@media print{.lw .lw-key :is(b,p),.lw .lw-report :is(b,p){color:#111!important}}
