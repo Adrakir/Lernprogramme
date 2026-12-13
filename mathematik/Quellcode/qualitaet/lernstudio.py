@@ -23,6 +23,61 @@ with sync_playwright() as pw:
         elapsed=page.evaluate('performance.now()')
         print(engine,profile,'Start bis Landkarte in ms',round(elapsed))
         assert elapsed<15000
+        # Use a clean, unscored session for every mobile layout. Never submit an answer.
+        if profile in ('phone','iPhone 13'):
+            normal=page.viewport_size
+            assert normal
+            for width in sorted({320,normal['width'],390,430}):
+                page.set_viewport_size(dict(width=width,height=normal['height']))
+                width_check()
+                # Catch wrapped, squashed and locally clipped controls even when
+                # the body itself does not have a horizontal scrollbar.
+                def check_mobile():
+                    width_check()
+                    issues=studio.evaluate("""root=>{
+                        const issues=[]
+                        for(const el of root.querySelectorAll('button,input,summary,select,.lw-task,.lw-expression,.lw-result,.lw-steps span,.lw-topic,.lw-film,svg')){
+                            const r=el.getBoundingClientRect()
+                            if(!r.width||!r.height)continue
+                            if(r.x < -1 || r.right>innerWidth+1 || (el.clientWidth && el.scrollWidth>el.clientWidth+2 && !el.matches('select,input,svg')))
+                                issues.push(['width',el.outerHTML.slice(0,98),r.width,el.scrollWidth])
+                            if(el.matches('button,select,summary,input:not([type=checkbox])') && (r.width<43.9||r.height<43.9))
+                                issues.push(['touch',el.textContent,r.width,r.height])
+                            if(el.matches('input:not([type=checkbox]),select')&&parseFloat(getComputedStyle(el).fontSize)<16)
+                                issues.push(['zoom',el.outerHTML.slice(0,98)])
+                            if(el.matches('.lw-expression')&&el.clientHeight-parseFloat(getComputedStyle(el).paddingTop)-parseFloat(getComputedStyle(el).paddingBottom)>parseFloat(getComputedStyle(el).lineHeight)+2)
+                                issues.push(['broken expression',el.textContent])
+                            if(el.matches('.lw-film svg')){
+                                const box=el.viewBox.baseVal
+                                if(Math.abs(r.height-r.width*box.height/box.width)>2)
+                                    issues.push(['aspect ratio',r.width,r.height])
+                            }
+                        }
+                        for(const row of root.querySelectorAll('.lw-choices,.lw-steps,.lw-playback')){
+                            const boxes=[...row.children].map(c=>c.getBoundingClientRect()).filter(r=>r.width)
+                            if(boxes.length>=2&&Math.abs(boxes[0].y-boxes[1].y)>1)
+                                issues.push(['misaligned',row.className])
+                        }
+                        return issues
+                    }""")
+                    assert not issues,(engine,width,issues)
+                check_mobile()
+                for g in range(9):
+                    button('Beispiel').nth(g).evaluate('btn=>btn.click()')
+                    expect(studio.locator('.lw-practice .lw-film')).to_be_visible()
+                    check_mobile()
+                    button('Jetzt selbst rechnen').evaluate('btn=>btn.click()')
+                    expect(studio.locator('.lw-practice form')).to_be_visible()
+                    check_mobile()
+                    if width==320:
+                        for label in ('Tipp','Erster Schritt','Lösungsweg'):
+                            button(label).evaluate('btn=>btn.click()')
+                        expect(studio.locator('.lw-practice form + p')).to_be_visible()
+                        check_mobile()
+                    button('Landkarte').evaluate('btn=>btn.click()')
+                    expect(button('Beispiel')).to_have_count(9)
+                print(engine,width,'px: all 9 topics, examples and exercises passed')
+            page.set_viewport_size(normal)
         button('Beispiel').nth(4).click()
         film=studio.locator('.lw-film')
         expect(film.get_by_role('img')).to_have_accessible_name('Linker Ast ergibt 10')
