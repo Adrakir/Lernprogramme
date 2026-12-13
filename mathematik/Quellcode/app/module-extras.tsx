@@ -1,3 +1,4 @@
+import {mountainKey,isHistory} from '../lib/berge';
 import {storage,validLog} from '../lib/lernwege';
 import {importVorschau} from '@/lib/werkstattstand';
 'use client';
@@ -187,6 +188,7 @@ export function pruefeSicherung(x: unknown): Sicherung | null {
   const daten: Record<string, string> = {};
   for (const [k, v] of Object.entries(s.daten)) {
     if (!k.startsWith(PREFIX) || typeof v !== 'string' || k.length > 120) return null;
+    if(k===mountainKey){try{if(!isHistory(JSON.parse(v)))return null;}catch{return null;}}
     if(k===storage){try{if(!validLog(JSON.parse(v)))return null;}catch{return null;}}
     daten[k] = v;
   }

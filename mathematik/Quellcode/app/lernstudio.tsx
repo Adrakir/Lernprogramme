@@ -203,6 +203,7 @@ export function Lernstudio(){
      {weak>=0&&<button onClick={()=>start(weak,data[weak].errors[0]?.i??0,false,true)}>Fördermodus · {groups[weak].name}</button>}
      {latest&&<button onClick={()=>start(latest.g,latest.ok?nextIndex(log,latest.g,latest.i):latest.i)}>Weiterüben · {groups[latest.g].name}</button>}
     </div>}</div>
+    <div className="lw-entry"><b>Sechs Gipfel im Vergleich</b><a href="#berge">Textaufgaben · Berge</a></div>
     <div className="lw-grid">{groups.map((group,g)=>{
      const s=data[g],idx=s.last?nextIndex(log,g,s.last.i):0;
      return <article className="lw-box" aria-labelledby={"lw-group-"+g} key={g}>

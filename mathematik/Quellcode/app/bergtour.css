@@ -1,0 +1,70 @@
+.berg{max-width:1120px;margin:auto}
+.berg-head,.berg-answer,.berg-numbers,.berg-modes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.berg-head{justify-content:space-between;margin-bottom:12px}
+.berg .berg-caption{font-size:.86em;letter-spacing:.045em;font-weight:750;color:var(--sea)}
+.berg .berg-head h1{margin:.16em 0;scroll-margin-top:110px}
+.berg-modes button{flex:1 1 11em}
+.berg-numbers{margin:12px 0}
+.berg-numbers button{min-width:44px;font-variant-numeric:tabular-nums}
+.berg button[aria-current=step]{background:var(--wash);border:2px solid var(--sea);color:var(--sea)}
+.berg-layout{display:grid;grid-template-columns: minmax(0,1.18fr) minmax(315px,1fr);grid-template-areas:"story table" "model table";align-items:start;gap:16px}
+.berg-panel,.berg-example{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,1.7vw,22px);min-width:0}
+.berg-story{grid-area:story}
+.berg .berg-story h2{font-size:clamp(1.05rem,1.45vw,1.25rem);line-height:1.43;letter-spacing:0}
+.berg-table{grid-area:table}
+.berg-model{grid-area:model;min-width:0}
+.berg .berg-example,.berg .berg-sources{margin:0}
+.berg-example-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.berg-example-grid svg{width:100%;max-width:365px;margin:auto}
+.berg-plot{margin:14px 0}
+.berg-plot svg{display:block;width:100%;border-radius:14px;background:#d7efff;font-family:system-ui,sans-serif}
+.berg-plot figcaption,.berg .berg-table>small{font-size:.85em;margin-top:8px;line-height:1.4}
+.berg label,.berg caption{font-weight:750}
+.berg .berg-answer input{max-width:13em;min-width:0;flex:1;margin:0;font-variant-numeric:tabular-nums}
+.berg-answer{margin:5px 0 12px;flex-wrap:nowrap}
+.berg .lw-feedback,.berg .berg-hints,.berg-instruction{background:var(--wash);border-radius:10px;padding:12px;color:var(--ink);margin:12px 0}
+.berg .berg-hints{padding-left:34px}
+.berg-solution{font-variant-numeric:tabular-nums}
+.berg-solution strong{font-size:1.17em;color:var(--sea)}
+.berg table{width:100%;border-collapse:collapse;line-height:1.32}
+.berg caption{text-align:left;font-size:1.13em;margin-bottom:12px;color:var(--ink)}
+.berg th,.berg td{text-align:left;border-bottom:1px solid var(--line);padding:5px 4px;color:var(--ink)}
+.berg thead th{font-size:.87em}
+.berg td,.berg th:nth-child(2){width:32%;text-align:right;font-size:.98em;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.berg .berg-table th button{display:flex;gap:8px;align-items:center;border:0;text-align:left;background:transparent;color:inherit;padding:5px 1px;width:100%;line-height:1.25;border-radius:6px;opacity:1}
+.berg .berg-table th button:not(:disabled):hover{background:var(--wash)}
+.berg .berg-table th button:disabled{cursor:default}
+.berg th small{font-weight:450;font-size:.82em;margin-top:3px}
+.berg-tick{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--line);border-radius:7px;line-height:1}
+.berg-selected{background:var(--wash)}
+.berg-selected .berg-tick{color:var(--reverse);background:var(--sea)}
+.berg-missing{background:var(--soft)}
+.berg-missing td{color:var(--blue)}
+.berg-scale{background:var(--soft);height:7px;border-radius:6px;margin-top:6px}
+.berg-scale i{background:var(--sea);height:100%;display:block;border-radius:6px}
+.berg .berg-instruction p{margin:4px 0}
+.berg-instruction div{font-weight:700}
+.berg a{text-decoration:underline;text-underline-offset:.2em;color:var(--blue);display:inline-block;padding-block:6px}
+@keyframes berg-draw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){.berg-rise{stroke-dasharray:240;animation:berg-draw .85s ease-out both}.berg-fade{animation:lw-rise .35s ease-out}}
+@media(max-width:1100px){
+ .berg-layout{grid-template-columns:1fr;grid-template-areas:"story" "table" "model"}
+ .berg-plot svg{max-width:470px;margin:auto}
+ .berg-modes{gap:5px}
+ .berg .berg-modes button{font-size:.94rem;padding:8px;flex:1 1 30%}
+}
+@media(max-width:540px){
+ .berg .berg-modes button{flex:1 1 100%;min-height:44px;padding:6px 9px}
+ .berg .berg-head h1{font-size:1.35rem}
+ .berg .berg-numbers{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+ .berg .berg-numbers button{padding-inline:0;min-width:0;font-size:.9em}
+ .berg .berg-table th button{gap:5px;font-size:.93rem}
+ .berg .berg-table td{font-size:.9rem}
+ .berg .berg-story h2{font-size:1.02rem}
+}
+.berg-jump,.berg .berg-back{display:none}
+@media(max-width:1100px){
+ .berg-jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+ .berg .berg-back{display:inline-block;margin-top:10px}
+ .berg .berg-jump button{font-size:.92em;min-height:44px}
+}
