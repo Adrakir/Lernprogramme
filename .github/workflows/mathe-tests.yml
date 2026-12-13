@@ -85,8 +85,13 @@ jobs:
           npm ci
           npm run build:offline
           export MATHE_BROWSER=${{ matrix.browser }}
+          # Firefox requires a profile home owned by the container user.
+          if [ "$MATHE_BROWSER" = "firefox" ]; then
+            firefox_home="$(mktemp -d)"
+            HOME="$firefox_home" python qualitaet/lernstudio.py
+            exit 0
+          fi
           python qualitaet/lernstudio.py
-          if [ "$MATHE_BROWSER" = "firefox" ]; then exit 0; fi
           python qualitaet/tafeltest.py
           python qualitaet/atelier.py
           python qualitaet/themenkino.py
