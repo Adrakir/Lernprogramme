@@ -39,3 +39,33 @@ export function checkAnswer(input:string, expected:string) {
   const normalize=(s:string)=>s.replace(/\s/g,'').replace(/[×*]/g,'·').replace(/\//g,':').replace(/−/g,'-');
   return !!input.trim() && normalize(input)===normalize(expected);
 }
+
+// Einheiten gelten nur am Ende einer Zahl und nur in der geforderten Größe.
+export function targetUnit(q:string){
+ return q.match(/=\s*\?\s*(\S+)$/)?.[1]??q.match(/in ganzen (cm|g)\?$/)?.[1]??
+ (q.includes('Runden')?'km':q.includes('Eintrittskarten')?'€':q.includes('Beutel')?'Beutel':q.includes('Leiste')?'Stücke':'')
+}
+export function evaluateTask(t:Exam2Task,input:string){
+ const unit=targetUnit(t.q),raw=input.trim(),match=unit&&raw.match(/^(.+?\d|[\d])\s*([a-zäöüß€]+(?: pro Kind)?)$/i);
+ let value=raw;
+ if(match){
+  const given=match[2].replace(/^(Euro|€)( pro Kind)?$/i,'€').replace(/^Cent$/i,'ct').replace(/^Stück(e)?$/i,'Stücke');
+  if(given.toLowerCase()!==unit.toLowerCase())return {ok:false,reason:'Prüfe die Einheit. Gesucht ist die Angabe in '+unit+'.'};
+  value=match[1].trim()
+ }
+ return {ok:checkAnswer(value,t.a),reason:''};
+}
+
+const helpKey='mathe-kompass-ka2-hilfen-v1';
+const pending=new Set<string>();
+export function assisted(t:Exam2Task){
+ try{return pending.has(t.q)||JSON.parse(localStorage.getItem(helpKey)||'[]').includes(t.q)}catch{return pending.has(t.q)}
+}
+export function markHelp(t:Exam2Task,needed=true){
+ if(needed)pending.add(t.q);else pending.delete(t.q);
+ try{
+  const list=new Set<string>(JSON.parse(localStorage.getItem(helpKey)||'[]'));
+  if(needed)list.add(t.q);else list.delete(t.q);
+  localStorage.setItem(helpKey,JSON.stringify([...list]));
+ }catch{/* Sitzung im Speicher behalten */}
+}

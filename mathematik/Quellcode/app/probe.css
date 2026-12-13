@@ -1,0 +1,13 @@
+.lw.mock{max-width:56rem;margin-inline:auto}
+.lw.mock .lw-row>*{min-width:0;max-width:100%}
+.lw.mock input[type=number]{width:6em}
+.lw.mock .mock-question{font-size:clamp(1.1rem,3vw,1.42rem);font-weight:650}
+.lw.mock h3{scroll-margin-top:6rem}
+.lw.mock :is(a,select){display:inline-block;max-width:100%;margin:4px}
+.lw textarea.squared{
+ --rule:color-mix(in srgb,var(--line) 32%,transparent);
+ background-color:var(--paper);background-image:linear-gradient(to right,var(--rule) 1px,transparent 1px),linear-gradient(to bottom,var(--rule) 1px,transparent 1px);
+ background-size:1.55rem 1.55rem;background-attachment:local;
+ padding:1px .4rem;line-height:1.55rem;font-family:ui-monospace,monospace;font-size:1rem;
+ font-variant-numeric:tabular-nums;resize:vertical;min-height:8rem;border-radius:6px
+}

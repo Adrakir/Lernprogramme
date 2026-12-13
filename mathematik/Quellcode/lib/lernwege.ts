@@ -15,7 +15,7 @@ export const examples:Example[]=[
  alternative:'28 + 24 − (7 + 6) = 52 − 13 = 39',compare:'Du kannst alle Beträge, die du abziehst, sammeln. Beide Minuszeichen müssen erhalten bleiben.',
  reason:'Warum darfst du hier die 7 und die 6 gemeinsam abziehen?',check:['20 − 3 + 2','19','Ziehe erst 3 von 20 ab. Addiere dann 2.'],parent:'Lass dein Kind mit dem Finger jeweils das nächste Zeichen zeigen.',base:0,kc:numbers},
  {term:'36 + 8 · 4',lines:[
- ['8 · 4','36 + 32','Vier Achtergruppen gehören zusammen. Rechne zuerst die Malaufgabe, auch wenn sie rechts steht.'],
+ ['8 · 4','36 + 32','Acht Vierergruppen gehören zusammen. Rechne zuerst die Malaufgabe, auch wenn sie rechts steht.'],
  ['36 + 32','68','Die 36 gehört nur einmal dazu. Zähle 30 und dann 2 weiter.']],
  alternative:'36 + 4 · 4 + 4 · 4 = 36 + 16 + 16 = 68',compare:'Zerlege die acht Vierer in zweimal vier Vierer. Die 36 bleibt außen.',
  reason:'Was würde die Klammer in (36 + 8) · 4 verändern?',check:['5 + 2 · 3','11','Zuerst 2 · 3, dann 5 dazu.'],parent:'Lege drei Paare und fünf einzelne Knöpfe. Was wird vervielfacht?',base:0,kc:numbers},
@@ -51,7 +51,7 @@ export const examples:Example[]=[
  {term:'Gerundet 2 m · Welche ganzen cm sind möglich?',lines:[
  ['2 m','200 cm','Der gerundete Wert liegt in der Mitte. Ein halber Meter sind 50 cm.'],
  ['200 − 50','150 cm','Bei genau 150 cm wird schon auf 2 m aufgerundet. Die untere Grenze zählt mit.'],
- ['200 + 50','249 cm','250 cm würden bereits 3 m ergeben. Gehe einen ganzen Zentimeter zurück. Möglich sind 150 bis 249 cm.']],
+ ['200 + 50 − 1','249 cm','250 cm würden bereits 3 m ergeben. Gehe einen ganzen Zentimeter zurück. Möglich sind 150 bis 249 cm.']],
  alternative:'149 → 1 m, 150 → 2 m, 249 → 2 m, 250 → 3 m',compare:'Statt nur Grenzen zu berechnen, runde die beiden Nachbarwerte zur Kontrolle selbst.',
  reason:'Warum gehört die untere Grenze dazu und die obere nicht?',check:['Auf ganze Meter gerundet sind 250 cm wie viele m?','3','Bei genau einem halben Meter rundest du auf.'],parent:'Markiert auf einem Maßband den ersten und letzten passenden Zentimeter.',base:5,kc:measure},
  {term:'Täglich 8 Runden zu je 400 m. Wie viele km sind es in 7 Tagen?',lines:[
