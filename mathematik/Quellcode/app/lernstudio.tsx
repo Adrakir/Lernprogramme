@@ -192,7 +192,7 @@ export function Lernstudio(){
  const weak=data.findIndex(x=>x.weak),latest=log.at(-1);
  const order=groups.map((_,j)=>j).sort((a,b)=>Number(data[b].weak)-Number(data[a].weak)||data[b].errors.length-data[a].errors.length||data[a].independent-data[b].independent||old[a]-old[b]);
  const now=new Date();
- function go(v:View){view(v);requestAnimationFrame(()=>{title.current?.focus({preventScroll:true});title.current?.scrollIntoView({block:'start'})})}
+ function go(v:View){view(v);requestAnimationFrame(()=>{if(document.activeElement?.matches('.lw-studio :is(input,textarea,select)'))return;title.current?.focus({preventScroll:true});title.current?.scrollIntoView({block:'start'})})}
  function start(g:number,i:number,demo=false,assist=false){open(p=>({g,i,demo,assist,seq:p.seq+1}));go('Übung')}
  function save(e:Entry){
   const next=[...log,e].slice(-800);update(next);

@@ -180,7 +180,10 @@ with sync_playwright() as pw:
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),profile
             assert day.evaluate('s=>Array.from(s.querySelectorAll("button,input,svg")).every(n=>!n.getClientRects().length || n.getBoundingClientRect().right<=innerWidth+1)')
         def answer(value):
-            day.locator('#day-input').fill(value)
+            field=day.locator('#day-input')
+            expect(field).to_be_editable()
+            field.fill(value)
+            expect(field).to_have_value(value)
             press('Prüfen')
             expect(day.locator('#day-message')).to_contain_text('Richtig!')
         expect(day).to_contain_text('Zum See')

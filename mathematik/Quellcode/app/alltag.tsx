@@ -144,7 +144,7 @@ export function Alltag(){
  function go(i:number){
   finish(i>=problems.length);
   if(i<problems.length)save({...book,index:i});
-  requestAnimationFrame(()=>{heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView({block:'start'})});
+  requestAnimationFrame(()=>{if(document.activeElement?.id==='day-input')return;heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView({block:'start'})});
  }
  return <section className="lw day">
   <header className="lw-row lw-head">
