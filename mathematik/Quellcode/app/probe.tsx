@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {history,historyKey,link} from '../lib/lernpfad';
 import {blank,checkSteps,defaultLimits,mockKey,paperTasks,restorePaper,results,validLimits,type Paper} from '../lib/pruefung';
 import {exam2Generated,targetUnit} from '../lib/ka2';
 import './probe.css';
@@ -21,6 +22,11 @@ export function Exam2MockExams({standalone=false}:{standalone?:boolean}){
  const tasks=paperTasks(variant),total=tasks.length;
  const {rows,correct,maximum,points,grade,open}=results(p);
  const maxWork=(i:number)=>rows[i].max;
+ useEffect(()=>{
+  if(!finished||!deadline||!standalone)return;
+  const entry={id:deadline,variant,correct,grade,groups:exam2Generated.map((_,k)=>rows.slice(3*k,3*k+3).filter(r=>r.ok).length)};
+  try{localStorage.setItem(historyKey,JSON.stringify([entry,...history().filter(v=>v.id!==deadline)].slice(0,10)))}catch{warn(true)}
+ },[finished,deadline,variant,correct,grade,standalone]);
  const done=tasks.filter((_,i)=>answers[i]?.trim()).length;
  useEffect(()=>{
   if(initial.error)return;
@@ -44,7 +50,7 @@ export function Exam2MockExams({standalone=false}:{standalone?:boolean}){
   <p>27 Aufgaben · 45 Minuten · eigene Prüfungsansicht mit Auswertung und Druckvorlagen</p>
   <a href="#probe-ka2">{active?'Prüfung fortsetzen':finished?'Auswertung öffnen':'Zur Probeklassenarbeit'}</a></section>;
  return <section className="lw mock lw-box">
- <div className="lw-row"><a href="#lernstudio">← Lernstudio</a>{!active&&<a href="#preparation">Zum Vorbereitungskurs</a>}</div>
+ <div className="lw-row"><a href="#ka2">← Lernpfad</a>{!active&&<a href="#preparation">Zum Vorbereitungskurs</a>}</div>
  <h2>Fünf Probeklassenarbeiten – KA 2</h2>
  {error&&<p role="alert">Speichern nicht möglich. Vorhandene Daten bleiben erhalten. Bitte bleibe während der Prüfung auf dieser Seite.</p>}
  {!active&&<>
@@ -85,7 +91,7 @@ add('p','Antwort:',a)}});if(solution)add('p',limits.map((v,i)=>'Note '+(i+1)+' a
  {active?send?<div className="lw-film"><p>{total-done} Antworten fehlen. Nach der Abgabe kannst du keine Eingaben mehr ändern.</p><button onClick={()=>confirm(false)}>Weiterrechnen</button> <button onClick={()=>{change({finished:true});confirm(false);jump(0)}}>Jetzt abgeben</button></div>:<button onClick={()=>confirm(true)}>Arbeit abgeben und auswerten</button>:
  <><h3>Ergebnisse je Thema</h3>{exam2Generated.map((g,k)=>{
  const subset=rows.slice(k*3,k*3+3),ok=subset.filter(v=>v.ok).length;
- return <p key={g.name}>{g.name} · {ok} / 3 richtig {grade&&' · '+subset.reduce((n,r)=>n+Number(r.ok)+r.credit,0)+' / 9 Punkte'} {ok<3&&<a href="#lernstudio">Nachüben</a>}</p>})}
+ return <p key={g.name}>{g.name} · {ok} / 3 richtig {grade&&' · '+subset.reduce((n,r)=>n+Number(r.ok)+r.credit,0)+' / 9 Punkte'} {ok<3&&<a href={link(k)}>Nachüben</a>}</p>})}
  <button onClick={()=>{if(window.confirm('Diese Auswertung durch eine neue Prüfung ersetzen?')){set(blank((variant+1)%5,limits));expand(false);confirm(false);window.scrollTo(0,0)}}}>Neue Prüfung auswählen</button></>}
  </>}
  </section>

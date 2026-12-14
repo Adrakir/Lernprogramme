@@ -1,5 +1,8 @@
 import {useEffect,useState,useRef,useMemo} from 'react';
-import {checkAnswer} from '../lib/ka2';
+import {ReadTask,Workbook,Model} from './rechenhilfe';
+import {gridPath} from './probe';
+import {conversions,worksheet,recommend,pool,unitNames,goals} from '../lib/lernpfad';
+import {assisted,markHelp,targetUnit,evaluateTask,checkAnswer} from '../lib/ka2';
 import {groups,examples,storage,summary,reviewQueue,diagnose,validLog,nextIndex,type Entry} from '../lib/lernwege';
 import type {Problem} from '../lib/math';
 import {LernstandSicherung} from './module-extras';
@@ -85,10 +88,12 @@ function TaskText({text,g,demo=false}:{text:string;g:number;demo?:boolean}){
 }
 type Start=(g:number,i:number,demo?:boolean,assist?:boolean)=>void;
 function Practice({g,i,demo,assist,log,record,start,board}:{g:number;i:number;demo:boolean;assist:boolean;log:Entry[];record:(e:Entry)=>void;start:Start;board:boolean}){
- const t=groups[g].tasks[i],ex=examples[g],stats=summary(log,g);
+ const t=groups[g].tasks[i],specific=g===5?conversions[i%4]:null,ex=specific??examples[g],stats=summary(log,g);
  const [answer,set]=useState(''),[note,write]=useState(''),[tip,hint]=useState(assist?1:0),[checked,mark]=useState(false);
- const [help,used]=useState(assist),[base,put]=useState(''),[showBase,offer]=useState(assist),[solved,finish]=useState(false);
+ const [help,remember]=useState(()=>assist||assisted(t)||stats.latest.get(i)?.ok===false),[base,put]=useState(''),[showBase,offer]=useState(assist),[solved,finish]=useState(false);
  const [feedback,say]=useState(''),[baseMsg,tell]=useState('');
+ function used(v:boolean){remember(v);markHelp(t,v)}
+ useEffect(()=>{if(assist&&!demo)markHelp(t)},[assist,demo,t]);
  const clock=useRef(0);
  useEffect(()=>{
   let last=performance.now();
@@ -97,26 +102,27 @@ function Practice({g,i,demo,assist,log,record,start,board}:{g:number;i:number;de
  },[]);
  if(demo)return <div className="lw-box lw-practice">
   <h2>{groups[g].name}</h2><TaskText g={g} text={ex.term} demo/>
-  <Film group={g} lines={ex.lines}/>
+  <Film group={specific?-1:g} lines={ex.lines}/>
   <details><summary>Zwei Wege vergleichen</summary><div className="lw-pair"><p><b>Schrittweise</b><br/>{ex.lines.map(l=>l[1]).join(' → ')}</p><p><b>Anders gerechnet</b><br/>{ex.alternative}</p></div><p>{ex.compare}</p><p>{ex.reason}</p></details>
   <button className="lw-primary" onClick={()=>start(g,i,false,assist)}>Jetzt selbst rechnen</button>
  </div>;
  const next=nextIndex(log,g,i);
+ function fill(v:string){set(v);mark(false);say('')}
  function submit(){
   if(!answer.trim()||checked||solved)return;
-  const ok=checkAnswer(answer,t.a),message=ok?(help?'Geschafft mit Unterstützung. Versuche die nächste Aufgabe mit weniger Hilfe.':'Richtig beim ersten Versuch ohne Hilfe. Erkläre deinen Weg.') :diagnose(g,t,answer);
+  const {ok,reason}=evaluateTask(t,answer),message=ok?(help?'Geschafft mit Unterstützung. Versuche die nächste Aufgabe mit weniger Hilfe.':'Richtig beim ersten Versuch ohne Hilfe. Erkläre deinen Weg.') :reason||diagnose(g,t,answer.replace(/\s*(km|dm|cm|kg|mg|min|ct|m|g|€|Beutel|Stücke)$/i,""));
   record({g,i,time:Date.now(),answer,note,ok,help,tip:message,seconds:Math.round(Math.min(clock.current/1000,7200))});
   clock.current=0;mark(true);say(message);finish(ok);
-  if(!ok){used(true);if(stats.rows.at(-1)?.ok===false)offer(true)}
+  if(ok)markHelp(t,false);else{used(true);if(stats.rows.at(-1)?.ok===false)offer(true)}
  }
  return <div className="lw-box lw-practice">
   <div className="lw-row lw-caption"><b>{groups[g].name} <span>· {i+1}/20</span></b><span>{assist?'Fördermodus':stats.streak>=2?'Selbstständig':'Üben'}</span></div>
   <TaskText text={t.q} g={g}/>
   {!board&&<form onSubmit={e=>{e.preventDefault();submit()}}>
-   <label>{g===3?'Term mit Klammern':g===6?'Vergleichszeichen':'Antwort als Zahl ohne Einheit'}
+   <label>{g===3?'Term mit Klammern':g===6?'Vergleichszeichen':targetUnit(t.q)?'Antwort in '+targetUnit(t.q)+' (Einheit optional)':'Deine Antwort'}
    <input autoComplete="off" maxLength={100} disabled={solved} inputMode={g===3||g===6?'text':'decimal'} aria-invalid={checked&&!solved} aria-describedby="lw-feedback" value={answer} onChange={e=>{set(e.target.value);mark(false);say('')}}/></label>
    {(g===3||g===6)&&!solved&&<div className={g===3?"lw-row lw-symbols lw-brackets":"lw-row lw-symbols"}>{(g===6?['<','=','>']:['(',')','·',':','Zurücksetzen']).map(v=><button type="button" key={v} onClick={()=>{set(g===6?v:v==='Zurücksetzen'?'':answer.slice(0,99)+v);mark(false);say('')}}>{v}</button>)}</div>}
-   {!solved&&<details><summary>Meinen Weg begründen</summary><label>Welche Regel brauchst du hier? Notiere auch Zwischenschritte.<textarea maxLength={600} rows={3} value={note} onChange={e=>write(e.target.value)}/></label><small>Zum Vergleichen nach dem Prüfen. Dein Text wird nicht automatisch benotet.</small></details>}
+   {!solved&&<><Model t={t} g={g} i={i} fill={fill} help={()=>used(true)}/><Workbook note={note} write={write} help={()=>used(true)}/></>}
    <div className="lw-row lw-actions">{!solved&&<button className="lw-primary" disabled={checked||!answer.trim()}>Antwort prüfen</button>}
     {!solved&&tip<3&&<button type="button" onClick={()=>{hint(tip+1);used(true)}}>{['Tipp','Erster Schritt','Lösungsweg'][tip]}</button>}
     <button type="button" className={solved?'lw-primary':''} onClick={()=>start(g,next,false,stats.weak&&!solved)}>Nächste Übung</button></div>
@@ -126,7 +132,8 @@ function Practice({g,i,demo,assist,log,record,start,board}:{g:number;i:number;de
   {tip>=1&&<p>{t.hint}</p>}{tip===2&&<p>{t.steps[0]}</p>}
   {(tip===3||solved)&&<><Film lines={t.steps.map((line,j)=>['Rechenschritt '+(j+1),line,j===0?t.hint:j===t.steps.length-1?'Prüfe dein Ergebnis durch Rückwärtsrechnen oder einen Überschlag.':'Welches Zwischenergebnis verwendest du weiter?'])}/>{!board&&note&&<p><b>Dein Weg</b><br/>{note}</p>}</>}
   {!board&&!solved&&<>
-    <details onToggle={e=>{if(e.currentTarget.open)used(true)}}><summary>Beispiel noch einmal ansehen</summary><p>{ex.term}</p><Film group={g} lines={ex.lines}/></details>
+    <ReadTask q={t.q}/>
+    <details onToggle={e=>{if(e.currentTarget.open)used(true)}}><summary>Beispiel noch einmal ansehen</summary><p>{ex.term}</p><Film group={specific?-1:g} lines={ex.lines}/></details>
     <button onClick={()=>{offer(!showBase);used(true)}}>{showBase?'Zur Hauptaufgabe':'Grundlagen üben'}</button>
     {showBase&&<div className="lw-film"><label>Zwischenübung · {ex.check[0]}<input maxLength={100} value={base} onChange={e=>{put(e.target.value);tell('')}}/></label><button disabled={!base.trim()} onClick={()=>tell(checkAnswer(base,ex.check[1])?'Das sitzt. Versuche die Hauptaufgabe jetzt noch einmal.':ex.check[2])}>Grundlage prüfen</button><p role="status">{baseMsg}</p></div>}
   </>}
@@ -147,7 +154,9 @@ function Teaching({initial,start}:{initial:number;start:Start}){
  const [count,size]=useState(4),[offset,shift]=useState(0),[solutions,show]=useState(false);
  const ex=examples[g],group=groups[g];
  const phases:Record<number,number[]>={15:[3,4,5,3],30:[5,8,12,5],45:[5,12,20,8],90:[10,25,40,15]};
- const tasks=Array.from({length:count},(_,j)=>group.tasks[(offset+j)%20]);
+ const [mixed,mix]=useState(false),[points,score]=useState(3);
+ const tasks=worksheet(g,level,count,offset,mixed);
+ const sheetTitle=mixed?'Klassenarbeit 2 · Themenmix':group.name;
  return <>
  <section className="lw-box lw-hide"><h2>Unterricht planen</h2>
   <div className="lw-row"><label>Thema <select value={g} onChange={e=>choose(+e.target.value)}>{groups.map((v,k)=><option key={k} value={k}>{v.name}</option>)}</select></label>
@@ -158,15 +167,17 @@ function Teaching({initial,start}:{initial:number;start:Start}){
   <button onClick={()=>start(g,0,true)}>Beispiel öffnen</button>
   <h3>Arbeitsblatt zusammenstellen</h3>
   <div className="lw-row"><label>Anforderung <select value={level} onChange={e=>set(+e.target.value)}><option value="1">I · ausführen</option><option value="2">II · verknüpfen</option><option value="3">III · begründen und beurteilen</option></select></label>
-  <label>Aufgaben <select value={count} onChange={e=>size(+e.target.value)}>{[2,4,6,8].map(n=><option key={n}>{n}</option>)}</select></label>
-  <button onClick={()=>shift((offset+count)%20)}>Andere Aufgaben</button>
+  <label>Aufgaben <select value={count} onChange={e=>size(+e.target.value)}>{[2,4,6,8,9,12].map(n=><option key={n}>{n}</option>)}</select></label>
+  <label><input type="checkbox" checked={mixed} onChange={()=>mix(!mixed)}/> Themen mischen</label>
+  <label>Punkte je Aufgabe <select value={points} onChange={e=>score(+e.target.value)}>{[1,2,3,4].map(n=><option key={n}>{n}</option>)}</select></label>
+  <button onClick={()=>shift((offset+(mixed?2:count))%20)}>Andere Aufgaben</button>
   <label><input type="checkbox" checked={solutions} onChange={()=>show(!solutions)}/> Lösungsseite</label>
   <button className="lw-primary" onClick={()=>window.print()}>Drucken / PDF</button></div>
  </section>
- <div className="lw-box lw-sheet"><h2>{group.name}</h2><p>Name ____________________　 Datum __________</p>
+ <div className="lw-box lw-sheet"><h2>{sheetTitle}</h2><p>{count} Aufgaben · je {points} P. · insgesamt {points*count} P.</p><p>Name ____________________　 Datum __________</p>
  <p>{['','Löse die Aufgaben und notiere die Ergebnisse.','Markiere zunächst die entscheidende Stelle. Erkläre die Regel und prüfe dein Ergebnis.','Entwickle zwei Lösungswege oder Darstellungen. Beurteile, welcher Weg leichter zu prüfen ist. Begründe deine Wahl.'][level]}</p>
- {tasks.map((v,j)=><div key={j} className="lw-line"><b>{j+1}. </b>{v.q}<div style={{height:level*32+24}}/></div>)}
- {solutions&&<div className="lw-key"><h2>Lösungen · {group.name}</h2>{tasks.map((v,j)=><p key={j}>{j+1}. {v.steps.join(' → ')}<br/><b>Antwort</b> {v.a}{answerUnit(v.q)}</p>)}
+ {tasks.map((v,j)=><div key={j} className="lw-line"><b>{j+1}. </b>{v.q}<svg aria-hidden="true" className="work-grid" viewBox={'0 0 160 '+(30+level*10)} width="160mm" height={(30+level*10)+'mm'}><path d={gridPath(160,30+level*10)} stroke="currentColor" strokeWidth=".15" opacity=".58"/></svg></div>)}
+ {solutions&&<div className="lw-key"><h2>Lösungen · {sheetTitle}</h2>{tasks.map((v,j)=><p key={j}>{j+1}. {v.steps.join(' → ')}<br/><b>Antwort</b> {v.a}{answerUnit(v.q)}</p>)}
  {level>1&&<p>Bewertung · Achte auf die passende Regel, vollständige Zwischenwerte und eine nachvollziehbare Kontrolle.</p>}{level===3&&<p>Eine mögliche Strategie zum Vergleichen am Beispiel {ex.term}<br/>{ex.alternative} {ex.compare}</p>}</div>}
  </div></>
 }
@@ -179,10 +190,13 @@ function oldProgress(){
  return groups.map(g=>g.tasks.filter(t=>p?.[t.q]?.mastered===true).length)}catch{return groups.map(()=>0)}
 }
 type View='Landkarte'|'Übung'|'Fehlerheft'|'Familie'|'Unterricht';
-export function Lernstudio(){
+export function Lernstudio({route='lernstudio'}:{route?:string}){
  const [initial]=useState(loadLog),[log,update]=useState<Entry[]>(initial??[]),[warn,error]=useState(initial===null);
- const [page,view]=useState<View>('Landkarte'),[mode,change]=useState('Normal');
- const [task,open]=useState({g:0,i:0,demo:true,assist:false,seq:0}),[minutes,duration]=useState(10);
+ const unit=route.startsWith('einheit-')?Number(route.slice(8)):-1;
+ const direct=route.startsWith('ka2-')||unit>=0||route==='mix';
+ const first=unit>=0?5:route.startsWith('ka2-')?+route.slice(4):0;
+ const [page,view]=useState<View>(route==='fehler-ka2'?'Fehlerheft':route==='unterricht-ka2'?'Unterricht':direct?'Übung':'Landkarte'),[mode,change]=useState('Normal');
+ const [task,open]=useState(()=>({g:first,i:recommend(log,first,unit),demo:route!=='mix',assist:false,seq:0})),[minutes,duration]=useState(10);
  const title=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[]);
  const data=useMemo(()=>groups.map((_,g)=>summary(log,g)),[log]);
@@ -194,7 +208,18 @@ export function Lernstudio(){
  const now=new Date();
  function go(v:View){view(v);requestAnimationFrame(()=>{if(document.activeElement?.matches('.lw-studio :is(input,textarea,select)'))return;title.current?.focus({preventScroll:true});title.current?.scrollIntoView({block:'start'})})}
  function start(g:number,i:number,demo=false,assist=false){open(p=>({g,i,demo,assist,seq:p.seq+1}));go('Übung')}
+ const [guided,guide]=useState(direct);
+ const [round,stepRound]=useState(0),[wins,win]=useState(0);
+ function follow(g:number,i:number,demo=false,assist=false){
+  if(guided&&unit>=0){
+   const indices=pool(5,unit);
+   start(5,i===task.i?i:indices[(indices.indexOf(task.i)+1)%indices.length],demo,assist);
+  }else if(guided&&route==='mix'&&i!==task.i){
+   stepRound(round+1);const next=(g+1)%groups.length;start(next,recommend(log,next),false,false)
+  }else start(g,i,demo,assist)
+ }
  function save(e:Entry){
+  if(guided&&route==='mix'&&e.ok&&!e.help)win(n=>n+1);
   const next=[...log,e].slice(-800);update(next);
   if(initial===null)return;
   try{localStorage.setItem(storage,JSON.stringify(next));error(false)}catch{error(true)}
@@ -206,8 +231,9 @@ export function Lernstudio(){
    <div className="lw-row lw-head"><h1 tabIndex={-1} ref={title}>Lernstudio · KA 2</h1>
    <label>Ansicht <select value={mode} onChange={e=>{if(e.target.value!=='Normal'&&(['Familie','Fehlerheft'].includes(page)||page==='Unterricht'&&e.target.value==='Fokus'))go('Landkarte');change(e.target.value)}}>{['Normal','Fokus','Tafel'].map(v=><option key={v}>{v}</option>)}</select></label></div>
    <nav className="lw-row lw-navigation" aria-label="Lernstudio">
-    {(['Landkarte','Übung','Fehlerheft','Familie','Unterricht'] as View[]).filter(v=>!board||!['Fehlerheft','Familie'].includes(v)).filter(v=>mode!=='Fokus'||['Landkarte','Übung'].includes(v)).map(v=><button key={v} aria-current={v===page?'page':undefined} onClick={()=>go(v)}>{v}</button>)}
+    {(['Landkarte','Übung','Fehlerheft','Familie','Unterricht'] as View[]).filter(v=>!board||!['Fehlerheft','Familie'].includes(v)).filter(v=>mode!=='Fokus'||['Landkarte','Übung'].includes(v)).map(v=><button key={v} aria-current={v===page?'page':undefined} onClick={()=>{guide(false);go(v)}}>{v}</button>)}
    </nav>
+   {!board&&mode!=='Fokus'&&<div className="lw-row path-links"><a href="#ka2">Lernpfad KA 2</a><a href="#probe-ka2">Probeklassenarbeit</a></div>}
    {warn&&<p role="alert">Speichern ist nicht möglich. Vorhandene Daten bleiben erhalten. Neue Einträge gelten nur bis zum Verlassen des Lernstudios.</p>}
   </div>
   {(page==='Landkarte'||(board&&['Fehlerheft','Familie'].includes(page)))&&<>
@@ -230,7 +256,12 @@ export function Lernstudio(){
      </article>})}</div>
     <div className="lw-row"><a href="#preparation">Zum bisherigen Prüfungstraining und zu den Modellen</a><a href="#home">Startseite</a></div>
   </>}
-  {page==='Übung'&&<Practice key={task.seq} {...task} log={log} record={save} start={start} board={board}/>}
+  {page==='Übung'&&<>
+   {guided&&route==='mix'&&round>=9?<div className="lw-box"><h2>Runde geschafft</h2><p>{wins} von 9 Aufgaben selbstständig gelöst.</p><a href="#fehler-ka2">Fehlerheft öffnen</a> · <a href="#ka2">Zurück zum Lernpfad</a></div>:<>
+   {guided&&<p>{unit>=0?unitNames[unit]+' · '+(Math.floor(task.i/4)+1)+'/5':route==='mix'?'Themenmix · '+(round+1)+'/9':goals[task.g]}</p>}
+   <Practice key={task.seq} {...task} log={log} record={save} start={follow} board={board}/>
+   {guided&&<a href="#ka2">← Zurück zum Lernpfad</a>}</>}
+  </>}
   {page==='Fehlerheft'&&!board&&<><h2>Dein Fehlerheft</h2><p>Hier findest du deine letzten Versuche aus dem Lernstudio. Nach einer Korrektur bleibt der frühere Weg zum Vergleichen erhalten.</p>
    {!errors.length&&<p>Noch keine Fehler eingetragen.</p>}
    {errors.map((e,j)=><article className="lw-box" key={j}><b>{groups[e.g].tasks[e.i].q}</b>
@@ -244,6 +275,7 @@ export function Lernstudio(){
     <p>Pro Aufgabe zählt der letzte Versuch. Ein Tipp oder ein zweiter Versuch wird als Unterstützung vermerkt. Der Bericht umfasst die letzten 800 Abgaben im Lernstudio.</p>
     {data.map((s,g)=><div key={g} className="lw-report"><b>{groups[g].name}</b>
     <p>{s.last?s.independent+' selbstständig · '+([...s.latest.values()].filter(e=>e.ok&&e.help).length)+' mit Hilfe · '+s.errors.length+' offen':'Noch nicht geübt'}{old[g]?' · Prüfungstraining separat '+old[g]+'/20':''}</p>
+    {s.rows.length>0&&<p>{s.rows.length} Versuche · {s.rows.filter(e=>!e.ok).length} Fehlversuche · {s.rows.filter(e=>e.ok&&e.help).length} mit Hilfe gelöst · {s.rows.filter(e=>e.ok&&!e.help).length} selbstständig gelöst</p>}
     {s.weak&&<p>Mehrere Fehler in den letzten drei Antworten. Grundlage prüfen · {groups[examples[g].base].name}. {s.errors.at(-1)?.tip}</p>}
     {s.last&&<p>{examples[g].parent}</p>}</div>)}
    </div>

@@ -145,3 +145,14 @@ html[data-contrast=strong] :is(.lw,.lw-entry){--line:currentColor}
  .lw-studio .lw-film{padding:8px}
  .lw-studio .lw-navigation button{font-size:.88em}
 }
+.lw :is(.path-links,.lw-row) a,.lw.path a,.lw.mock a{color:var(--blue);text-decoration:underline;text-underline-offset:.18em;font-weight:650;display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.lw.path .lw-entry a{color:var(--reverse);background:var(--sea);padding:10px 16px;border-radius:12px}
+.lw.path .lw-box progress{margin-top:auto;width:100%;accent-color:var(--sea)}
+.lw.path .lw-box small{color:var(--sea);font-weight:650}
+.lw .work-grid{display:block;max-width:100%;height:auto;margin:8px 0}
+.lw .math-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px;margin:6px 0}
+.lw .branch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+.lw .branch-grid input{text-align:center}
+.lw .math-keys button{padding:4px}
+.lw.path .lw-row,.lw .path-links{column-gap:18px}
+@media print{.lw .work-grid{color:#34445c!important;width:160mm!important;max-width:100%!important}.lw-sheet .lw-line{border:0}.lw-key p{break-inside:avoid}}

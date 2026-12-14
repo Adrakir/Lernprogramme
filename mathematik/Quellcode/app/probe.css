@@ -11,3 +11,17 @@
  padding:1px .4rem;line-height:1.55rem;font-family:ui-monospace,monospace;font-size:1rem;
  font-variant-numeric:tabular-nums;resize:vertical;min-height:8rem;border-radius:6px
 }
+.lw :is(.mock-question,.lw-line){overflow-wrap:anywhere}
+.lw.mock select{display:block;width:100%;margin-inline:0}
+.lw.mock label{min-width:0;max-width:100%;display:block}
+.lw.mock .lw-row label{flex:1 1 11rem}
+.lw.mock [role=timer]{font-variant-numeric:tabular-nums;display:inline-block}
+@media(max-width:767px){
+ .app-main:has(.mock,.path) .main-content{padding:10px}
+ .app-main:has(.mock,.path) .breadcrumb{display:none}
+ .lw.mock,.lw.path{width:100%;min-width:0}
+ .lw.mock .lw-row,.lw.path .lw-row{gap:7px}
+ .lw.mock :is(input,textarea,select),.lw.path :is(input,textarea,select){min-width:0;font-size:16px}
+ .lw.mock .lw-row>button,.lw.path>.lw-row>a{flex:1 1 9rem}
+ .lw.mock .lw-row>a{margin-inline:0}
+}
