@@ -2,7 +2,7 @@ import {groups,summary,type Entry} from './lernwege.ts';
 import {type Exam2Task} from './ka2.ts';
 export const unitNames=['Längen','Gewicht','Zeit','Geld'];
 export const unitRules=['1 km = 1.000 m · 1 m = 10 dm = 100 cm','1 kg = 1.000 g · 1 g = 1.000 mg','1 h = 60 min · 1 min = 60 s','1 € = 100 ct'];
-export const routes=['ka2','nachtraining','nachuebungsblatt',...Array.from({length:27},(_,j)=>'nachtraining-'+j),'einstieg','mix','fehler-ka2','unterricht-ka2',...groups.map((_,g)=>'ka2-'+g),...unitNames.map((_,j)=>'einheit-'+j)];
+export const routes=['ka2','groessenmix','nachtraining','nachuebungsblatt',...Array.from({length:27},(_,j)=>'nachtraining-'+j),'einstieg','mix','fehler-ka2','unterricht-ka2',...groups.map((_,g)=>'ka2-'+g),...unitNames.map((_,j)=>'einheit-'+j)];
 export const goals=['Gleichrangige Rechnungen der Reihe nach lösen','Die Punktrechnung zuerst erkennen','Von innen nach außen rechnen','Den letzten Rechenschritt bestimmen','Beide Äste verbinden','In die Zieleinheit umrechnen','Beide Größen in derselben Einheit vergleichen','Kleinsten und größten Wert finden','Angaben auswählen, rechnen und überprüfen'];
 export const checkKey='mathe-kompass-ka2-einstieg-v1',historyKey='mathe-kompass-ka2-verlauf-v1';
 export type Attempt={id:number,variant:number,correct:number,grade:number|null,groups:number[]};

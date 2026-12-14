@@ -315,6 +315,57 @@ with sync_playwright() as pw:
             expect(dialog).to_have_count(0)
             width_check()
         print(engine,profile,'Nachtraining, Arbeitsblatt und Bilder bestanden')
+        # Größenmix with independent progress, full-page reload and printed solutions.
+        visit('ka2')
+        page.locator('.path a[href="#groessenmix"]').click()
+        mix=page.locator('.gm')
+        expect(mix.locator('.gm-example svg')).to_be_visible()
+        original=page.viewport_size
+        assert original
+        if original['width']<500:
+            for width in (320,375,390,430):
+                page.set_viewport_size(dict(width=width,height=original['height']))
+                width_check()
+                assert mix.locator('.gm-map button').evaluate_all('els=>els.every(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)')
+            page.set_viewport_size(original)
+        for k,answer in enumerate(['208 cm','2.045 g','145','5,25','5,75','5,5','2050','2006','135','305','330','95']):
+            if k<3:
+                button('Schritt weiter').click()
+                expect(mix.locator('.gm-example')).to_contain_text('Schritt 2 von 3')
+                button('Jetzt selbst rechnen').click()
+            field=mix.locator('form input')
+            if k==2:
+                field.fill('225')
+                button('Antwort prüfen').click()
+                expect(mix.locator('#gm-msg')).to_contain_text('60 Minuten')
+                page.reload()
+                expect(field).to_have_value('225')
+            if k==3:
+                button('Tipp').click()
+                button('Lösungsweg').click()
+                expect(mix.locator('ol')).to_contain_text('5,25 m')
+            field.fill(answer)
+            button('Antwort prüfen').click()
+            expect(mix.locator('#gm-msg')).to_contain_text('Richtig!')
+            width_check()
+            button('Auswertung ansehen' if k==11 else 'Nächste Aufgabe').click()
+        expect(mix).to_contain_text('12 von 12 gelöst · 10 selbstständig · 2 mit Hilfe')
+        expect(mix).to_contain_text('Runde geschafft!')
+        if engine=='chromium':
+            import fitz
+            mix.locator('summary').click()
+            for solutions in (False,True):
+                mix.get_by_label('Extra Lösungsseite').set_checked(solutions)
+                with fitz.open(stream=page.pdf(format='A4'),filetype='pdf') as doc:
+                    assert len(doc)==2+int(solutions),[p.get_text()[:100] for p in doc]
+                    assert 'Blatt 1' in doc[0].get_text() and 'Blatt 2' in doc[1].get_text()
+                    if solutions:
+                        assert '95 min' in doc[2].get_text()
+        button('Neue Runde').click()
+        button('Runde wechseln').click()
+        expect(mix.locator('h1')).to_contain_text('Runde 2')
+        expect(mix).to_contain_text('0 von 12 gelöst')
+        print(engine,profile,'Größenmix bestanden')
         assert not errors,errors
         page.close()
     browser.close()

@@ -1,3 +1,4 @@
+import {Groessenmix} from './groessenmix';
 import {Einheitenbild} from './einheitenbild';
 import {Nacharbeit} from './nacharbeit';
 import {useEffect,useState,useRef,useMemo} from 'react';
@@ -229,6 +230,7 @@ export function Lernstudio({route='lernstudio'}:{route?:string}){
  }
  const errors=log.filter(e=>!e.ok).reverse();
  const board=mode==='Tafel';
+ if(route==='groessenmix')return <Groessenmix/>;
  if(route.startsWith('nachtraining')||route==='nachuebungsblatt')return <>
   {warn&&<p role="alert">Dieser Lernstand kann gerade nicht gespeichert werden.</p>}
   <Nacharbeit route={route} log={log} render={(v,next,key)=>
@@ -252,7 +254,7 @@ export function Lernstudio({route='lernstudio'}:{route?:string}){
      {weak>=0&&<button onClick={()=>start(weak,data[weak].errors[0]?.i??0,false,true)}>Fördermodus · {groups[weak].name}</button>}
      {latest&&<button onClick={()=>start(latest.g,latest.ok?nextIndex(log,latest.g,latest.i):latest.i)}>Weiterüben · {groups[latest.g].name}</button>}
     </div>}</div>
-    <div className="lw-entry"><b>Längen, Zeit, Gewicht und Geld</b><a href="#alltag">Textaufgaben · Alltag</a></div>
+    <div className="lw-entry"><b>Längen, Zeit, Gewicht und Geld</b><a href="#groessenmix">Größenmix · 12 Aufgaben</a><a href="#alltag">Textaufgaben · Alltag</a></div>
     <div className="lw-entry"><b>Sechs Gipfel im Vergleich</b><a href="#berge">Textaufgaben · Berge</a></div>
     <div className="lw-grid">{groups.map((group,g)=>{
      const s=data[g],idx=s.last?nextIndex(log,g,s.last.i):0;

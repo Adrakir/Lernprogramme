@@ -54,7 +54,7 @@ export function Lernpfad(){
  <a href={exam==='Prüfung fortsetzen'?'#probe-ka2':scores.length<12?'#einstieg':tip?.url||'#mix'}>{exam==='Prüfung fortsetzen'?exam:scores.length<12?scores.length?'Check fortsetzen':'Mit dem Check starten':tip?'Weiter mit '+tip.title:'Gemischt üben'} →</a></header>
  {!!pending.length&&<div className="lw-entry"><div><b>Aus deiner letzten Probeklassenarbeit</b><p>{pending.length} Aufgaben sind noch offen. Starte mit {pending[0].title}.</p></div>
  <a href="#nachtraining">Gezielt nachüben →</a><a href="#nachuebungsblatt">Übungsblatt erstellen</a></div>}
- <nav className="lw-row"><a href="#lernstudio">Lernstudio</a><a href="#mix">Gemischte Runde</a><a href="#fehler-ka2">Fehlerheft</a><a href="#probe-ka2">{exam}</a><a href="#unterricht-ka2">Arbeitsblatt erstellen</a></nav>
+ <nav className="lw-row"><a href="#lernstudio">Lernstudio</a><a href="#groessenmix">Größenmix · Länge, Gewicht und Zeit</a><a href="#mix">Gemischte Runde</a><a href="#fehler-ka2">Fehlerheft</a><a href="#probe-ka2">{exam}</a><a href="#unterricht-ka2">Arbeitsblatt erstellen</a></nav>
  <p>Die Empfehlung nach dem Check gilt für die ersten drei selbstständig gelösten Aufgaben je Thema. Du kannst jede Station direkt öffnen. {due.length} Wiederholungen sind fällig.</p>
  <div className="lw-grid">{route.map((v,i)=><article key={i} className="lw-box">
  <small>{String(i+1).padStart(2,'0')} {v.practice?'· Übung empfohlen':i&&v.own>=3?'· ★ Etappenziel erreicht':''}</small>
