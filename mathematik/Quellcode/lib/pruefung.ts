@@ -1,7 +1,7 @@
 import {exam2Generated,evaluateTask} from './ka2.ts';
 export const mockKey='mathe-kompass-ka2-probe-v1';
 export const defaultLimits=[92,81,67,50,25];
-export type Paper={variant:number,deadline:number,finished:boolean,answers:Record<number,string>,workAnswers:Record<number,string>,workCredit:Record<number,number>,limits:number[],cursor:number};
+export type Paper={variant:number,submittedAt?:number,deadline:number,finished:boolean,answers:Record<number,string>,workAnswers:Record<number,string>,workCredit:Record<number,number>,limits:number[],cursor:number};
 export function blank(variant=0,limits=defaultLimits):Paper{
  return {variant,limits,deadline:0,finished:false,answers:{},workAnswers:{},workCredit:{},cursor:0}
 }
@@ -18,7 +18,9 @@ export function restorePaper(data:string,now=Date.now()):Paper{
  for(const record of [p.answers,p.workAnswers,p.workCredit]){
   if(!record||typeof record!=='object'||Array.isArray(record)||Object.entries(record).some(([i,v])=>!index(+i)||(record===p.workCredit?!index(+v,3)||typeof v!=='number':typeof v!=='string')))throw Error('Ungültige Eingaben')
  }
+ if(p.submittedAt!==undefined&&(!Number.isSafeInteger(p.submittedAt)||p.submittedAt<=0||p.submittedAt>p.deadline))throw Error('Ungültige Abgabezeit');
  if(p.deadline&&p.deadline<=now)p.finished=true;
+ if(p.finished&&p.deadline&&!p.submittedAt)p.submittedAt=Math.min(now,p.deadline);
  return p;
 }
 export function results(p:Paper){

@@ -156,3 +156,18 @@ html[data-contrast=strong] :is(.lw,.lw-entry){--line:currentColor}
 .lw .math-keys button{padding:4px}
 .lw.path .lw-row,.lw .path-links{column-gap:18px}
 @media print{.lw .work-grid{color:#34445c!important;width:160mm!important;max-width:100%!important}.lw-sheet .lw-line{border:0}.lw-key p{break-inside:avoid}}
+.lw.retry{max-width:52rem;margin:auto}
+.lw.retry .saved-work,.lw-practice .saved-work{white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.lw.retry>label select{display:block;width:100%;margin-top:5px}
+.lw.retry progress{width:100%;accent-color:var(--sea)}
+.lw.retry .lw-lesson{max-width:100%}
+.lw.retry .lw-line ol{padding-inline-start:1.75rem;list-style:decimal}
+@media print{.lw.retry .lw-line{break-inside:avoid-page}.lw.retry .lw-key h2{break-after:avoid-page}}
+.lw .unit-zoom{position:fixed;inset:0;margin:auto;max-height:92dvh;overflow:auto;width:min(94vw,48rem);padding:clamp(10px,3vw,24px);border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink)}
+.lw .unit-zoom::backdrop{background:rgba(9,24,44,.74)}
+.lw .unit-zoom .lw-row{justify-content:space-between}
+.lw.lw-studio .lw-film .unit-zoom svg.unit-figure{display:block;width:100%;height:auto;max-width:100%}
+.lw .zoom-action{margin:0 auto 8px;display:block}
+.lw .lw-feedback,.lw .saved-work{overflow-wrap:anywhere;white-space:pre-wrap}
+.lw .exam-symbols{display:flex;flex-wrap:wrap;gap:6px;margin-block:6px}
+.lw .exam-symbols button{min-width:44px;font-size:1.05rem}

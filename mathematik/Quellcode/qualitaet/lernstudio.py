@@ -222,6 +222,12 @@ with sync_playwright() as pw:
         expect(day).to_contain_text('4 selbstständig · 1 mit Hilfe · 43 noch offen')
         day_width()
         print(engine,profile,'Alltagsaufgaben bestanden')
+        assert not errors,errors
+        page.close()
+        # Separate Lernbiografie ohne die Hilfen aus dem Layouttest.
+        page=browser.new_page(**opts,reduced_motion='reduce')
+        page.on('pageerror',lambda e: errors.append(str(e)))
+        studio=page.locator('.lw-studio')
         # Einstiegscheck, direkte Station, Hilfestatus über Seitenwechsel und Entwürfe.
         def visit(fragment):
             page.goto(url.split('#')[0]+'#'+fragment)
@@ -271,6 +277,44 @@ with sync_playwright() as pw:
         visit('ka2')
         expect(page.locator('.path')).to_contain_text('1/27 richtig')
         print(engine,profile,'Lernpfad und Prüfung bestanden')
+        # Das Nachtraining darf die Prüfungsabgabe nicht verändern.
+        page.locator('.path').get_by_role('link',name='Gezielt nachüben →').click()
+        expect(studio.locator('h1')).to_contain_text('Nachtraining')
+        # Nr. 1 ist richtig, für den Rechenweg wurden explizit 0 Punkte vergeben.
+        expect(studio.locator('.lw-task')).to_contain_text('35 − 8')
+        field=studio.locator('.lw-practice form input').first
+        field.fill('40')
+        expect(button('Antwort prüfen')).to_be_disabled()
+        studio.locator('.lw-practice textarea').fill('35 − 8 = 27\n27 + 19 = 46\n46 − 6 = 40')
+        button('Antwort prüfen').click()
+        expect(studio).to_contain_text('1 von 27 selbstständig nachgerechnet')
+        button('Weiter im Nachtraining').click()
+        expect(studio.locator('.lw-task')).to_contain_text('96 : 4')
+        width_check()
+        studio.get_by_role('link',name='Übungsblatt erstellen').click()
+        expect(studio.locator('.lw-sheet .work-grid')).to_have_count(6)
+        studio.get_by_label('Lösungsseite').check()
+        expect(studio.locator('.lw-key')).to_contain_text('Antwort')
+        studio.get_by_label('Aufgabentyp').select_option('0')
+        expect(studio.locator('.lw-sheet')).to_contain_text('96 : 4')
+        if engine=='chromium':
+            assert page.pdf(format='A4').startswith(b'%PDF')
+        visit('probe-ka2')
+        expect(mock.locator('article select')).to_have_value('0')
+        expect(mock.get_by_role('status')).to_contain_text('0 falsch · 26 unbeantwortet')
+        expect(mock.get_by_role('status')).to_contain_text('26 Rechenwege noch offen')
+        for unit in range(4):
+            visit('einheit-'+str(unit))
+            expect(studio.locator('.lw-film .unit-figure')).to_be_visible()
+            button('Bild vergrößern').click()
+            dialog=studio.get_by_role('dialog')
+            expect(dialog).to_be_visible()
+            dialog.get_by_role('button',name='Weiter').click()
+            expect(dialog).to_contain_text('Schritt 2 von 3')
+            dialog.get_by_role('button',name='Schließen').click()
+            expect(dialog).to_have_count(0)
+            width_check()
+        print(engine,profile,'Nachtraining, Arbeitsblatt und Bilder bestanden')
         assert not errors,errors
         page.close()
     browser.close()

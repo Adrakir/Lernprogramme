@@ -1,10 +1,11 @@
+import {AnswerField} from './rechenhilfe';
 import {useEffect,useState} from 'react';
 import {groups,storage,summary,validLog,reviewQueue} from '../lib/lernwege';
-import {evaluateTask} from '../lib/ka2';
+import {evaluateTask,targetUnit} from '../lib/ka2';
 import {checkKey,checkLog,history,intro,read,goals,link,pool,unitNames} from '../lib/lernpfad';
 import {emptyBook,practiceKey,validBook} from '../lib/alltag';
 import {fresh,mountainKey,isHistory} from '../lib/berge';
-import {mockKey,restorePaper} from '../lib/pruefung';
+import {lastPaper,followUps} from '../lib/nachtraining';
 
 export function Einstieg(){
  const [scores,save]=useState(checkLog),[answer,edit]=useState(''),[error,warn]=useState(false);
@@ -18,12 +19,11 @@ export function Einstieg(){
  <progress aria-label="Einstieg" value={i} max={intro.length}/>{error&&<p role="alert">Dieser Stand gilt nur auf dieser Seite.</p>}
  {finished?<><h3>{scores.filter(Boolean).length} von {intro.length} richtig</h3>
  <p>{scores.every(Boolean)?'Gut vorbereitet. Probiere die gemischte Runde.':'Übe zuerst die Themen aus dieser Liste.'}</p>
- {intro.map(([q,a,g,why],j)=>scores[j]?null:<article key={j} className="lw-line"><b>{q}</b><p>{why} Ergebnis · {a}</p><a href={link(g,j-5)}>{g===5?unitNames[j-5]:groups[g].name} üben →</a></article>)}
+ {intro.map(([q,a,g,why],j)=>scores[j]?null:<article key={j} className="lw-line"><b>{q}</b><p>{why} Ergebnis · {a} {targetUnit(q)}</p><a href={link(g,j-5)}>{g===5?unitNames[j-5]:groups[g].name} üben →</a></article>)}
  <div className="lw-row"><a href="#mix">Gemischt üben</a><button onClick={()=>record([])}>Check wiederholen</button></div></>:
  <form key={i} onSubmit={e=>{e.preventDefault();if(answer.trim())record([...scores,evaluateTask({q:current[0],a:current[1],steps:[],hint:''},answer).ok])}}>
  <p>Aufgabe {i+1} von {intro.length} · Die Auswertung kommt am Ende. Es gibt keine Note.</p>
- <label><b>{current[0]}</b><input autoFocus autoComplete="off" maxLength={100} value={answer} onChange={e=>edit(e.target.value)}/></label>
- {current[2]===6&&<div className="lw-row">{['<','=','>'].map(c=><button type="button" key={c} onClick={()=>edit(c)}>{c}</button>)}</div>}
+ <AnswerField label={current[0]} value={answer} group={current[2]} edit={edit}/>
  <div className="lw-row"><button className="lw-primary" disabled={!answer.trim()}>{i===11?'Auswerten':'Weiter'}</button>
  <button type="button" onClick={()=>record([...scores,false])}>Weiß ich noch nicht</button></div></form>}
  </section>
@@ -34,7 +34,8 @@ export function Lernpfad(){
  const log=read(storage,validLog,[]),mountains=read(mountainKey,isHistory,fresh()),day=read(practiceKey,validBook,emptyBook()),scores=checkLog();
  const due=reviewQueue(log,Date.now()),attempts=history();
  let exam='Prüfung auswählen';
- try{const p=restorePaper(localStorage.getItem(mockKey)||'');if(p.deadline)exam=p.finished?'Auswertung öffnen':'Prüfung fortsetzen'}catch{}
+ const paper=lastPaper(),pending=followUps(paper,log).filter(x=>!x.done);
+ if(paper?.deadline)exam=paper.finished?'Auswertung öffnen':'Prüfung fortsetzen'
  const date=new Date().toDateString();
  const today=new Set(log.filter(e=>new Date(e.time).toDateString()===date&&e.ok&&!e.help).map(e=>e.g+'-'+e.i)).size;
  const cards=intro.map(([, ,g],j)=>{
@@ -42,7 +43,7 @@ export function Lernpfad(){
   const own=indices.filter(i=>{const e=s.latest.get(i);return e?.ok&&!e.help}).length;
   return {title:g===5?unitNames[unit]:groups[g].name,text:goals[g],url:link(g,unit),own,total:indices.length,practice:scores[j]===false&&own<3}
  });
- const tip=cards.find(v=>v.practice)||cards.find(v=>v.own<3);
+ const tip=cards.find(v=>v.practice)||(scores.length===12&&scores.every(Boolean)?undefined:cards.find(v=>v.own<3));
  const route=[{title:'Einstiegscheck',text:'Finde heraus, wo du beginnen kannst.',url:'#einstieg',own:scores.length,total:12,practice:false},
  ...cards.slice(0,11),
  {title:'Sechs Berge',text:'Höhen aus Tabellen ablesen und Unterschiede berechnen',url:'#berge',own:mountains.results.filter(x=>x===2).length,total:18,practice:false},
@@ -51,6 +52,8 @@ export function Lernpfad(){
  return <section className="lw path"><header className="lw-entry"><div><small>MatheKompass · Klasse 5</small><h1>Dein Weg zur Klassenarbeit 2</h1>
  <p>{today>=5?'★ Tagesziel erreicht':today+' von 5 Aufgaben heute selbstständig im Lernstudio gelöst'}</p></div>
  <a href={exam==='Prüfung fortsetzen'?'#probe-ka2':scores.length<12?'#einstieg':tip?.url||'#mix'}>{exam==='Prüfung fortsetzen'?exam:scores.length<12?scores.length?'Check fortsetzen':'Mit dem Check starten':tip?'Weiter mit '+tip.title:'Gemischt üben'} →</a></header>
+ {!!pending.length&&<div className="lw-entry"><div><b>Aus deiner letzten Probeklassenarbeit</b><p>{pending.length} Aufgaben sind noch offen. Starte mit {pending[0].title}.</p></div>
+ <a href="#nachtraining">Gezielt nachüben →</a><a href="#nachuebungsblatt">Übungsblatt erstellen</a></div>}
  <nav className="lw-row"><a href="#lernstudio">Lernstudio</a><a href="#mix">Gemischte Runde</a><a href="#fehler-ka2">Fehlerheft</a><a href="#probe-ka2">{exam}</a><a href="#unterricht-ka2">Arbeitsblatt erstellen</a></nav>
  <p>Die Empfehlung nach dem Check gilt für die ersten drei selbstständig gelösten Aufgaben je Thema. Du kannst jede Station direkt öffnen. {due.length} Wiederholungen sind fällig.</p>
  <div className="lw-grid">{route.map((v,i)=><article key={i} className="lw-box">
@@ -65,6 +68,6 @@ export function Lernpfad(){
  {attempts.length===0?<p>Nach deiner ersten Abgabe erscheint hier der Verlauf.</p>:<>
  <p>Die letzten zehn Abgaben auf diesem Gerät. Die Balken im Lernpfad zeigen deinen Übungsstand getrennt von den Prüfungen.</p>
  {attempts.map(v=><details key={v.id}><summary>Variante {v.variant+1} · {v.correct}/27 richtig · {v.grade?'Übungsnote '+v.grade:'Bewertung offen'}</summary>
- {v.groups.map((n,g)=><p key={g}>{groups[g].name} · {n}/3 {n<3&&<a href={link(g)}>Nachüben</a>}</p>)}</details>)}</>}
+ {v.groups.map((n,g)=><p key={g}>{groups[g].name} · {n}/3 {n<3&&<a href={link(g)}>Thema üben</a>}</p>)}</details>)}</>}
  </section></section>
 }

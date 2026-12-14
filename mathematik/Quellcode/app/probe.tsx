@@ -1,5 +1,9 @@
+import {AnswerField} from './rechenhilfe';
+import {followUps,separateAnswers,reasons} from '../lib/nachtraining';
+import {storage,validLog,diagnose} from '../lib/lernwege';
+import {read} from '../lib/lernpfad';
 import {useEffect,useRef,useState} from 'react';
-import {history,historyKey,link} from '../lib/lernpfad';
+import {history,historyKey} from '../lib/lernpfad';
 import {blank,checkSteps,defaultLimits,mockKey,paperTasks,restorePaper,results,validLimits,type Paper} from '../lib/pruefung';
 import {exam2Generated,targetUnit} from '../lib/ka2';
 import './probe.css';
@@ -13,6 +17,7 @@ function load(){
  catch{return {p:blank(),error:true}}
 }
 export function Exam2MockExams({standalone=false}:{standalone?:boolean}){
+ const [log]=useState(()=>read(storage,validLog,[]));
  const [initial]=useState(load),[p,set]=useState(initial.p),[error,warn]=useState(initial.error);
  const [now,tick]=useState(Date.now),[all,expand]=useState(false),[send,confirm]=useState(false);
  const [scale,edit]=useState(p.limits);
@@ -21,6 +26,8 @@ export function Exam2MockExams({standalone=false}:{standalone?:boolean}){
  const active=!!deadline&&!finished,remaining=Math.max(0,Math.ceil((deadline-now)/1000));
  const tasks=paperTasks(variant),total=tasks.length;
  const {rows,correct,maximum,points,grade,open}=results(p);
+ const items=followUps(p,log),pending=items.filter(v=>!v.done);
+ const counts=finished?separateAnswers(p):null;
  const maxWork=(i:number)=>rows[i].max;
  useEffect(()=>{
   if(!finished||!deadline||!standalone)return;
@@ -34,13 +41,13 @@ export function Exam2MockExams({standalone=false}:{standalone?:boolean}){
  },[p]);
  useEffect(()=>{
   if(!active)return;
-  function refresh(){const n=Date.now();tick(n);if(n>=deadline)set(v=>({...v,finished:true}))}
+  function refresh(){const n=Date.now();tick(n);if(n>=deadline)set(v=>({...v,finished:true,submittedAt:v.deadline}))}
   refresh();const id=setInterval(refresh,500);
   document.addEventListener('visibilitychange',refresh);
   return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',refresh)}
  },[active,deadline]);
  function change(patch:Partial<Paper>){
-  set(v=>v.deadline&&!v.finished&&Date.now()>=v.deadline?{...v,finished:true}:{...v,...patch})
+  set(v=>v.deadline&&!v.finished&&Date.now()>=v.deadline?{...v,finished:true,submittedAt:v.deadline}:{...v,...patch})
  }
  function jump(i:number){
   change({cursor:i});expand(false);
@@ -71,6 +78,9 @@ add('p','Antwort:',a)}});if(solution)add('p',limits.map((v,i)=>'Note '+(i+1)+' a
  <button className="lw-primary" onClick={()=>{const n=Date.now();tick(n);change({deadline:n+2700000})}}>Prüfung starten</button></>:<>
  <h3 ref={title} tabIndex={-1}>Variante {variant+1} · {finished?'Auswertung':done+' / '+total+' bearbeitet'}</h3>
  {finished?<div className="lw-film" role="status"><b>{correct} von {total} Ergebnissen richtig</b>
+ <p>{counts?.wrong} falsch · {counts?.missing} unbeantwortet</p>
+ {pending.length>0&&<div className="lw-row"><a href="#nachtraining">Gezielt nachüben · {pending.length} offen</a><a href="#nachuebungsblatt">Übungsblatt erstellen</a></div>}
+ {items.length>0&&!pending.length&&<p>Alle Aufgaben aus deinem Nachtraining sind selbstständig gelöst.</p>}
  <p>{grade?'Gesamtpunktzahl '+points+' / '+maximum+' · Übungsnote '+grade:open+' Rechenwege noch offen. Erst nach der Bewertung aller Rechenwege erscheinen Gesamtpunktzahl und Übungsnote.'}</p>
  {!!open&&<button onClick={()=>jump(rows.findIndex(r=>r.credit===undefined))}>Zum ersten offenen Rechenweg</button>}</div>:
  <><progress aria-label="Bearbeitet" value={done} max={total}/><strong role="timer"> Restzeit {Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')}</strong></>}
@@ -79,8 +89,11 @@ add('p','Antwort:',a)}});if(solution)add('p',limits.map((v,i)=>'Note '+(i+1)+' a
  {tasks.map(({task,group},i)=>!all&&i!==cursor?null:<article key={i} className="lw-line">
  <h3>{i+1}. {group}</h3><p className="mock-question">{task.q}</p>
  <label>Rechenweg<textarea className="squared" rows={5} maxLength={1500} readOnly={finished} value={workAnswers[i]||''} onChange={e=>change({workAnswers:{...workAnswers,[i]:e.target.value}})}/></label>
- <label>Antwort {targetUnit(task.q)&&'in '+targetUnit(task.q)}<input readOnly={finished} maxLength={100} autoComplete="off" value={answers[i]||''} onChange={e=>change({answers:{...answers,[i]:e.target.value}})}/></label>
+ {finished?<label>Deine Antwort<input readOnly value={answers[i]||''}/></label>:
+  <AnswerField label={targetUnit(task.q)?'Antwort in '+targetUnit(task.q):'Antwort'} value={answers[i]||''} group={tasks[i].gi} edit={value=>change({answers:{...answers,[i]:value}})}/>}
  {finished&&<><p><b>{rows[i].ok?'Richtig · 1 Punkt':'0 Punkte'}</b> {rows[i].reason} · Lösung {task.a} {targetUnit(task.q)}</p>
+ {!rows[i].ok&&(!answers[i]?.trim()?<p>Diese Aufgabe blieb leer. Beginne beim nächsten Versuch mit dem ersten Schritt.</p>:!rows[i].reason&&<p>{diagnose(tasks[i].gi,task,answers[i])}</p>)}
+ {items.some(x=>x.row===i)&&<a href={'#nachtraining-'+i}>Aufgabe {i+1} noch einmal rechnen</a>}
  <ol>{task.steps.map((v,j)=><li key={j}>{v}</li>)}</ol>
  <ul>{checkSteps(workAnswers[i]||'').map((v,j)=><li key={j}>{v.line} – {v.status}</li>)}</ul>
  <label>Rechenweg bewerten<select value={workCredit[i]??''} onChange={e=>{const c={...workCredit};if(e.target.value==='')delete c[i];else c[i]=Number(e.target.value);change({workCredit:c})}}>
@@ -88,10 +101,10 @@ add('p','Antwort:',a)}});if(solution)add('p',limits.map((v,i)=>'Note '+(i+1)+' a
  <small>1 Punkt für den passenden Ansatz, 1 weiterer für die richtige Durchführung. Gleichwertige Wege zählen ebenfalls.</small></>}
  </article>)}
  {!all&&<div className="lw-row"><button disabled={cursor===0} onClick={()=>jump(cursor-1)}>Zurück</button><button className="lw-primary" disabled={cursor===total-1} onClick={()=>jump(cursor+1)}>Weiter</button></div>}
- {active?send?<div className="lw-film"><p>{total-done} Antworten fehlen. Nach der Abgabe kannst du keine Eingaben mehr ändern.</p><button onClick={()=>confirm(false)}>Weiterrechnen</button> <button onClick={()=>{change({finished:true});confirm(false);jump(0)}}>Jetzt abgeben</button></div>:<button onClick={()=>confirm(true)}>Arbeit abgeben und auswerten</button>:
+ {active?send?<div className="lw-film"><p>{total-done} Antworten fehlen. Nach der Abgabe kannst du keine Eingaben mehr ändern.</p><button onClick={()=>confirm(false)}>Weiterrechnen</button> <button onClick={()=>{change({finished:true,submittedAt:Math.min(deadline,Date.now())});confirm(false);jump(0)}}>Jetzt abgeben</button></div>:<button onClick={()=>confirm(true)}>Arbeit abgeben und auswerten</button>:
  <><h3>Ergebnisse je Thema</h3>{exam2Generated.map((g,k)=>{
  const subset=rows.slice(k*3,k*3+3),ok=subset.filter(v=>v.ok).length;
- return <p key={g.name}>{g.name} · {ok} / 3 richtig {grade&&' · '+subset.reduce((n,r)=>n+Number(r.ok)+r.credit,0)+' / 9 Punkte'} {ok<3&&<a href={link(k)}>Nachüben</a>}</p>})}
+ return <p key={g.name}>{g.name} · {ok} / 3 richtig {grade&&' · '+subset.reduce((n,r)=>n+Number(r.ok)+r.credit,0)+' / 9 Punkte'} {pending.filter(x=>x.g===k).map(x=><a key={x.row} href={'#nachtraining-'+x.row}>Nr. {x.row+1} · {k===5?x.title+' · ':''}{reasons[x.kind]}</a>)}</p>})}
  <button onClick={()=>{if(window.confirm('Diese Auswertung durch eine neue Prüfung ersetzen?')){set(blank((variant+1)%5,limits));expand(false);confirm(false);window.scrollTo(0,0)}}}>Neue Prüfung auswählen</button></>}
  </>}
  </section>

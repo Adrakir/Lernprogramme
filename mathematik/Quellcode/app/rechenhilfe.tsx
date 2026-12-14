@@ -20,7 +20,7 @@ export function ReadTask({q}:{q:string}){
  }
  return <><button type="button" onClick={play}>{on?'Vorlesen stoppen':'Vorlesen'}</button>{error&&<small>Auf diesem Gerät ist die Sprachausgabe gerade nicht verfügbar.</small>}</>
 }
-export function Workbook({note,write,help}:{note:string,write:(v:string)=>void,help:()=>void}){
+export function Workbook({note,write,help,expanded=false}:{expanded?:boolean;note:string,write:(v:string)=>void,help:()=>void}){
  const ref=useRef<HTMLTextAreaElement>(null),[checked,show]=useState(false);
  function change(v:string){show(false);write(v.slice(0,600))}
  function insert(s:string){
@@ -29,7 +29,7 @@ export function Workbook({note,write,help}:{note:string,write:(v:string)=>void,h
   change(note.slice(0,a)+s+note.slice(b));
   requestAnimationFrame(()=>{el.focus();el.setSelectionRange(a+s.length,a+s.length)})
  }
- return <details><summary>Rechenweg auf Kästchen</summary>
+ return <details open={expanded||undefined}><summary>Rechenweg auf Kästchen</summary>
  <label>Schreibe die Schritte untereinander.<textarea ref={ref} className="squared" maxLength={600} rows={5} value={note} onChange={e=>change(e.target.value)}/></label>
  <div className="math-keys">{['+','−','·',':','(',')','[',']','=',',','↵'].map(c=><button type="button" key={c} onClick={()=>insert(c==='↵'?'\n':c)}>{c}</button>)}</div>
  <small>Pro Zeile eine Gleichung, z. B. 12 + 4 = 16. Geprüft wird die Rechnung. Erkläre selbst, warum sie zur Aufgabe passt.</small>
@@ -56,4 +56,20 @@ export function Model({t,g,i,fill,help}:{t:Exam2Task,g:number,i:number,fill:(s:s
  <p aria-live="polite">{/^\d+(,\d+)?$/.test(left)?left+' · '+[1000,10,100,1000,1000,60,60,100][+right]+' = '+(Number(left.replace(',','.'))*[1000,10,100,1000,1000,60,60,100][+right]).toLocaleString('de-DE',{maximumFractionDigits:9})+' '+['m','dm','cm','g','mg','min','s','ct'][+right]:'Gib eine Zahl mit oder ohne Komma ein.'}</p>
  </details>
  return null
+}
+
+export function AnswerField({label,value,edit,group}:{label:string;value:string;edit:(v:string)=>void;group:number}){
+ const ref=useRef<HTMLInputElement>(null);
+ function insert(symbol:string){
+  const field=ref.current;if(!field)return;
+  if(group===6){edit(symbol);return}
+  const a=field.selectionStart??value.length,b=field.selectionEnd??value.length;
+  const next=value.slice(0,a)+symbol+value.slice(b);
+  if(next.length>100)return;
+  edit(next);requestAnimationFrame(()=>{field.focus();field.setSelectionRange(a+1,a+1)})
+ }
+ return <>
+ <label>{label}<input ref={ref} inputMode={group===3||group===6?'text':'decimal'} maxLength={100} autoComplete="off" value={value} onChange={e=>edit(e.target.value)}/></label>
+ {(group===3||group===6)&&<div className="exam-symbols">{(group===6?['<','=','>']:['(',')','+','·',':']).map(s=><button type="button" key={s} onClick={()=>insert(s)}>{s}</button>)}</div>}
+ </>
 }
