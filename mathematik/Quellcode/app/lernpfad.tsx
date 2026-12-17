@@ -30,7 +30,7 @@ export function Einstieg(){
 }
 
 export function Lernpfad(){
- useEffect(()=>window.scrollTo(0,0),[]);
+ useEffect(()=>{window.scrollTo(0,0)},[]);
  const log=read(storage,validLog,[]),mountains=read(mountainKey,isHistory,fresh()),day=read(practiceKey,validBook,emptyBook()),scores=checkLog();
  const due=reviewQueue(log,Date.now()),attempts=history();
  let exam='Prüfung auswählen';

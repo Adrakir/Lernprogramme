@@ -32,7 +32,7 @@ export function Workbook({note,write,help,expanded=false}:{expanded?:boolean;not
  return <details open={expanded||undefined}><summary>Rechenweg auf Kästchen</summary>
  <label>Schreibe die Schritte untereinander.<textarea ref={ref} className="squared" maxLength={600} rows={5} value={note} onChange={e=>change(e.target.value)}/></label>
  <div className="math-keys">{['+','−','·',':','(',')','[',']','=',',','↵'].map(c=><button type="button" key={c} onClick={()=>insert(c==='↵'?'\n':c)}>{c}</button>)}</div>
- <small>Pro Zeile eine Gleichung, z. B. 12 + 4 = 16. Geprüft wird die Rechnung. Erkläre selbst, warum sie zur Aufgabe passt.</small>
+ <small>Pro Zeile eine Gleichung, z. B. 12 + 4 = 16. Geprüft wird die Rechnung mit oder ohne Einheiten. Erkläre selbst, warum sie zur Aufgabe passt.</small>
  <button type="button" disabled={!note.trim()} onClick={()=>{help();show(true)}}>Schritte prüfen (Hilfe)</button>
  {checked&&<ul aria-live="polite">{checkSteps(note).map((s,i)=><li key={i}>{s.line} · {s.status}</li>)}</ul>}
  </details>
@@ -70,6 +70,6 @@ export function AnswerField({label,value,edit,group}:{label:string;value:string;
  }
  return <>
  <label>{label}<input ref={ref} inputMode={group===3||group===6?'text':'decimal'} maxLength={100} autoComplete="off" value={value} onChange={e=>edit(e.target.value)}/></label>
- {(group===3||group===6)&&<div className="exam-symbols">{(group===6?['<','=','>']:['(',')','+','·',':']).map(s=><button type="button" key={s} onClick={()=>insert(s)}>{s}</button>)}</div>}
+ {(group===3||group===6)&&<div className="exam-symbols">{(group===6?['<','=','>']:['(',')','+','−','·',':']).map(s=><button type="button" key={s} onClick={()=>insert(s)}>{s}</button>)}</div>}
  </>
 }

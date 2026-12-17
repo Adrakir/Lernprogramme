@@ -1,3 +1,4 @@
+import {splitUnit} from './einheiten.ts';
 import {checkAnswer,readNumber} from './ka2.ts';
 
 export const mixKey='mathe-kompass-ka2-groessenmix-v1';
@@ -69,9 +70,8 @@ export function measureTask(index:number,set:number):Measure{
 }
 
 export function assess(task:Measure,answer:string){
- const raw=answer.trim(),given=raw.match(/[a-zäöüß]+$/i)?.[0];
- if(given&&given!==task.unit)return {ok:false,text:'Achte auf die gesuchte Einheit '+task.unit+'.'};
- const value=given?raw.slice(0,-given.length).trim():raw;
+ const {value,wrong}=splitUnit(answer,task.unit);
+ if(wrong)return {ok:false,text:'Achte auf die gesuchte Einheit '+task.unit+'.'};
  if(checkAnswer(value,task.result))return {ok:true,text:'Richtig! '+task.result+' '+task.unit};
  const n=readNumber(value);
  if(n===null)return {ok:false,text:'Schreibe eine Zahl, zum Beispiel 2,5. Nutze das Komma für Dezimalzahlen.'};

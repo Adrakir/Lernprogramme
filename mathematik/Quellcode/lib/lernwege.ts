@@ -1,7 +1,8 @@
-import {readNumber,exam2Generated,type Exam2Task} from './ka2.ts';
+import {catalogue} from './aufgabenpool.ts';
+import {readNumber,type Exam2Task} from './ka2.ts';
 
 export const storage='mathe-kompass-lernwege-v1';
-export const groups=exam2Generated;
+export const groups=catalogue;
 export type Example={
   term:string; lines:string[][]; alternative:string; compare:string; reason:string;
   check:[string,string,string]; parent:string; base:number; kc:string;
@@ -84,13 +85,13 @@ export function diagnose(g:number,t:Exam2Task,input:string){
  if(g===6)return ['>','<','='].includes(input.trim())?'Prüfe die Einheit auf beiden Seiten. Die Spitze zeigt zur kleineren Größe. Bei gleichem Wert wählst du =.':'Antworte nur mit <, > oder =.';
  if(value===null||right===null)return 'Gib nur die Zahl ein. Trenne Nachkommastellen mit einem Komma, zum Beispiel 2,50.';
  const n=(t.q.match(/\d+/g)||[]).map(Number);
- if(g===1&&t.q.includes('+')&&value===(n[0]+n[1])*n[2]-(n[3]||0))return 'Das ergibt sich, wenn du zuerst addierst. Markiere das Malzeichen und berechne zunächst nur das Produkt.';
- if(g===0&&t.q.includes('−')&&value===n[0]-(n[1]+n[2])-n[3])return 'Du hast offenbar eine ganze Summe abgezogen. Ohne Klammer wird zuerst nur die zweite Zahl abgezogen.';
+ if(g===1&&/^\d+ \+/.test(t.q)&&value===(n[0]+n[1])*n[2]-(n[3]||0))return 'Das ergibt sich, wenn du zuerst addierst. Markiere das Malzeichen und berechne zunächst nur das Produkt.';
+ if(g===0&&/^\d+ −/.test(t.q)&&value===n[0]-(n[1]+n[2])-n[3])return 'Du hast offenbar eine ganze Summe abgezogen. Ohne Klammer wird zuerst nur die zweite Zahl abgezogen.';
  if(g===2&&t.q.includes('− [')&&value===n[0]-n[1]-(n[2]+n[3]))return 'Das Minus vor der eckigen Klammer gilt für die ganze Differenz. Ersetze die Klammer durch eine einzige Zahl.';
  if(g===4&&t.tree&&t.tree.slice(6,8).includes(String(value)))return 'Das ist ein Astwert. Verbinde beide Astwerte mit dem Rechenzeichen unten im Baum.';
- if(g===5&&t.q.includes(' h')&&value===n[0]*100+(n[1]||0))return 'Du hast mit 100 gerechnet. Eine Stunde hat 60 Minuten. Addiere die übrigen Minuten erst danach.';
+ if(g===5&&/^\d+ h/.test(t.q)&&t.q.endsWith('? min')&&value===n[0]*100+(n[1]||0))return 'Du hast mit 100 gerechnet. Eine Stunde hat 60 Minuten. Addiere die übrigen Minuten erst danach.';
  if(g===7&&value===right+1&&/größt/i.test(t.q))return 'Dieser Wert rundet schon zur nächsten Einheit auf. Gehe einen einzigen Schritt zurück.';
- if(g===8&&t.q.includes('Eintritt')&&value===right*4)return 'Du hast die Ersparnis für alle vier Kinder. Wie viel entfällt auf ein Kind?';
+ if(g===8&&t.q.includes('Eintritt')&&value===right*(t.q.startsWith('Vier')?4:n[0]))return 'Du hast die Ersparnis für alle '+(t.q.startsWith('Vier')?'vier':n[0])+' Kinder. Wie viel entfällt auf ein Kind?';
  if(g===8&&t.q.includes('Runden')&&value===right*1000)return 'Das ist die Strecke in Metern. Gefragt sind Kilometer.';
  if(g===5&&[10,100,1000,10000].some(f=>value*f===right||right*f===value))return 'Prüfe die Anzahl der Stellen. Schreibe erst auf, wie viel eine ganze Ausgangseinheit in der Zieleinheit ist.';
  if(t.steps.slice(0,-1).some(s=>s.includes('=')&&readNumber(s.split('=').pop()!.trim().split(' ')[0])===value))return 'Du hast ein Zwischenergebnis gefunden. Welche Rechnung fehlt noch? '+t.hint;

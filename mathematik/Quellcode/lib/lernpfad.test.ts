@@ -9,7 +9,8 @@ test('Einstieg deckt alle Ziele und vier Größen ab',()=>{
  for(const [i,t] of intro.entries())assert.ok(routes.includes(link(t[2],i-5).slice(1)));
  for(let j=0;j<4;j++){
   const indices=pool(5,j);
-  assert.equal(indices.length,5);
+  assert.equal(indices.length,105);
+  assert.deepEqual(indices.slice(0,5),[j,4+j,8+j,12+j,16+j]);
   assert.equal(recommend([],5,j),j);
   for(const i of indices)assert.match(groups[5].tasks[i].q,[/km/,/ g|kg/,/ h/,/€/][j])
  }

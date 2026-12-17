@@ -120,7 +120,7 @@ function Practice({g,i,demo,assist,log,record,start,board,method=false,followUp=
   if(ok)markHelp(t,false);else{used(true);if(stats.rows.at(-1)?.ok===false)offer(true)}
  }
  return <div className="lw-box lw-practice">
-  <div className="lw-row lw-caption"><b>{g===5?unitNames[i%4]:groups[g].name} {!followUp&&<span>· {g===5?(Math.floor(i/4)+1)+'/5':(i+1)+'/20'}</span>}</b><span>{assist?'Fördermodus':stats.streak>=2?'Selbstständig':'Üben'}</span></div>
+  <div className="lw-row lw-caption"><b>{g===5?unitNames[i%4]:groups[g].name} {!followUp&&<span>· {g===5?(Math.floor(i/4)+1)+'/'+pool(5,i%4).length:(i+1)+'/'+groups[g].tasks.length}</span>}</b><span>{assist?'Fördermodus':stats.streak>=2?'Selbstständig':'Üben'}</span></div>
   <TaskText text={t.q} g={g}/>
   {!board&&<form onSubmit={e=>{e.preventDefault();submit()}}>
    <label>{g===3?'Term mit Klammern':g===6?'Vergleichszeichen':targetUnit(t.q)?'Antwort in '+targetUnit(t.q)+' (Einheit optional)':'Deine Antwort'}
@@ -147,6 +147,7 @@ function Practice({g,i,demo,assist,log,record,start,board,method=false,followUp=
 function answerUnit(q:string){
  const unit=q.match(/=\s*\?\s*(\S+)$/)?.[1]??q.match(/in ganzen (cm|g)\?$/)?.[1];
  if(unit)return ' '+unit;
+ if(q.includes('in Bewegung?'))return ' min';
  if(q.includes('Runden'))return ' km';
  if(q.includes('Eintrittskarten'))return ' € pro Kind';
  if(q.includes('Beutel'))return ' Beutel';
@@ -174,7 +175,7 @@ function Teaching({initial,start}:{initial:number;start:Start}){
   <label>Aufgaben <select value={count} onChange={e=>size(+e.target.value)}>{[2,4,6,8,9,12].map(n=><option key={n}>{n}</option>)}</select></label>
   <label><input type="checkbox" checked={mixed} onChange={()=>mix(!mixed)}/> Themen mischen</label>
   <label>Punkte je Aufgabe <select value={points} onChange={e=>score(+e.target.value)}>{[1,2,3,4].map(n=><option key={n}>{n}</option>)}</select></label>
-  <button onClick={()=>shift((offset+(mixed?2:count))%20)}>Andere Aufgaben</button>
+  <button onClick={()=>shift(offset+(mixed?2:count))}>Andere Aufgaben</button>
   <label><input type="checkbox" checked={solutions} onChange={()=>show(!solutions)}/> Lösungsseite</label>
   <button className="lw-primary" onClick={()=>window.print()}>Drucken / PDF</button></div>
  </section>
@@ -261,14 +262,14 @@ export function Lernstudio({route='lernstudio'}:{route?:string}){
      return <article className="lw-box lw-topic" aria-labelledby={"lw-group-"+g} key={g}>
      <span aria-hidden="true" className="lw-kicker"><span>{String(g+1).padStart(2,'0')}</span> <span>{['+ −','· :','( )','[ ]','⑂','↔','< >','≈','?'][g]}</span></span>
      <h3 id={"lw-group-"+g}>{group.name}</h3>
-     {!board&&<><progress max="20" value={s.independent} aria-label={group.name+' selbstständig'}/><small>{s.independent} von 20 selbstständig{old[g]?' · '+old[g]+' zuletzt richtig im Prüfungstraining':''}</small></>}
+     {!board&&<><progress max={group.tasks.length} value={s.independent} aria-label={group.name+' selbstständig'}/><small>{s.independent} von {group.tasks.length} selbstständig{old[g]?' · '+old[g]+' zuletzt richtig im Prüfungstraining':''}</small></>}
      <div className="lw-row lw-choices"><button aria-describedby={"lw-group-"+g} className="lw-primary" onClick={()=>start(g,idx,true)}>Beispiel</button><button aria-describedby={"lw-group-"+g} onClick={()=>start(g,idx,false,!board&&s.weak)}>Üben</button></div>
      </article>})}</div>
     <div className="lw-row"><a href="#preparation">Zum bisherigen Prüfungstraining und zu den Modellen</a><a href="#home">Startseite</a></div>
   </>}
   {page==='Übung'&&<>
    {guided&&route==='mix'&&round>=9?<div className="lw-box"><h2>Runde geschafft</h2><p>{wins} von 9 Aufgaben selbstständig gelöst.</p><a href="#fehler-ka2">Fehlerheft öffnen</a> · <a href="#ka2">Zurück zum Lernpfad</a></div>:<>
-   {guided&&<p>{unit>=0?unitNames[unit]+' · '+(Math.floor(task.i/4)+1)+'/5':route==='mix'?'Themenmix · '+(round+1)+'/9':goals[task.g]}</p>}
+   {guided&&<p>{unit>=0?unitNames[unit]+' · '+(Math.floor(task.i/4)+1)+'/'+pool(5,unit).length:route==='mix'?'Themenmix · '+(round+1)+'/9':goals[task.g]}</p>}
    <Practice key={task.seq} {...task} log={log} record={save} start={follow} board={board}/>
    {guided&&<a href="#ka2">← Zurück zum Lernpfad</a>}</>}
   </>}

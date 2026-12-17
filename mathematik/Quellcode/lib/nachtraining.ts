@@ -12,7 +12,7 @@ export const reasons={wrong:'Ergebnis prüfen',missing:'Noch unbeantwortet',meth
 export type FollowUp={g:number,i:number,row:number,kind:keyof typeof reasons,title:string,done:boolean,helped:boolean};
 export function followUps(p:Paper|null,log:Entry[]):FollowUp[]{
  if(!p?.finished||!p.deadline)return [];
- const {rows}=results(p),tasks=paperTasks(p.variant),start=p.submittedAt??p.deadline;
+ const {rows}=results(p),tasks=paperTasks(p.variant,p.edition),start=p.submittedAt??p.deadline;
  const reports=groups.map((_,g)=>summary(log,g));
  const items:FollowUp[]=[];
  rows.forEach((v,row)=>{
@@ -32,10 +32,10 @@ export function related(g:number,i:number,avoid:number[]){
   switch(g){
    case 0:case 3:return q.includes(':');
    case 4:return !!tasks[j].tree;
-   case 5:return j%4;
+   case 5:return j<20?'alt'+j%4:(j-20)%16;
    case 6:return q.match(/kg|min|€|cm/)?.[0];
    case 7:return (/größ/i.test(q)?'max':'min')+(/kg/.test(q)?'g':'cm');
-   case 8:return q.match(/Runden|Eintrittskarten|Turm|Leiste|Teebeutel/)?.[0];
+   case 8:return q.match(/Runden|Eintrittskarten|Turm|Leiste|Teebeutel|Wanderung/)?.[0];
    default:return g
   }
  }

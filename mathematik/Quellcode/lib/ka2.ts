@@ -1,3 +1,4 @@
+import {numberDE,splitUnit} from './einheiten.ts';
 export type Exam2Task={q:string,a:string,steps:string[],hint:string,tree?:string[]};
 export const exam2Groups:{name:string,tasks:Exam2Task[]}[]=[
 {name:'Von links nach rechts',tasks:[{q:'35 − 8 + 19 − 6',a:'40',steps:['35 − 8 = 27','27 + 19 = 46','46 − 6 = 40'],hint:'Addition und Subtraktion sind gleichrangig.'},{q:'96 : 4 · 3 : 6',a:'12',steps:['96 : 4 = 24','24 · 3 = 72','72 : 6 = 12'],hint:'Multiplikation und Division sind gleichrangig.'}]},
@@ -27,12 +28,7 @@ export const exam2Generated=exam2Groups.map((g,k)=>({...g,tasks:[...g.tasks,...A
 })]}));
 
 // A decimal comma and a thousands separator have different meanings in German.
-export function readNumber(raw:string):number|null {
-  const s=raw.trim();
-  if(!/^(?:\d+|\d{1,3}(?:[.\u00a0\u202f ]\d{3})+)(?:,\d{1,6})?$/.test(s)) return null;
-  const n=Number(s.replace(/[.\s]/g,'').replace(',','.'));
-  return Number.isFinite(n)&&n<=Number.MAX_SAFE_INTEGER?n:null;
-}
+export const readNumber=numberDE;
 export function checkAnswer(input:string, expected:string) {
   const target=readNumber(expected);
   if(target!==null) return readNumber(input)===target;
@@ -43,16 +39,11 @@ export function checkAnswer(input:string, expected:string) {
 // Einheiten gelten nur am Ende einer Zahl und nur in der geforderten Größe.
 export function targetUnit(q:string){
  return q.match(/=\s*\?\s*(\S+)$/)?.[1]??q.match(/in ganzen (cm|g)\?$/)?.[1]??
- (q.includes('Runden')?'km':q.includes('Eintrittskarten')?'€':q.includes('Beutel')?'Beutel':q.includes('Leiste')?'Stücke':'')
+ (q.includes('in Bewegung?')?'min':q.includes('Runden')?'km':q.includes('Eintrittskarten')?'€':q.includes('Beutel')?'Beutel':q.includes('Leiste')?'Stücke':'')
 }
 export function evaluateTask(t:Exam2Task,input:string){
- const unit=targetUnit(t.q),raw=input.trim(),match=unit&&raw.match(/^(.+?\d|[\d])\s*([a-zäöüß€]+(?: pro Kind)?)$/i);
- let value=raw;
- if(match){
-  const given=match[2].replace(/^(Euro|€)( pro Kind)?$/i,'€').replace(/^Cent$/i,'ct').replace(/^Stück(e)?$/i,'Stücke');
-  if(given.toLowerCase()!==unit.toLowerCase())return {ok:false,reason:'Prüfe die Einheit. Gesucht ist die Angabe in '+unit+'.'};
-  value=match[1].trim()
- }
+ const unit=targetUnit(t.q),{value,wrong}=splitUnit(input,unit);
+ if(wrong)return {ok:false,reason:'Prüfe die Einheit. Gesucht ist die Angabe in '+unit+'.'};
  return {ok:checkAnswer(value,t.a),reason:''};
 }
 

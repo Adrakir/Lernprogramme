@@ -368,4 +368,25 @@ with sync_playwright() as pw:
         print(engine,profile,'Größenmix bestanden')
         assert not errors,errors
         page.close()
+    # Newer Chromium can return a Promise. React must never register it as cleanup.
+    page=browser.new_page(viewport=dict(width=360,height=650),reduced_motion='reduce')
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.add_init_script("""const originalScroll=window.scrollTo.bind(window);
+        window.scrollTo=(...args)=>{originalScroll(...args);return Promise.resolve()}""")
+    page.goto(url.split('#')[0]+'#ka2')
+    for route,selector in [('lernstudio','.lw-studio .lw-topic'),('groessenmix','.gm .gm-map'),('einstieg','.path form'),('probe-ka2','.mock'),('fehler-ka2','.lw-studio .lw-head')]:
+        page.locator('.path a[href="#'+route+'"]').first.click()
+        expect(page.locator(selector).first).to_be_visible()
+        assert not errors,errors
+        page.locator('main a[href="#ka2"]').first.click()
+        expect(page.locator('.path header')).to_be_visible()
+        assert not errors,errors
+    page.goto(url.split('#')[0]+'#nachtraining')
+    expect(page.locator('.retry')).to_be_visible()
+    page.locator('.retry a[href="#ka2"]').click()
+    expect(page.locator('.path header')).to_be_visible()
+    assert not errors,errors
+    print(engine,'Rückkehr zum Lernpfad mit asynchronem Scrollen bestanden')
+    page.close()
     browser.close()

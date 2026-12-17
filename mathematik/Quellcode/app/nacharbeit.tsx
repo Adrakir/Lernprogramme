@@ -45,7 +45,7 @@ export function Nacharbeit({route,log,render}:Props){
  const [seq,reset]=useState(0);
  const current=all.find(x=>x.row===row)??pending[0];
  const printing=route==='nachuebungsblatt';
- useEffect(()=>window.scrollTo(0,0),[seq]);
+ useEffect(()=>{window.scrollTo(0,0)},[seq]);
  function go(n:number){select(n);reset(seq+1)}
  function next(){
   const index=all.findIndex(v=>v.row===current?.row);
