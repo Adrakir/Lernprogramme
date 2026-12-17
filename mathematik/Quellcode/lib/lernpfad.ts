@@ -2,7 +2,7 @@ import {groups,summary,type Entry} from './lernwege.ts';
 import {type Exam2Task} from './ka2.ts';
 export const unitNames=['Längen','Gewicht','Zeit','Geld'];
 export const unitRules=['1 km = 1.000 m · 1 m = 10 dm = 100 cm','1 kg = 1.000 g · 1 g = 1.000 mg','1 h = 60 min · 1 min = 60 s','1 € = 100 ct'];
-export const routes=['ka2','groessenmix','nachtraining','nachuebungsblatt',...Array.from({length:27},(_,j)=>'nachtraining-'+j),'einstieg','mix','fehler-ka2','unterricht-ka2',...groups.map((_,g)=>'ka2-'+g),...unitNames.map((_,j)=>'einheit-'+j)];
+export const routes=['ka2','heute-ka2','wiederholen-ka2','groessenmix','nachtraining','nachuebungsblatt',...Array.from({length:27},(_,j)=>'nachtraining-'+j),'einstieg','mix','fehler-ka2','unterricht-ka2',...groups.map((_,g)=>'ka2-'+g),...unitNames.map((_,j)=>'einheit-'+j)];
 export const goals=['Gleichrangige Rechnungen der Reihe nach lösen','Die Punktrechnung zuerst erkennen','Von innen nach außen rechnen','Den letzten Rechenschritt bestimmen','Beide Äste verbinden','In die Zieleinheit umrechnen','Beide Größen in derselben Einheit vergleichen','Kleinsten und größten Wert finden','Angaben auswählen, rechnen und überprüfen'];
 export const checkKey='mathe-kompass-ka2-einstieg-v1',historyKey='mathe-kompass-ka2-verlauf-v1';
 export type Attempt={id:number,variant:number,correct:number,grade:number|null,groups:number[]};
@@ -38,15 +38,16 @@ export function recommend(log:Entry[],g:number,unit=-1){
  const s=summary(log,g),indices=pool(g,unit);
  return indices.find(i=>s.latest.get(i)?.ok===false)??indices.find(i=>!s.latest.has(i))??indices.find(i=>s.latest.get(i)?.help)??indices[0]
 }
-function complexity(t:Exam2Task){
+export function complexity(t:Exam2Task){
  return t.steps.length*3+(t.q.match(/[([·:]/g)||[]).length*2+(t.q.match(/\d+(?:,\d+)?/g)||[]).reduce((n,v)=>n+(v.includes(',')?4:Math.min(3,v.length)),0)+(t.q.length>90?4:0)
 }
 export function worksheet(g:number,level:number,count:number,offset:number,mixed:boolean){
  return Array.from({length:count},(_,j)=>{
   const k=mixed?(g+j)%groups.length:g;
   const ranked=[...groups[k].tasks].sort((a,b)=>complexity(a)-complexity(b));
-  const index=(offset+(mixed?Math.floor(j/groups.length):j))%ranked.length;
-  return ranked[(index+[0,0,6,12][level])%ranked.length]
+  const start=Math.floor(ranked.length*(level-1)/3),end=Math.floor(ranked.length*level/3);
+  const index=(offset+(mixed?Math.floor(j/groups.length):j))%(end-start);
+  return ranked[start+index]
  })
 }
 

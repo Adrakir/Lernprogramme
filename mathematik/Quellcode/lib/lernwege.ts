@@ -85,7 +85,7 @@ export function diagnose(g:number,t:Exam2Task,input:string){
  if(g===6)return ['>','<','='].includes(input.trim())?'Prüfe die Einheit auf beiden Seiten. Die Spitze zeigt zur kleineren Größe. Bei gleichem Wert wählst du =.':'Antworte nur mit <, > oder =.';
  if(value===null||right===null)return 'Gib nur die Zahl ein. Trenne Nachkommastellen mit einem Komma, zum Beispiel 2,50.';
  const n=(t.q.match(/\d+/g)||[]).map(Number);
- if(g===1&&/^\d+ \+/.test(t.q)&&value===(n[0]+n[1])*n[2]-(n[3]||0))return 'Das ergibt sich, wenn du zuerst addierst. Markiere das Malzeichen und berechne zunächst nur das Produkt.';
+ if(g===1&&/^\d+ \+ \d+ ·/.test(t.q)&&value===(n[0]+n[1])*n[2]+(/ − \d+$/.test(t.q)?-1:1)*(n[3]||0))return 'Das ergibt sich, wenn du zuerst addierst. Markiere das Malzeichen und berechne zunächst nur das Produkt.';
  if(g===0&&/^\d+ −/.test(t.q)&&value===n[0]-(n[1]+n[2])-n[3])return 'Du hast offenbar eine ganze Summe abgezogen. Ohne Klammer wird zuerst nur die zweite Zahl abgezogen.';
  if(g===2&&t.q.includes('− [')&&value===n[0]-n[1]-(n[2]+n[3]))return 'Das Minus vor der eckigen Klammer gilt für die ganze Differenz. Ersetze die Klammer durch eine einzige Zahl.';
  if(g===4&&t.tree&&t.tree.slice(6,8).includes(String(value)))return 'Das ist ein Astwert. Verbinde beide Astwerte mit dem Rechenzeichen unten im Baum.';

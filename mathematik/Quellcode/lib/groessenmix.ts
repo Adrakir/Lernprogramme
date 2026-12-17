@@ -80,14 +80,37 @@ export function assess(task:Measure,answer:string){
 }
 
 // 0 untouched, 1 help or incorrect, 2 solved with help, 3 independent
-export type MixState={set:number;cursor:number;marks:number[];drafts:string[]};
+type Round={set:number;cursor:number;marks:number[];drafts:string[];times?:number[]};
+export type Archive=Round & {date:number};
+export type MixState=Round & {archive?:Archive[]};
 export function newMix(set=0):MixState{
  return {set,cursor:0,marks:Array(12).fill(0),drafts:Array(12).fill('')};
 }
-export function validMix(v:unknown):v is MixState{
+function validRound(v:unknown):v is Round{
  if(!v||typeof v!=='object')return false;
  const s=v as MixState;
- return Number.isInteger(s.set)&&s.set>=0&&s.set<variants&&Number.isInteger(s.cursor)&&s.cursor>=0&&s.cursor<=12&&
+ return (s.times===undefined||Array.isArray(s.times)&&s.times.length===12&&s.times.every(n=>Number.isSafeInteger(n)&&n>=0&&n<8.64e15))&&Number.isInteger(s.set)&&s.set>=0&&s.set<variants&&Number.isInteger(s.cursor)&&s.cursor>=0&&s.cursor<=12&&
   Array.isArray(s.marks)&&s.marks.length===12&&s.marks.every(x=>Number.isInteger(x)&&x>=0&&x<=3)&&
   Array.isArray(s.drafts)&&s.drafts.length===12&&s.drafts.every(x=>typeof x==='string'&&x.length<=40);
+}
+
+export function validMix(v:unknown):v is MixState{
+ if(!validRound(v))return false;
+ const a=(v as MixState).archive;
+ return a===undefined||Array.isArray(a)&&a.length<=10&&a.every(r=>validRound(r)&&Number.isSafeInteger(r.date)&&r.date>0&&r.date<8.64e15)
+}
+export function archiveRound(current:MixState,date:number){
+ const {archive=[],...snapshot}=current;
+ const keep=current.marks.some(Boolean)||current.drafts.some(Boolean);
+ return {...newMix((current.set+1)%variants),archive:keep?[{...snapshot,date},...archive].slice(0,10):archive}
+}
+export function mixCounts(s:MixState,now=new Date()){
+ const recent=new Set<string>(),byTopic=topics.map(()=>({own:0,help:0,open:0}));
+ for(const row of [s,...s.archive??[]]){
+  row.marks.forEach((m,j)=>{
+   if(m===3&&row.times?.[j]&&new Date(row.times[j]).toDateString()===now.toDateString())recent.add(row.set+'-'+j);
+   if(row===s)byTopic[j%3][m===3?'own':m===2?'help':'open']++
+  })
+ }
+ return {today:recent.size,byTopic,done:s.marks.filter(m=>m>=2).length,first:s.marks.findIndex(m=>m===1)}
 }

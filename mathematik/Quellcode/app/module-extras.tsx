@@ -1,3 +1,5 @@
+import {mockKey,restorePaper} from '../lib/pruefung';
+import {mixKey,validMix} from '../lib/groessenmix';
 import {validBook,practiceKey} from '../lib/alltag';
 import {mountainKey,isHistory} from '../lib/berge';
 import {storage,validLog} from '../lib/lernwege';
@@ -191,6 +193,8 @@ export function pruefeSicherung(x: unknown): Sicherung | null {
     if (!k.startsWith(PREFIX) || typeof v !== 'string' || k.length > 120) return null;
     if(k===practiceKey){try{if(!validBook(JSON.parse(v)))return null;}catch{return null;}}
     if(k===mountainKey){try{if(!isHistory(JSON.parse(v)))return null;}catch{return null;}}
+    if(k===mockKey){try{restorePaper(v)}catch{return null;}}
+    if(k===mixKey){try{if(!validMix(JSON.parse(v)))return null;}catch{return null;}}
     if(k===storage){try{if(!validLog(JSON.parse(v)))return null;}catch{return null;}}
     daten[k] = v;
   }
@@ -201,6 +205,7 @@ export function LernstandSicherung() {
   const [meldung, setMeldung] = useState('');
   const [geladen, setGeladen] = useState<Sicherung | null>(null);
   function sichern() {
+    try{
     const daten: Record<string, string> = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(PREFIX)) daten[k] = localStorage.getItem(k) ?? ''; }
     const s: Sicherung = {app: 'MatheKompass', version: 1, datum: new Date().toISOString(), daten};
@@ -208,6 +213,7 @@ export function LernstandSicherung() {
     const a = document.createElement('a'); a.href = url; a.download = `MatheKompass-Lernstand-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setMeldung(`Gesichert: ${Object.keys(daten).length} Speicherbereiche. Bewahre die Datei gut auf.`);
+    }catch{setMeldung('Die Sicherung war nicht möglich. Prüfe, ob dein Browser den Zugriff auf den Speicher und Downloads erlaubt.')}
   }
   function laden(f: File | undefined) {
     if (!f) return;

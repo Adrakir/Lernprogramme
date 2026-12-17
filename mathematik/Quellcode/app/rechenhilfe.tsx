@@ -1,9 +1,10 @@
+import {Zeitmodell} from './zeitmodell';
 import {useEffect,useRef,useState} from 'react';
 import {checkSteps} from '../lib/pruefung';
 import {checkAnswer,type Exam2Task} from '../lib/ka2';
 import {unitRules} from '../lib/lernpfad';
 
-export function ReadTask({q}:{q:string}){
+export function ReadTask({q,label='Vorlesen'}:{q:string;label?:string}){
  const [on,set]=useState(false),[error,warn]=useState(false);
  const ref=useRef<SpeechSynthesisUtterance|null>(null);
  useEffect(()=>()=>{if(ref.current)window.speechSynthesis?.cancel()},[]);
@@ -18,7 +19,7 @@ export function ReadTask({q}:{q:string}){
   voice.onerror=e=>{if(voice===ref.current){set(false);warn(!['canceled','interrupted'].includes(e.error))}};
   set(true);window.speechSynthesis.speak(voice)
  }
- return <><button type="button" onClick={play}>{on?'Vorlesen stoppen':'Vorlesen'}</button>{error&&<small>Auf diesem Gerät ist die Sprachausgabe gerade nicht verfügbar.</small>}</>
+ return <><button type="button" onClick={play}>{on?'Vorlesen stoppen':label}</button>{error&&<small>Auf diesem Gerät ist die Sprachausgabe gerade nicht verfügbar.</small>}</>
 }
 export function Workbook({note,write,help,expanded=false}:{expanded?:boolean;note:string,write:(v:string)=>void,help:()=>void}){
  const ref=useRef<HTMLTextAreaElement>(null),[checked,show]=useState(false);
@@ -51,6 +52,7 @@ export function Model({t,g,i,fill,help}:{t:Exam2Task,g:number,i:number,fill:(s:s
  <button type="button" disabled={!left||!right} onClick={()=>{help();C(true)}}>Äste prüfen (Hilfe)</button>
  {check&&<p aria-live="polite">{!checkAnswer(left,v[6])?'Prüfe den linken Ast.':!checkAnswer(right,v[7])?'Prüfe den rechten Ast.':'Beide stimmen. Rechne jetzt '+left+' '+v[8]+' und trage das Ergebnis oben ein.'}</p>}</details>;
  if(g===5)return <details onToggle={e=>{if(e.currentTarget.open)help()}}><summary>Einheiten ausprobieren (Hilfe)</summary>
+ {i%4===2&&<Zeitmodell/>}
  <p>{unitRules[i%4]}</p><label>Umrechnung wählen<select value={right||'0'} onChange={e=>R(e.target.value)}>{['km → m','m → dm','m → cm','kg → g','g → mg','h → min','min → s','€ → ct'].map((x,k)=><option key={x} value={k}>{x}</option>)}</select></label>
  <label>Ausgangswert<input inputMode="decimal" maxLength={10} value={left} onChange={e=>L(e.target.value)}/></label>
  <p aria-live="polite">{/^\d+(,\d+)?$/.test(left)?left+' · '+[1000,10,100,1000,1000,60,60,100][+right]+' = '+(Number(left.replace(',','.'))*[1000,10,100,1000,1000,60,60,100][+right]).toLocaleString('de-DE',{maximumFractionDigits:9})+' '+['m','dm','cm','g','mg','min','s','ct'][+right]:'Gib eine Zahl mit oder ohne Komma ein.'}</p>

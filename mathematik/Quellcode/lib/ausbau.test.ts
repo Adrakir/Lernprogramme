@@ -71,3 +71,47 @@ test('1.320 eindeutige Aufgaben mit Lösungsweg, geprüften Termen, Größen und
  }
  assert.equal(seen.size,1320)
 });
+
+import {plan,weekly} from './tagesrunde.ts';
+import {newMix,archiveRound,mixCounts,validMix,type MixState} from './groessenmix.ts';
+import {groups} from './lernwege.ts';
+import {worksheet} from './lernpfad.ts';
+
+test('Tagesrunde · Prioritäten, Dauer, Niveaus und Wochenrückblick',()=>{
+ const stamp=+new Date(2026,11,17,14);
+ const e={g:2,i:3,time:stamp-20,answer:'0',note:'',ok:false,help:false,tip:'',seconds:5};
+ assert.deepEqual(plan([],[],stamp,5,0,true),[]);
+ assert.deepEqual(plan([e],[],stamp,5,2,true).map(x=>x.i),[3]);
+ for(const n of [5,7,10])for(const l of [0,1,2,3]){
+  const list=plan([e],[true,true,true,true,true,true,true,false],stamp,n,l);
+  assert.equal(new Set(list.map(x=>x.g+'-'+x.i)).size,n);
+  assert.equal(list[0].i,3);assert.equal(list[1].g,5);assert.equal(list[1].i%4,2);
+  assert.ok(list.every(v=>groups[v.g].tasks[v.i]))
+ }
+ const pass={...e,ok:true,help:true,time:stamp-10};
+ const history=weekly([{...e,time:stamp-8*86400000},e,pass],new Date(stamp));
+ assert.equal(history[0].help,1);assert.equal(history[0].open,0);assert.equal(history[1].open,1);
+ assert.equal(plan([e,pass],[],stamp,5,1,true).length,0);
+ assert.equal(plan([e,pass],[],stamp+2*86400000,5,1,true).length,1)
+});
+test('Arbeitsblätter · drei getrennte Anforderungsbereiche und keine Dopplungen',()=>{
+ for(let g=0;g<9;g++)assert.equal(new Set([1,2,3].flatMap(level=>worksheet(g,level,12,22,false))).size,36)
+});
+test('Größenmix · alte Spielstände, lokale Tagesgrenze, Rundenarchiv',()=>{
+ const stamp=+new Date(2026,11,17,14);
+ let s:MixState=newMix();
+ delete s.times;
+ assert.ok(validMix(s));
+ assert.equal(archiveRound(s,stamp).archive?.length,0);
+ s.times=s.marks.map(()=>stamp);
+ s.marks[0]=3;s.marks[1]=2;s.marks[2]=1;
+ assert.equal(mixCounts(s,new Date(stamp)).today,1);
+ assert.equal(mixCounts(s,new Date(stamp)).byTopic[1].help,1);
+ s=archiveRound(s,stamp);
+ assert.equal(mixCounts(s,new Date(stamp)).today,1);
+ assert.equal(mixCounts(s,new Date(stamp+86400000)).today,0);
+ for(let j=0;j<12;j++){s.marks[3]=3;s=archiveRound(s,stamp+j)}
+ assert.ok(validMix(s));assert.equal(s.archive?.length,10);
+ assert.ok(!validMix({...s,archive:[{...newMix(),date:-2}]}));
+ assert.ok(!validMix({...s,times:[0,1]}))
+})

@@ -1,3 +1,5 @@
+import {Tagesrunde,Wochenbericht} from './tagesrunde';
+import {splitUnit} from '../lib/einheiten';
 import {Groessenmix} from './groessenmix';
 import {Einheitenbild} from './einheitenbild';
 import {Nacharbeit} from './nacharbeit';
@@ -91,7 +93,7 @@ function TaskText({text,g,demo=false}:{text:string;g:number;demo?:boolean}){
  </Tag>
 }
 type Start=(g:number,i:number,demo?:boolean,assist?:boolean)=>void;
-function Practice({g,i,demo,assist,log,record,start,board,method=false,followUp=false}:{method?:boolean;followUp?:boolean;g:number;i:number;demo:boolean;assist:boolean;log:Entry[];record:(e:Entry)=>void;start:Start;board:boolean}){
+function Practice({g,i,demo,assist,log,record,start,board,method=false,followUp=false,daily=false}:{daily?:boolean;method?:boolean;followUp?:boolean;g:number;i:number;demo:boolean;assist:boolean;log:Entry[];record:(e:Entry)=>void;start:Start;board:boolean}){
  const t=groups[g].tasks[i],specific=g===5?conversions[i%4]:null,ex=specific??examples[g],stats=summary(log,g);
  const [answer,set]=useState(''),[note,write]=useState(''),[tip,hint]=useState(assist?1:0),[checked,mark]=useState(false);
  const [help,remember]=useState(()=>assist||assisted(t)||stats.latest.get(i)?.ok===false),[base,put]=useState(''),[showBase,offer]=useState(assist),[solved,finish]=useState(false);
@@ -114,27 +116,27 @@ function Practice({g,i,demo,assist,log,record,start,board,method=false,followUp=
  function fill(v:string){set(v);mark(false);say('')}
  function submit(){
   if(!answer.trim()||checked||solved||(method&&!note.trim()))return;
-  const {ok,reason}=evaluateTask(t,answer),message=ok?(help?'Geschafft mit Unterstützung. Versuche die nächste Aufgabe mit weniger Hilfe.':'Richtig beim ersten Versuch ohne Hilfe. Erkläre deinen Weg.') :reason||diagnose(g,t,answer.replace(/\s*(km|dm|cm|kg|mg|min|ct|m|g|€|Beutel|Stücke)$/i,""));
+  const {ok,reason}=evaluateTask(t,answer),message=ok?(help?'Geschafft mit Unterstützung. Versuche die nächste Aufgabe mit weniger Hilfe.':'Richtig beim ersten Versuch ohne Hilfe. Erkläre deinen Weg.') :reason||diagnose(g,t,splitUnit(answer,targetUnit(t.q)||'').value);
   record({g,i,time:Date.now(),answer,note,ok,help,tip:message,seconds:Math.round(Math.min(clock.current/1000,7200))});
   clock.current=0;mark(true);say(message);finish(ok);
   if(ok)markHelp(t,false);else{used(true);if(stats.rows.at(-1)?.ok===false)offer(true)}
  }
  return <div className="lw-box lw-practice">
-  <div className="lw-row lw-caption"><b>{g===5?unitNames[i%4]:groups[g].name} {!followUp&&<span>· {g===5?(Math.floor(i/4)+1)+'/'+pool(5,i%4).length:(i+1)+'/'+groups[g].tasks.length}</span>}</b><span>{assist?'Fördermodus':stats.streak>=2?'Selbstständig':'Üben'}</span></div>
+  <div className="lw-row lw-caption"><b>{g===5?unitNames[i%4]:groups[g].name} {!followUp&&!daily&&<span>· {g===5?(Math.floor(i/4)+1)+'/'+pool(5,i%4).length:(i+1)+'/'+groups[g].tasks.length}</span>}</b><span>{assist?'Fördermodus':stats.streak>=2?'Selbstständig':'Üben'}</span></div>
   <TaskText text={t.q} g={g}/>
   {!board&&<form onSubmit={e=>{e.preventDefault();submit()}}>
    <label>{g===3?'Term mit Klammern':g===6?'Vergleichszeichen':targetUnit(t.q)?'Antwort in '+targetUnit(t.q)+' (Einheit optional)':'Deine Antwort'}
    <input autoComplete="off" maxLength={100} disabled={solved} inputMode={g===3||g===6?'text':'decimal'} aria-invalid={checked&&!solved} aria-describedby="lw-feedback" value={answer} onChange={e=>{set(e.target.value);mark(false);say('')}}/></label>
-   {(g===3||g===6)&&!solved&&<div className={g===3?"lw-row lw-symbols lw-brackets":"lw-row lw-symbols"}>{(g===6?['<','=','>']:['(',')','·',':','Zurücksetzen']).map(v=><button type="button" key={v} onClick={()=>{set(g===6?v:v==='Zurücksetzen'?'':answer.slice(0,99)+v);mark(false);say('')}}>{v}</button>)}</div>}
+   {(g===3||g===6)&&!solved&&<div className={g===3?"lw-row lw-symbols lw-brackets":"lw-row lw-symbols"}>{(g===6?['<','=','>']:['(',')','+','−','·',':','Zurücksetzen']).map(v=><button type="button" key={v} onClick={()=>{set(g===6?v:v==='Zurücksetzen'?'':answer.slice(0,99)+v);mark(false);say('')}}>{v}</button>)}</div>}
    {!solved&&<><Model t={t} g={g} i={i} fill={fill} help={()=>used(true)}/><Workbook expanded={method} note={note} write={write} help={()=>used(true)}/></>}
    <div className="lw-row lw-actions">{!solved&&<button className="lw-primary" disabled={checked||!answer.trim()||(method&&!note.trim())}>Antwort prüfen</button>}
     {!solved&&tip<3&&<button type="button" onClick={()=>{hint(tip+1);used(true)}}>{['Tipp','Erster Schritt','Lösungsweg'][tip]}</button>}
-    <button type="button" className={solved?'lw-primary':''} onClick={()=>start(g,next,false,stats.weak&&!solved)}>{followUp?(solved?'Weiter im Nachtraining':'Für später lassen'):'Nächste Übung'}</button></div>
+    <button type="button" className={solved?'lw-primary':''} onClick={()=>start(g,next,false,stats.weak&&!solved)}>{daily?(solved?'Weiter in der Runde':'Für später lassen'):followUp?(solved?'Weiter im Nachtraining':'Für später lassen'):'Nächste Übung'}</button></div>
    <p id="lw-feedback" role="status" className={feedback?'lw-feedback':''}>{feedback}</p>
   </form>}
   {board&&<div className="lw-row"><button onClick={()=>{used(true);hint(tip===3?0:3)}}>{tip===3?'Weg verdecken':'Weg zeigen'}</button><button onClick={()=>start(g,next)}>Andere Aufgabe</button></div>}
-  {tip>=1&&<p>{t.hint}</p>}{tip===2&&<p>{t.steps[0]}</p>}
-  {(tip===3||solved)&&<><Film lines={t.steps.map((line,j)=>['Rechenschritt '+(j+1),line,j===0?t.hint:j===t.steps.length-1?'Prüfe dein Ergebnis durch Rückwärtsrechnen oder einen Überschlag.':'Welches Zwischenergebnis verwendest du weiter?'])}/>{!board&&note&&<p className="saved-work"><b>Dein Weg</b><br/>{note}</p>}</>}
+  {tip>=1&&<><p>{t.hint}</p><ReadTask q={t.hint} label="Tipp vorlesen"/></>}{tip===2&&<p>{t.steps[0]}</p>}
+  {(tip===3||solved)&&<><Film lines={t.steps.map((line,j)=>['Rechenschritt '+(j+1),line,j===0?t.hint:j===t.steps.length-1?'Prüfe dein Ergebnis durch Rückwärtsrechnen oder einen Überschlag.':'Welches Zwischenergebnis verwendest du weiter?'])}/><ReadTask label="Lösungsweg vorlesen" q={t.steps.join(". ")}/>{!board&&note&&<p className="saved-work"><b>Dein Weg</b><br/>{note}</p>}</>}
   {!board&&!solved&&<>
     <ReadTask q={t.q}/>
     <details onToggle={e=>{if(e.currentTarget.open)used(true)}}><summary>Beispiel noch einmal ansehen</summary><p>{ex.term}</p><Film unit={g===5?i%4:-1} group={g} lines={ex.lines}/></details>
@@ -225,12 +227,15 @@ export function Lernstudio({route='lernstudio'}:{route?:string}){
  }
  function save(e:Entry){
   if(guided&&route==='mix'&&e.ok&&!e.help)win(n=>n+1);
-  const next=[...log,e].slice(-800);update(next);
+  const next=[...log,e].slice(-3000);update(next);
   if(initial===null)return;
   try{localStorage.setItem(storage,JSON.stringify(next));error(false)}catch{error(true)}
  }
- const errors=log.filter(e=>!e.ok).reverse();
+ const [unsolved,filter]=useState(false),[limit,extend]=useState(15);
+ const errors=log.filter(e=>!e.ok&&(!unsolved||data[e.g].latest.get(e.i)===e)).reverse();
  const board=mode==='Tafel';
+ if(route==='heute-ka2'||route==='wiederholen-ka2')return <Tagesrunde log={log} only={route==='wiederholen-ka2'} warn={warn}
+  render={(v,next,key)=><Practice key={key} g={v.g} i={v.i} demo={false} assist={false} log={log} record={save} start={next} board={false} daily/>}/>;
  if(route==='groessenmix')return <Groessenmix/>;
  if(route.startsWith('nachtraining')||route==='nachuebungsblatt')return <>
   {warn&&<p role="alert">Dieser Lernstand kann gerade nicht gespeichert werden.</p>}
@@ -274,16 +279,18 @@ export function Lernstudio({route='lernstudio'}:{route?:string}){
    {guided&&<a href="#ka2">← Zurück zum Lernpfad</a>}</>}
   </>}
   {page==='Fehlerheft'&&!board&&<><h2>Dein Fehlerheft</h2><p>Hier findest du deine letzten Versuche aus dem Lernstudio. Nach einer Korrektur bleibt der frühere Weg zum Vergleichen erhalten.</p>
-   {!errors.length&&<p>Noch keine Fehler eingetragen.</p>}
-   {errors.map((e,j)=><article className="lw-box" key={j}><b>{groups[e.g].tasks[e.i].q}</b>
+   <div className="lw-row"><label><input type="checkbox" checked={unsolved} onChange={e=>{filter(e.target.checked);extend(15)}}/> Nur noch offene Aufgaben</label><a href="#wiederholen-ka2">Wiederholung planen</a></div>
+   {!errors.length&&<p>{unsolved?'Alles korrigiert.':'Noch keine Fehler eingetragen.'}</p>}
+   {errors.slice(0,limit).map((e,j)=><article className="lw-box" key={j}><b>{groups[e.g].tasks[e.i].q}</b>
     <p><b>Deine Antwort</b> {e.answer} {data[e.g].latest.get(e.i)?.ok?' · inzwischen gelöst':''}</p>
     {e.note&&<p>{e.note}</p>}<p>{e.tip}</p><div className="lw-row"><button onClick={()=>start(e.g,e.i)}>Erneut versuchen</button>
     <button onClick={()=>start(e.g,e.i,false,true)}>Mit Unterstützung</button></div></article>)}
+   {errors.length>limit&&<button onClick={()=>extend(limit+15)}>Ältere Versuche anzeigen</button>}
   </>}
   {page==='Familie'&&!board&&<>
    <div className="lw-box"><h2>Kompetenzbericht · {now.toLocaleDateString('de-DE')}</h2>
     <p>{log.length} Antworten im Lernstudio · rund {Math.round(log.reduce((n,e)=>n+e.seconds,0)/60)} Minuten bis zur Abgabe · {due.length} Wiederholungen fällig.</p>
-    <p>Pro Aufgabe zählt der letzte Versuch. Ein Tipp oder ein zweiter Versuch wird als Unterstützung vermerkt. Der Bericht umfasst die letzten 800 Abgaben im Lernstudio.</p>
+    <p>Pro Aufgabe zählt der letzte Versuch. Ein Tipp oder ein zweiter Versuch wird als Unterstützung vermerkt. Der Bericht umfasst die letzten 3.000 Abgaben im Lernstudio.</p>
     {data.map((s,g)=><div key={g} className="lw-report"><b>{groups[g].name}</b>
     <p>{s.last?s.independent+' selbstständig · '+([...s.latest.values()].filter(e=>e.ok&&e.help).length)+' mit Hilfe · '+s.errors.length+' offen':'Noch nicht geübt'}{old[g]?' · Prüfungstraining separat '+old[g]+'/20':''}</p>
     {s.rows.length>0&&<p>{s.rows.length} Versuche · {s.rows.filter(e=>!e.ok).length} Fehlversuche · {s.rows.filter(e=>e.ok&&e.help).length} mit Hilfe gelöst · {s.rows.filter(e=>e.ok&&!e.help).length} selbstständig gelöst</p>}
@@ -302,7 +309,7 @@ export function Lernstudio({route='lernstudio'}:{route?:string}){
      <button className="lw-hide" onClick={()=>start(g,i,!queue.length,data[g].weak)}>{queue.length?'Wiederholen':'Beispiel öffnen'}</button></div>
    })}
    <button className="lw-hide lw-primary" onClick={()=>window.print()}>Bericht und Plan drucken</button></div>
-   <div className="lw-hide"><LernstandSicherung/><a href="#familie">Alle Lernbereiche der Familie ansehen</a></div>
+   <Wochenbericht log={log}/><div className="lw-hide"><LernstandSicherung/><a href="#familie">Alle Lernbereiche der Familie ansehen</a></div>
   </>}
   {page==='Unterricht'&&<Teaching initial={task.g} start={start}/>}
  </section>

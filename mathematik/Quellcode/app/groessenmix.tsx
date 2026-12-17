@@ -1,5 +1,6 @@
+import {Zeitmodell} from './zeitmodell';
 import {useEffect,useRef,useState} from 'react';
-import {assess,measureTask,mixKey,newMix,pieces,skills,topics,validMix,variants,type MixState} from '../lib/groessenmix';
+import {archiveRound,assess,measureTask,mixKey,newMix,pieces,skills,topics,validMix,variants,type MixState} from '../lib/groessenmix';
 import {ReadTask} from './rechenhilfe';
 import {gridPath} from './probe';
 import './groessenmix.css';
@@ -92,7 +93,7 @@ export function Groessenmix(){
  function go(j:number,next=s){
   ask(false);tell('');help(0);show(j<3&&!next.marks[j]&&!next.drafts[j]);update({...next,cursor:j})
  }
- function setMark(n:number){update({...s,marks:s.marks.map((m,j)=>j===i?n:m)})}
+ function setMark(n:number){update({...s,times:s.marks.map((_,j)=>j===i?Date.now():s.times?.[j]??0),marks:s.marks.map((m,j)=>j===i?n:m)})}
  function check(){
   if(!value.trim()||solved)return;
   const result=assess(task,value);
@@ -120,9 +121,9 @@ export function Groessenmix(){
     })}
     {done<12&&<button className="lw-primary" onClick={()=>go(s.marks.findIndex(m=>m<2))}>Offene Aufgaben lösen</button>}
     <div className="lw-row">{!confirm?<button onClick={()=>ask(true)}>Neue Runde</button>:<>
-     <p>Damit ersetzt du die aktuelle Runde und ihre Antworten durch Runde {(s.set+1)%variants+1}. Dein übriger Lernstand bleibt erhalten.</p>
-     <button className="lw-primary" onClick={()=>go(0,newMix((s.set+1)%variants))}>Runde wechseln</button><button onClick={()=>ask(false)}>Abbrechen</button></>}</div>
-   </div>:demo?<Example topic={g} close={()=>show(false)}/>:<div className="lw-box" key={i}>
+     <p>Weiter zu Runde {(s.set+1)%variants+1}? Im Familienbereich bleiben die letzten zehn bearbeiteten Runden mit deinen Antworten erhalten.</p>
+     <button className="lw-primary" onClick={()=>go(0,archiveRound(s,Date.now()))}>Runde wechseln</button><button onClick={()=>ask(false)}>Abbrechen</button></>}</div>
+   </div>:demo?<Example key={g} topic={g} close={()=>show(false)}/>:<div className="lw-box" key={i}>
     <small>Aufgabe {i+1} von 12 · {topics[g]} · {skills[Math.floor(i/3)]}</small>
     <h2 id="gm-q" className={i>=9?'gm-story':''}>{task.question}</h2>
     <form onSubmit={e=>{e.preventDefault();check()}}>
@@ -137,12 +138,12 @@ export function Groessenmix(){
       <ReadTask q={task.question}/>
      </div>}
     </form>
-    {hint>0&&!solved&&<p role="status">{task.hint}</p>}
-    {(solved||hint===2)&&<ol className="lw-in">{task.steps.map(step=><li key={step}>{step}</li>)}</ol>}
-    {mark===1&&!solved&&<small>Mit Hilfe · Du kannst es weiter versuchen.</small>}
+    {hint>0&&!solved&&<><p role="status">{task.hint}</p><ReadTask q={task.hint} label="Tipp vorlesen"/>{g===2&&<Zeitmodell/>}</>}
+    {(solved||hint===2)&&<><ol className="lw-in">{task.steps.map(step=><li key={step}>{step}</li>)}</ol><ReadTask label="Lösungsweg vorlesen" q={task.steps.join('. ')}/></>}
+    {mark===1&&!solved&&<small>Du kannst weiterrechnen. Mit einem Tipp oder einem zweiten Versuch zählt die Aufgabe als „mit Hilfe“.</small>}
     <div className="lw-row">
      <button className={solved?'lw-primary':''} onClick={next}>{done===12?'Auswertung ansehen':solved?'Nächste Aufgabe':'Für später lassen'}</button>
-     {i<3&&<button onClick={()=>show(true)}>Beispiel ansehen</button>}
+     <button onClick={()=>show(true)}>Beispiel ansehen</button>
     </div>
    </div>}
    <div className="gm-map" role="group" aria-label="Aufgabe auswählen">
@@ -152,6 +153,7 @@ export function Groessenmix(){
    </div>
    <small>… mit Hilfe begonnen　 + mit Hilfe gelöst　 ✓ selbstständig</small>
    {!summary&&<button onClick={()=>go(12)}>Zur Übersicht</button>}
+   {summary&&!!s.archive?.length&&<div className="lw-row"><a href="#familie">Frühere Runden im Familienbereich →</a></div>}
    <details><summary>Arbeitsblatt für diese Runde</summary>
     <p>Zwei A4-Seiten mit Kästchen, ohne deine Eingaben und Ergebnisse.</p>
     <label><input type="checkbox" checked={solutions} onChange={e=>include(e.target.checked)}/> Extra Lösungsseite</label>
